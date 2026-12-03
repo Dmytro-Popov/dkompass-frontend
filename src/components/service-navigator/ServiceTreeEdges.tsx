@@ -94,7 +94,7 @@ export function ServiceTreeEdges({
             <path
               key={`${parentId}->${positionedNode.node.id}`}
               d={pathD}
-              stroke={edgeStyle.edge}
+              style={{ stroke: edgeStyle.edge }}
               strokeWidth={strokeWidth}
               vectorEffect="non-scaling-stroke"
               className="transition-colors duration-300"
@@ -138,7 +138,7 @@ export function ServiceTreeEdges({
             <path
               d={pathD}
               mask={`url(#${maskId})`}
-              stroke={edgeStyle.edge}
+              style={{ stroke: edgeStyle.edge }}
               strokeWidth={strokeWidth}
               vectorEffect="non-scaling-stroke"
               className="transition-colors duration-300"

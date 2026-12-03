@@ -1,17 +1,17 @@
 'use client';
 
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import {
-  Check,
-  ChevronRight,
-  Compass,
-  MapPin,
-} from 'lucide-react';
+import { Check, ChevronRight, Compass, MapPin } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { DesktopServiceTree } from './DesktopServiceTree';
 import { MobileServiceTree } from './MobileServiceTree';
 import { ServiceDetailsOverlay } from './ServiceDetailsOverlay';
-import { getServiceStatus, SERVICE_STATUS_STYLES } from './servicePresentation';
+import {
+  getServiceStatus,
+  ICON_BOX_COMPACT,
+  ICON_BOX_PRIMARY,
+  ICON_STROKE_WIDTH,
+} from './servicePresentation';
 import { SERVICE_CATEGORIES, type ServiceNode } from './serviceData';
 import type { UserProfile } from './Types';
 import { createServiceTreeLayout } from './treeLayout';
@@ -38,7 +38,8 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
   const selectedCategory =
     SERVICE_CATEGORIES.find((category) => category.id === selectedCategoryId) ?? null;
   const selectedSubcategory =
-    selectedCategory?.subcategories.find((sub) => sub.id === selectedSubcategoryId) ?? null;
+    selectedCategory?.subcategories.find((sub) => sub.id === selectedSubcategoryId) ??
+    null;
   const treeLayout = useMemo(
     () =>
       selectedSubcategory && selectedSubcategory.nodes.length > 0
@@ -51,6 +52,20 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
   const selectedStatus = selectedNode
     ? getServiceStatus(selectedNode, completedStepIds)
     : null;
+
+  const totalServiceCount = useMemo(
+    () =>
+      SERVICE_CATEGORIES.reduce(
+        (sum, category) => sum + category.serviceCount,
+        0,
+      ),
+    [],
+  );
+
+  const overallProgressPercent =
+    totalServiceCount > 0
+      ? Math.round((completedStepIds.size / totalServiceCount) * 100)
+      : 0;
 
   useEffect(() => {
     if (!selectedNodeId) return;
@@ -111,27 +126,46 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
 
   return (
     <main
-      className={`relative isolate min-h-screen overflow-x-hidden bg-background-soft text-black ${className ?? ''}`}
+      className={`relative isolate min-h-dvh overflow-x-hidden bg-background-soft text-foreground ${className ?? ''}`}
     >
-      <div className="mx-auto flex min-h-screen w-full max-w-[98vw] flex-col px-4 pb-8 pt-5 sm:px-6 lg:px-8">
-        <header className="flex h-12 shrink-0 items-center justify-between border-b border-black pb-4">
+      <div className="mx-auto flex min-h-dvh w-full max-w-[98vw] flex-col px-4 pb-8 pt-4 sm:px-6 lg:px-8">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b border-foreground/10 pb-3.5 md:h-16">
           <div className="flex items-center gap-3" aria-label="dkompass">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-black bg-white text-black">
-              <Compass className="h-[17px] w-[17px]" aria-hidden="true" />
+            <span className={`${ICON_BOX_COMPACT} border-teal-ink bg-teal-ink text-mint`}>
+              <Compass
+                className="h-[18px] w-[18px]"
+                strokeWidth={ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
             </span>
-            <span className="text-sm font-semibold tracking-tight text-black">
-              dkompass<span>.</span>
+            <span className="text-base font-extrabold tracking-[-0.03em] text-emerald-ink">
+              dkompass<span className="text-teal-ink">.</span>
             </span>
-            <span className="hidden h-4 w-px bg-black sm:block" />
-            <span className="hidden text-sm text-black sm:block">Service map</span>
+            <span className="hidden h-4 w-px bg-foreground/15 sm:block" />
+            <span className="hidden text-sm font-medium text-foreground/60 sm:block">
+              Service map
+            </span>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden items-center gap-1.5 rounded-lg border border-black bg-white px-3 py-1.5 text-sm text-black sm:inline-flex">
-              <MapPin className="h-3.5 w-3.5 text-black" aria-hidden="true" />
+
+          <div className="flex items-center gap-2.5">
+            <span className="hidden items-center gap-1.5 rounded-full border border-teal-ink/15 bg-mint/30 px-3 py-1.5 text-xs font-semibold text-emerald-ink sm:inline-flex">
+              <Check
+                className="h-3.5 w-3.5 text-teal-ink"
+                strokeWidth={ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
+              {completedStepIds.size} / {totalServiceCount} done
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/12 bg-surface px-3 py-1.5 text-xs font-semibold text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--foreground)_6%,transparent)]">
+              <MapPin
+                className="h-3.5 w-3.5 text-teal-ink"
+                strokeWidth={ICON_STROKE_WIDTH}
+                aria-hidden="true"
+              />
               {profile.city}
             </span>
             <span
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-black bg-white text-sm font-semibold text-black"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-peach bg-peach/45 text-xs font-bold text-emerald-ink"
               aria-label="Your profile"
             >
               JD
@@ -140,40 +174,70 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
         </header>
 
         {/* Desktop split-screen layout */}
-        <div className="hidden md:flex md:flex-1 md:gap-6 md:pt-5">
-          <aside className="w-72 shrink-0 border-r border-neutral-200 pr-5 lg:w-80">
-            <p className="mb-3 text-xs font-medium uppercase tracking-wider text-neutral-500">
+        <div className="hidden md:flex md:flex-1 md:gap-7 md:pt-6">
+          <aside className="w-76 shrink-0 border-r border-foreground/10 pr-6 lg:w-84">
+            <p className="mb-3 px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/50">
               Navigation
             </p>
-            <nav aria-label="Service categories">
+            <nav aria-label="Service categories" className="space-y-2">
               {SERVICE_CATEGORIES.map((category, index) => {
                 const Icon = category.icon;
                 const active = selectedCategoryId === category.id;
+                const doneCount = categoryCompleteCount(category.id);
+                const progressPct =
+                  category.serviceCount > 0
+                    ? Math.round((doneCount / category.serviceCount) * 100)
+                    : 0;
+
                 return (
                   <div
                     key={category.id}
-                    className="border-b border-neutral-200 py-3 first:pt-0 last:border-b-0"
+                    className={`rounded-2xl p-2 transition-all duration-200 ${
+                      active
+                        ? 'border border-foreground/10 bg-surface/85 shadow-[0_6px_18px_-10px_color-mix(in_srgb,var(--foreground)_14%,transparent)]'
+                        : 'border border-transparent hover:bg-surface/65'
+                    }`}
                   >
                     <button
                       type="button"
                       onClick={() => selectCategory(category.id)}
                       aria-expanded={active}
-                      className="group flex w-full items-center gap-3 rounded-lg py-1 text-left text-black transition-colors hover:text-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+                      className="group flex w-full items-center gap-3 rounded-xl p-1 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                     >
                       <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border bg-white text-black ${
-                          active ? 'border-black' : 'border-neutral-300'
+                        className={`${ICON_BOX_COMPACT} ${
+                          active
+                            ? 'border-teal-ink bg-teal-ink text-mint'
+                            : 'border-foreground/12 bg-surface text-teal-ink group-hover:border-teal-ink/40'
                         }`}
                       >
-                        <Icon className="h-[17px] w-[17px]" aria-hidden="true" />
+                        <Icon
+                          className="h-[18px] w-[18px]"
+                          strokeWidth={ICON_STROKE_WIDTH}
+                          aria-hidden="true"
+                        />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-semibold text-black">
+                        <span className="block truncate text-sm font-bold text-emerald-ink">
                           {category.title}
                         </span>
-                        {category.serviceCount > 0 && (
-                          <span className="mt-0.5 block text-xs text-neutral-600">
-                            {categoryCompleteCount(category.id)} / {category.serviceCount} complete
+                        {category.serviceCount > 0 ? (
+                          <span className="mt-1 block">
+                            <span className="flex items-center justify-between text-xs font-medium text-foreground/55">
+                              <span>
+                                {doneCount} / {category.serviceCount} complete
+                              </span>
+                            </span>
+                            <span className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-foreground/8">
+                              <span
+                                className="block h-full rounded-full bg-teal-ink transition-all duration-300"
+                                style={{ width: `${progressPct}%` }}
+                              />
+                            </span>
+                          </span>
+                        ) : (
+                          <span className="mt-0.5 block text-xs text-foreground/45">
+                            Coming soon
                           </span>
                         )}
                       </span>
@@ -183,27 +247,46 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                     </button>
 
                     {active && category.subcategories.length > 0 && (
-                      <div className="ml-4 mt-3 flex flex-col gap-2 border-l border-neutral-300 pl-4">
+                      <div className="ml-4 mt-2.5 flex flex-col gap-2 border-l-2 border-foreground/10 pl-3.5">
                         {category.subcategories.map((subcategory) => {
                           const activeSub = selectedSubcategoryId === subcategory.id;
-                          const completedCount = subcategoryCompleteCount(subcategory.nodes);
+                          const completedCount = subcategoryCompleteCount(
+                            subcategory.nodes,
+                          );
+                          const allComplete =
+                            subcategory.serviceCount > 0 &&
+                            completedCount === subcategory.serviceCount;
+
                           return (
                             <button
                               type="button"
                               key={subcategory.id}
                               onClick={() => selectSubcategory(subcategory.id)}
                               aria-pressed={activeSub}
-                              className={`w-full rounded-lg bg-white px-3.5 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black ${
+                              className={`flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
                                 activeSub
-                                  ? 'border-2 border-black'
-                                  : 'border border-neutral-300 hover:border-black'
+                                  ? 'border-[1.5px] border-teal-ink bg-surface shadow-[0_6px_16px_-8px_color-mix(in_srgb,var(--teal-ink)_24%,transparent)]'
+                                  : 'border border-foreground/10 bg-surface/60 hover:border-teal-ink/35 hover:bg-surface'
                               }`}
                             >
-                              <span className="block text-sm font-semibold leading-5 text-black">
-                                {subcategory.title}
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-sm font-semibold leading-5 text-emerald-ink">
+                                  {subcategory.title}
+                                </span>
+                                <span className="mt-0.5 block text-xs font-normal text-foreground/55">
+                                  {completedCount} / {subcategory.serviceCount} complete
+                                </span>
                               </span>
-                              <span className="mt-0.5 block text-xs text-neutral-600">
-                                {completedCount} / {subcategory.serviceCount} complete
+                              <span
+                                className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                  allComplete
+                                    ? 'bg-peach text-emerald-ink'
+                                    : activeSub
+                                      ? 'bg-mint/45 text-emerald-ink'
+                                      : 'bg-background-soft text-foreground/60'
+                                }`}
+                              >
+                                {completedCount}/{subcategory.serviceCount}
                               </span>
                             </button>
                           );
@@ -216,41 +299,50 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
             </nav>
           </aside>
 
-          <section className="min-w-0 flex-1" aria-labelledby="desktop-pathway-heading">
+          <section
+            className="min-w-0 flex-1"
+            aria-labelledby="desktop-pathway-heading"
+          >
             {selectedSubcategory && treeLayout ? (
               <div className="flex flex-col">
-                <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+                <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <h1
-                        id="desktop-pathway-heading"
-                        className="text-lg font-semibold tracking-tight text-black"
-                      >
-                        {selectedSubcategory.title}
-                      </h1>
-                      <ChevronRight className="h-3.5 w-3.5 text-black" aria-hidden="true" />
-                      <span className="text-sm text-neutral-600">
+                    <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-teal-ink">
+                      <span>{selectedCategory?.title}</span>
+                      <ChevronRight
+                        className="h-3.5 w-3.5 text-foreground/45"
+                        strokeWidth={ICON_STROKE_WIDTH}
+                        aria-hidden="true"
+                      />
+                      <span className="rounded-full border border-foreground/10 bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-teal-ink">
                         {selectedSubcategory.serviceCount} Dienste
                       </span>
                     </div>
-                    <p className="mt-1 line-clamp-1 text-sm text-neutral-700">
+                    <h1
+                      id="desktop-pathway-heading"
+                      className="text-xl font-bold tracking-[-0.025em] text-emerald-ink"
+                    >
+                      {selectedSubcategory.title}
+                    </h1>
+                    <p className="mt-1 line-clamp-1 text-sm font-normal text-foreground/70">
                       {selectedSubcategory.description}
                     </p>
                   </div>
+
                   <div
-                    className="flex items-center gap-3 text-xs text-black"
+                    className="inline-flex items-center gap-4 rounded-full border border-foreground/10 bg-surface px-4 py-1.5 text-xs font-medium text-foreground/80 shadow-[0_2px_8px_-4px_color-mix(in_srgb,var(--foreground)_10%,transparent)]"
                     aria-label="Path status legend"
                   >
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-teal-ink" />
+                      <span className="h-2 w-2 rounded-full bg-teal-ink" />
                       Complete
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-mint" />
+                      <span className="h-2 w-2 rounded-full bg-mint ring-1 ring-teal-ink/40" />
                       In progress
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-neutral-500" />
+                      <span className="h-2 w-2 rounded-full bg-foreground/30" />
                       Up next
                     </span>
                   </div>
@@ -266,7 +358,9 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                   {!isMobile && (
                     <ServiceDetailsOverlay
                       contained
-                      categoryTitle={selectedSubcategory?.title ?? selectedCategory?.title ?? ''}
+                      categoryTitle={
+                        selectedSubcategory?.title ?? selectedCategory?.title ?? ''
+                      }
                       categoryDocuments={selectedCategory?.documents}
                       isMobile={isMobile}
                       node={selectedNode}
@@ -278,84 +372,108 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                 </div>
               </div>
             ) : selectedCategory ? (
-              <div className="rounded-lg border border-neutral-300 bg-white p-6 text-sm text-black">
-                Für „{selectedCategory.title}“ sind in den Beispieldaten noch keine Dienste hinterlegt.
+              <div className="rounded-2xl border border-foreground/12 bg-surface p-6 text-sm text-foreground/75 shadow-[0_6px_20px_-10px_color-mix(in_srgb,var(--foreground)_12%,transparent)]">
+                Für „{selectedCategory.title}“ sind in den Beispieldaten noch keine
+                Dienste hinterlegt.
               </div>
             ) : null}
           </section>
         </div>
 
-        {/* Mobile layout */}
-        <div className="md:hidden">
-          <section className="flex flex-col justify-between gap-3 py-5">
-            <div>
-              <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-black">
-                <span className="h-px w-5 bg-black" />
-                Your personal roadmap
-              </p>
-              <h1 className="text-3xl font-semibold leading-tight tracking-[-0.04em] text-black">
-                A new start, made simpler.
-              </h1>
-              <p className="mt-2 text-sm leading-6 text-black">
-                Your essential services in {profile.city}, organised one step at a time.
-              </p>
-            </div>
-            <div className="flex items-center gap-2 self-start rounded-lg border border-black bg-white px-3 py-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-emerald-600 bg-white text-emerald-700">
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+        {/* Mobile native-app layout */}
+        <div className="pb-10 md:hidden">
+          <section className="pb-4 pt-5">
+            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-teal-ink">
+              Your personal roadmap
+            </p>
+            <h1 className="text-2xl font-extrabold leading-tight tracking-[-0.03em] text-emerald-ink">
+              A new start, made simpler.
+            </h1>
+            <p className="mt-1.5 text-sm font-normal leading-relaxed text-foreground/70">
+              Your essential services in {profile.city}, organised one step at a time.
+            </p>
+
+            <div className="mt-4 flex items-center gap-3.5 rounded-2xl border border-foreground/12 bg-surface p-4 shadow-[0_6px_20px_-10px_color-mix(in_srgb,var(--foreground)_14%,transparent)]">
+              <span
+                className={`${ICON_BOX_PRIMARY} border-teal-ink/20 bg-mint/35 text-emerald-ink`}
+              >
+                <Check
+                  className="h-5 w-5"
+                  strokeWidth={ICON_STROKE_WIDTH}
+                  aria-hidden="true"
+                />
               </span>
-              <span>
-                <span className="block text-sm font-semibold text-black">
-                  {completedStepIds.size} steps completed
-                </span>
-                <span className="mt-0.5 block text-xs text-black">
-                  Keep your progress moving
-                </span>
-              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-emerald-ink">
+                    {completedStepIds.size} of {totalServiceCount} steps
+                  </span>
+                  <span className="rounded-full bg-peach/55 px-2.5 py-0.5 text-xs font-bold text-emerald-ink">
+                    {overallProgressPercent}%
+                  </span>
+                </div>
+                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-background-soft">
+                  <div
+                    className="h-full rounded-full bg-teal-ink transition-all duration-300"
+                    style={{ width: `${overallProgressPercent}%` }}
+                  />
+                </div>
+              </div>
             </div>
           </section>
 
-          <section aria-labelledby="categories-heading">
-            <div className="mb-3 flex items-center justify-between">
-              <div>
-                <h2
-                  id="categories-heading"
-                  className="text-base font-semibold tracking-wide text-black"
-                >
-                  Explore by category
-                </h2>
-                <p className="mt-1 text-sm text-black">
-                  Choose a part of your journey to focus on
-                </p>
-              </div>
+          <section aria-labelledby="categories-heading" className="mt-2">
+            <div className="flex items-center justify-between">
+              <h2
+                id="categories-heading"
+                className="text-xs font-bold uppercase tracking-[0.14em] text-foreground/55"
+              >
+                Categories
+              </h2>
+              <span className="text-xs font-medium text-foreground/55">
+                {SERVICE_CATEGORIES.length} areas
+              </span>
             </div>
 
-            <div className="flex flex-wrap justify-between gap-3 sm:justify-start sm:gap-4">
+            <div className="no-scrollbar -mx-4 mt-2.5 flex snap-x gap-2.5 overflow-x-auto px-4 pb-2">
               {SERVICE_CATEGORIES.map((category, index) => {
                 const Icon = category.icon;
                 const active = selectedCategoryId === category.id;
                 const hasServices = category.serviceCount > 0;
+                const doneCount = categoryCompleteCount(category.id);
+
                 return (
                   <button
                     type="button"
                     key={category.id}
                     onClick={() => selectCategory(category.id)}
                     aria-pressed={active}
-                    className={`group flex flex-col items-center gap-1.5 text-center transition-opacity focus-visible:outline-none ${
-                      hasServices ? '' : 'opacity-45'
-                    }`}
+                    className={`flex min-w-[120px] shrink-0 snap-start flex-col items-start rounded-2xl border p-3 text-left transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
+                      active
+                        ? 'border-[1.5px] border-teal-ink bg-surface shadow-[0_8px_20px_-10px_color-mix(in_srgb,var(--teal-ink)_26%,transparent)]'
+                        : 'border-foreground/10 bg-surface/80 hover:border-teal-ink/30'
+                    } ${hasServices ? '' : 'opacity-55'}`}
                   >
                     <span
-                      className={`flex h-14 w-14 items-center justify-center rounded-2xl transition-all duration-150 group-hover:scale-105 group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-black ${
+                      className={`${ICON_BOX_PRIMARY} ${
                         active
-                          ? 'border-2 border-black bg-sky-50 text-black shadow-sm'
-                          : 'border border-neutral-300 bg-white text-black group-hover:border-black group-hover:bg-neutral-50'
+                          ? 'border-teal-ink bg-teal-ink text-mint'
+                          : 'border-foreground/10 bg-background-soft text-teal-ink'
                       }`}
                     >
-                      <Icon className="h-6 w-6" aria-hidden="true" />
+                      <Icon
+                        className="h-5 w-5"
+                        strokeWidth={ICON_STROKE_WIDTH}
+                        aria-hidden="true"
+                      />
                     </span>
-                    <span className="max-w-[80px] text-center text-xs font-medium leading-tight text-black">
+                    <span className="mt-2.5 line-clamp-2 text-xs font-bold leading-snug text-emerald-ink">
                       {category.title}
+                    </span>
+                    <span className="mt-1 text-[11px] font-medium text-foreground/55">
+                      {hasServices
+                        ? `${doneCount}/${category.serviceCount} done`
+                        : 'Soon'}
                     </span>
                     <span className="sr-only">
                       Category {index + 1} of {SERVICE_CATEGORIES.length}
@@ -373,42 +491,47 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                 initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: 'easeOut' }}
-                className="mt-5 flex flex-col"
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.24,
+                  ease: 'easeOut',
+                }}
+                className="mt-4 flex flex-col"
                 aria-labelledby="subcategory-heading"
               >
                 <div className="mb-3">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h2
                       id="subcategory-heading"
-                      className="text-lg font-semibold tracking-tight text-black"
+                      className="text-lg font-bold tracking-[-0.02em] text-emerald-ink"
                     >
                       {selectedCategory.title}
                     </h2>
-                    <ChevronRight className="h-3.5 w-3.5 text-black" aria-hidden="true" />
-                    <span className="text-sm text-black">
+                    <span className="rounded-full border border-foreground/10 bg-surface px-2.5 py-0.5 text-xs font-medium text-foreground/70">
                       {selectedCategory.subtitle}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm leading-relaxed text-black">
+                  <p className="mt-1 text-sm font-normal leading-relaxed text-foreground/70">
                     {selectedCategory.description}
                   </p>
                 </div>
 
                 {selectedCategory.subcategories.length > 0 ? (
-                  <div className="grid grid-cols-2 justify-items-center gap-x-4 gap-y-6 py-2">
+                  <div className="grid grid-cols-2 gap-3">
                     {selectedCategory.subcategories.map((subcategory) => {
                       const SubIcon = subcategory.icon;
                       const activeSub = selectedSubcategoryId === subcategory.id;
-                      const completedCount = subcategoryCompleteCount(subcategory.nodes);
+                      const completedCount = subcategoryCompleteCount(
+                        subcategory.nodes,
+                      );
                       const isCompleted =
                         subcategory.serviceCount > 0 &&
                         completedCount === subcategory.serviceCount;
-                      const buttonStyle = isCompleted
-                        ? SERVICE_STATUS_STYLES.completed.button
-                        : activeSub
-                          ? SERVICE_STATUS_STYLES.in_progress.button
-                          : SERVICE_STATUS_STYLES.pending.button;
+                      const subProgressPct =
+                        subcategory.serviceCount > 0
+                          ? Math.round(
+                              (completedCount / subcategory.serviceCount) * 100,
+                            )
+                          : 0;
 
                       return (
                         <button
@@ -416,30 +539,68 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                           key={subcategory.id}
                           onClick={() => selectSubcategory(subcategory.id)}
                           aria-pressed={activeSub}
-                          className="group flex w-[112px] flex-col items-center text-center focus-visible:outline-none"
+                          className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
+                            activeSub
+                              ? 'border-[1.5px] border-teal-ink bg-surface shadow-[0_8px_22px_-10px_color-mix(in_srgb,var(--teal-ink)_25%,transparent)]'
+                              : 'border-foreground/10 bg-surface/80 hover:border-teal-ink/30'
+                          }`}
                         >
-                          <span
-                            className={`relative flex h-[68px] w-[68px] items-center justify-center rounded-full border-[3px] transition-transform duration-100 group-active:translate-y-[4px] group-focus-visible:outline-2 group-focus-visible:outline-offset-4 group-focus-visible:outline-black ${buttonStyle} ${
-                              activeSub ? 'ring-2 ring-sky-500 ring-offset-2' : ''
-                            }`}
-                          >
-                            <SubIcon className="h-7 w-7" aria-hidden="true" />
-                            {isCompleted && (
-                              <span className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-black bg-emerald-300 text-emerald-950">
-                                <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
+                          <div className="flex items-start justify-between gap-2">
+                            <span
+                              className={`${ICON_BOX_PRIMARY} ${
+                                isCompleted
+                                  ? 'border-teal-ink bg-teal-ink text-surface'
+                                  : activeSub
+                                    ? 'border-teal-ink/25 bg-mint/35 text-emerald-ink'
+                                    : 'border-foreground/10 bg-background-soft text-teal-ink'
+                              }`}
+                            >
+                              <SubIcon
+                                className="h-5 w-5"
+                                strokeWidth={ICON_STROKE_WIDTH}
+                                aria-hidden="true"
+                              />
+                            </span>
+                            {isCompleted ? (
+                              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-peach text-emerald-ink">
+                                <Check
+                                  className="h-3.5 w-3.5"
+                                  strokeWidth={ICON_STROKE_WIDTH}
+                                  aria-hidden="true"
+                                />
+                              </span>
+                            ) : (
+                              <span
+                                className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                  activeSub
+                                    ? 'bg-mint/45 text-emerald-ink'
+                                    : 'bg-background-soft text-foreground/60'
+                                }`}
+                              >
+                                {completedCount}/{subcategory.serviceCount}
                               </span>
                             )}
-                          </span>
-                          <span className="mt-2.5 text-sm font-semibold leading-tight text-black">
-                            {subcategory.title}
-                          </span>
+                          </div>
+
+                          <div className="mt-3">
+                            <span className="line-clamp-2 block text-sm font-bold leading-snug text-emerald-ink">
+                              {subcategory.title}
+                            </span>
+                            <span className="mt-2 block h-1 w-full overflow-hidden rounded-full bg-background-soft">
+                              <span
+                                className="block h-full rounded-full bg-teal-ink transition-all duration-300"
+                                style={{ width: `${subProgressPct}%` }}
+                              />
+                            </span>
+                          </div>
                         </button>
                       );
                     })}
                   </div>
                 ) : (
-                  <div className="rounded-lg border border-black bg-white p-6 text-sm text-black">
-                    Für diese Lebenslage sind in den Beispieldaten noch keine Dienste hinterlegt.
+                  <div className="rounded-2xl border border-foreground/12 bg-surface p-6 text-sm text-foreground/75">
+                    Für diese Lebenslage sind in den Beispieldaten noch keine Dienste
+                    hinterlegt.
                   </div>
                 )}
 
@@ -449,23 +610,35 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                       key={selectedSubcategory.id}
                       initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
-                      transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: 'easeOut' }}
-                      className="mt-6 flex flex-col border-t border-black/15 pt-5"
+                      exit={
+                        prefersReducedMotion ? undefined : { opacity: 0, y: -8 }
+                      }
+                      transition={{
+                        duration: prefersReducedMotion ? 0 : 0.24,
+                        ease: 'easeOut',
+                      }}
+                      className="mt-6 flex flex-col border-t border-foreground/10 pt-5"
                       aria-labelledby="mobile-pathway-heading"
                     >
-                      <div className="mb-3">
-                        <div className="flex items-center gap-2">
-                          <h3
-                            id="mobile-pathway-heading"
-                            className="text-lg font-semibold tracking-tight text-black"
-                          >
-                            {selectedSubcategory.title}
-                          </h3>
-                          <ChevronRight className="h-3.5 w-3.5 text-black" aria-hidden="true" />
-                          <span className="text-sm text-black">Your path</span>
+                      <div className="mb-3.5">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-ink">
+                          <span>Your path</span>
+                          <ChevronRight
+                            className="h-3.5 w-3.5 text-foreground/45"
+                            strokeWidth={ICON_STROKE_WIDTH}
+                            aria-hidden="true"
+                          />
+                          <span className="text-foreground/65">
+                            {selectedSubcategory.serviceCount} services
+                          </span>
                         </div>
-                        <p className="mt-1 text-sm leading-relaxed text-black">
+                        <h3
+                          id="mobile-pathway-heading"
+                          className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-emerald-ink"
+                        >
+                          {selectedSubcategory.title}
+                        </h3>
+                        <p className="mt-1 text-sm font-normal leading-relaxed text-foreground/70">
                           {selectedSubcategory.description}
                         </p>
                       </div>
@@ -477,8 +650,8 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                         onSelectNode={setSelectedNodeId}
                       />
 
-                      <p className="mt-3 text-sm text-black">
-                        Tap a step to see required documents and details
+                      <p className="mt-3 text-center text-xs font-medium text-foreground/55">
+                        Tap any step to view documents, links, and status
                       </p>
                     </motion.div>
                   )}

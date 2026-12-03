@@ -13,10 +13,10 @@ export interface ServiceTreeLayout {
   maxDepth: number;
 }
 
-export const TREE_CARD_HEIGHT = 152;
-export const TREE_LEVEL_GAP = 216;
+export const TREE_CARD_HEIGHT = 158;
+export const TREE_LEVEL_GAP = 226;
 export const TREE_COLUMN_WIDTH = 300;
-export const TREE_TOP_PADDING = 40;
+export const TREE_TOP_PADDING = 36;
 
 export function createServiceTreeLayout(nodes: ServiceNode[]): ServiceTreeLayout {
   const nodesById = new Map(nodes.map((node) => [node.id, node]));

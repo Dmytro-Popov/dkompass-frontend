@@ -202,3 +202,12 @@
 @utility animate-brutal-pop {
   animation: brutal-pop-in 250ms ease-out both;
 }
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

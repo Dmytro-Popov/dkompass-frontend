@@ -1,10 +1,17 @@
 import type { ServiceNode, ServiceStatus } from './serviceData';
 
+export const ICON_STROKE_WIDTH = 1.75;
+export const ICON_BOX_PRIMARY =
+  'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition-colors duration-200';
+export const ICON_BOX_COMPACT =
+  'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors duration-200';
+
 export const SERVICE_STATUS_STYLES: Record<
   ServiceStatus,
   {
     label: string;
     text: string;
+    dot: string;
     badge: string;
     icon: string;
     button: string;
@@ -14,6 +21,13 @@ export const SERVICE_STATUS_STYLES: Record<
     cardChevron: string;
     cardDescription: string;
     cardStatus: string;
+    mobileCard: string;
+    mobileIcon: string;
+    mobileTitle: string;
+    mobileDescription: string;
+    mobileBadge: string;
+    mapTile: string;
+    spine: string;
     edge: string;
     edgeDash: boolean;
   }
@@ -21,63 +35,114 @@ export const SERVICE_STATUS_STYLES: Record<
   completed: {
     label: 'Completed',
     text: 'text-teal-ink',
-    badge: 'border-teal-ink bg-white text-teal-ink',
-    icon: 'bg-teal-ink text-white',
-    button: 'border-teal-ink bg-teal-ink text-white shadow-[0_6px_0_var(--emerald-ink)]',
-    card: 'border border-teal-ink bg-teal-ink text-white shadow-md hover:bg-emerald-ink hover:shadow-lg',
-    cardIcon: 'border-white/30 bg-white/10 text-white',
-    cardTitle: 'text-white',
-    cardChevron: 'text-white',
-    cardDescription: 'text-white',
+    dot: 'bg-teal-ink',
+    badge: 'border-teal-ink/25 bg-teal-ink/10 text-teal-ink',
+    icon: 'border-teal-ink bg-teal-ink text-surface',
+    button:
+      'border-teal-ink bg-teal-ink text-surface shadow-[0_6px_16px_-6px_color-mix(in_srgb,var(--emerald-ink)_45%,transparent)]',
+    card:
+      'border border-teal-ink bg-teal-ink text-surface shadow-[0_10px_26px_-10px_color-mix(in_srgb,var(--emerald-ink)_42%,transparent)] hover:bg-emerald-ink hover:border-emerald-ink hover:shadow-[0_14px_30px_-10px_color-mix(in_srgb,var(--emerald-ink)_52%,transparent)]',
+    cardIcon: 'border-surface/20 bg-surface/12 text-surface',
+    cardTitle: 'text-surface',
+    cardChevron: 'text-surface/75',
+    cardDescription: 'text-surface/80',
     cardStatus:
-      'inline-flex items-center rounded-full border border-peach bg-peach px-4 py-0.5 font-semibold text-teal-ink',
+      'inline-flex items-center gap-1.5 rounded-full bg-peach px-3 py-0.5 text-xs font-bold text-emerald-ink',
+    mobileCard:
+      'border-teal-ink bg-teal-ink text-surface shadow-[0_8px_22px_-10px_color-mix(in_srgb,var(--emerald-ink)_45%,transparent)]',
+    mobileIcon: 'border-surface/20 bg-surface/15 text-surface',
+    mobileTitle: 'text-surface',
+    mobileDescription: 'text-surface/80',
+    mobileBadge: 'bg-peach text-emerald-ink',
+    mapTile:
+      'border-teal-ink bg-teal-ink text-surface shadow-[0_8px_20px_-8px_color-mix(in_srgb,var(--emerald-ink)_45%,transparent)]',
+    spine: 'bg-teal-ink',
     edge: 'var(--teal-ink)',
     edgeDash: false,
   },
   in_progress: {
     label: 'In progress',
-    text: 'text-forest',
-    badge: 'border-mint bg-mint/25 text-emerald-ink',
-    icon: 'bg-mint text-emerald-ink',
-    button: 'border-mint bg-white text-black shadow-[0_6px_0_var(--background)]',
-    card: 'border-2 border-teal-ink bg-white text-black shadow-md shadow-teal-ink/10 hover:bg-neutral-50 hover:shadow-lg hover:shadow-teal-ink/15',
-    cardIcon: 'border-mint bg-mint/20 text-black',
-    cardTitle: 'text-black',
-    cardChevron: 'text-black',
-    cardDescription: 'text-neutral-700',
+    text: 'text-teal-ink',
+    dot: 'bg-mint ring-1 ring-teal-ink/40',
+    badge: 'border-teal-ink/20 bg-mint/35 text-emerald-ink',
+    icon: 'border-teal-ink/25 bg-mint/35 text-emerald-ink',
+    button:
+      'border-teal-ink bg-surface text-emerald-ink shadow-[0_8px_20px_-8px_color-mix(in_srgb,var(--teal-ink)_30%,transparent)]',
+    card:
+      'border-[1.5px] border-teal-ink bg-surface text-emerald-ink shadow-[0_10px_28px_-12px_color-mix(in_srgb,var(--teal-ink)_28%,transparent)] hover:border-emerald-ink hover:shadow-[0_16px_34px_-12px_color-mix(in_srgb,var(--teal-ink)_36%,transparent)]',
+    cardIcon: 'border-teal-ink/20 bg-mint/35 text-emerald-ink',
+    cardTitle: 'text-emerald-ink',
+    cardChevron: 'text-teal-ink',
+    cardDescription: 'text-foreground/70',
     cardStatus:
-      'inline-flex items-center gap-1.5 rounded-full bg-teal-ink px-4 py-1 font-semibold text-background-soft',
-    edge: 'var(--background)',
+      'inline-flex items-center gap-1.5 rounded-full bg-teal-ink px-3 py-0.5 text-xs font-semibold text-background-soft',
+    mobileCard:
+      'border-[1.5px] border-teal-ink bg-surface text-emerald-ink shadow-[0_8px_22px_-10px_color-mix(in_srgb,var(--teal-ink)_25%,transparent)]',
+    mobileIcon: 'border-teal-ink/20 bg-mint/35 text-emerald-ink',
+    mobileTitle: 'text-emerald-ink',
+    mobileDescription: 'text-foreground/70',
+    mobileBadge: 'bg-mint/45 text-emerald-ink border border-teal-ink/15',
+    mapTile:
+      'border-2 border-teal-ink bg-surface text-emerald-ink shadow-[0_8px_20px_-8px_color-mix(in_srgb,var(--teal-ink)_28%,transparent)]',
+    spine: 'bg-mint',
+    edge: 'color-mix(in srgb, var(--teal-ink) 52%, var(--background))',
     edgeDash: false,
   },
   attention_required: {
     label: 'Action needed',
-    text: 'text-amber-700',
-    badge: 'border-amber-600 bg-white text-amber-700',
-    icon: 'bg-amber-400 text-amber-950',
-    button: 'border-black bg-white text-amber-700 shadow-[0_6px_0_#d97706]',
-    card: 'border border-amber-500 bg-white text-black shadow-md hover:bg-neutral-50 hover:shadow-lg',
-    cardIcon: 'border-amber-500 bg-amber-50 text-amber-900',
-    cardTitle: 'text-black',
-    cardChevron: 'text-black',
-    cardDescription: 'text-neutral-700',
-    cardStatus: 'font-medium text-amber-700',
-    edge: 'var(--background)',
+    text: 'text-foreground',
+    dot: 'bg-peach',
+    badge: 'border-peach bg-amber-soft/75 text-emerald-ink',
+    icon: 'border-peach bg-amber-soft/70 text-emerald-ink',
+    button:
+      'border-peach bg-amber-soft/50 text-emerald-ink shadow-[0_8px_20px_-8px_color-mix(in_srgb,var(--peach)_55%,transparent)]',
+    card:
+      'border-[1.5px] border-peach bg-surface text-emerald-ink shadow-[0_10px_26px_-12px_color-mix(in_srgb,var(--peach)_55%,transparent)] hover:bg-cream hover:shadow-[0_14px_30px_-10px_color-mix(in_srgb,var(--peach)_65%,transparent)]',
+    cardIcon: 'border-peach/70 bg-amber-soft/65 text-emerald-ink',
+    cardTitle: 'text-emerald-ink',
+    cardChevron: 'text-foreground/70',
+    cardDescription: 'text-foreground/70',
+    cardStatus:
+      'inline-flex items-center gap-1.5 rounded-full border border-peach bg-amber-soft/75 px-3 py-0.5 text-xs font-semibold text-emerald-ink',
+    mobileCard:
+      'border-[1.5px] border-peach bg-surface text-emerald-ink shadow-[0_8px_20px_-10px_color-mix(in_srgb,var(--peach)_50%,transparent)]',
+    mobileIcon: 'border-peach/70 bg-amber-soft/65 text-emerald-ink',
+    mobileTitle: 'text-emerald-ink',
+    mobileDescription: 'text-foreground/70',
+    mobileBadge: 'border border-peach bg-amber-soft/75 text-emerald-ink',
+    mapTile:
+      'border-2 border-peach bg-amber-soft/50 text-emerald-ink shadow-[0_8px_20px_-8px_color-mix(in_srgb,var(--peach)_50%,transparent)]',
+    spine: 'bg-peach',
+    edge: 'var(--peach)',
     edgeDash: false,
   },
   pending: {
     label: 'Up next',
-    text: 'text-neutral-500',
-    badge: 'border-neutral-300 bg-white text-neutral-600',
-    icon: 'bg-neutral-400 text-white',
-    button: 'border-neutral-300 bg-white text-neutral-500 shadow-[0_6px_0_#d4d4d4]',
-    card: 'border border-neutral-300 bg-white text-neutral-600 shadow-sm hover:border-neutral-400 hover:bg-neutral-50 hover:shadow-md',
-    cardIcon: 'border-neutral-200 bg-neutral-50 text-neutral-500',
-    cardTitle: 'text-neutral-700',
-    cardChevron: 'text-neutral-400',
-    cardDescription: 'text-neutral-500',
-    cardStatus: 'font-medium text-neutral-500',
-    edge: '#334155',
+    text: 'text-foreground/60',
+    dot: 'bg-foreground/30',
+    badge: 'border-foreground/15 bg-background-soft text-foreground/65',
+    icon: 'border-foreground/12 bg-background-soft text-foreground/50',
+    button:
+      'border-foreground/18 bg-surface text-foreground/55 shadow-[0_4px_12px_-6px_color-mix(in_srgb,var(--foreground)_14%,transparent)]',
+    card:
+      'border border-foreground/12 bg-surface/90 text-foreground/70 shadow-[0_4px_14px_-8px_color-mix(in_srgb,var(--foreground)_14%,transparent)] hover:border-teal-ink/40 hover:bg-surface hover:shadow-[0_10px_24px_-10px_color-mix(in_srgb,var(--foreground)_18%,transparent)]',
+    cardIcon:
+      'border-foreground/10 bg-background-soft text-foreground/55 group-hover:border-teal-ink/25 group-hover:text-teal-ink',
+    cardTitle: 'text-foreground/85 group-hover:text-emerald-ink',
+    cardChevron: 'text-foreground/35 group-hover:text-teal-ink',
+    cardDescription: 'text-foreground/55',
+    cardStatus:
+      'inline-flex items-center gap-1.5 rounded-full border border-foreground/12 bg-background-soft px-3 py-0.5 text-xs font-medium text-foreground/60',
+    mobileCard:
+      'border-foreground/12 bg-surface/90 text-foreground/75 shadow-[0_2px_10px_-6px_color-mix(in_srgb,var(--foreground)_12%,transparent)]',
+    mobileIcon: 'border-foreground/10 bg-background-soft text-foreground/55',
+    mobileTitle: 'text-foreground/90',
+    mobileDescription: 'text-foreground/55',
+    mobileBadge: 'border border-foreground/12 bg-background-soft text-foreground/60',
+    mapTile:
+      'border border-foreground/18 bg-surface text-foreground/60 shadow-[0_4px_12px_-6px_color-mix(in_srgb,var(--foreground)_14%,transparent)]',
+    spine: 'bg-foreground/20',
+    edge: 'color-mix(in srgb, var(--foreground) 26%, transparent)',
     edgeDash: true,
   },
 };
