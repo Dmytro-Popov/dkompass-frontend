@@ -162,7 +162,7 @@ export function MobileServiceTree({
   return (
     <div className="flex flex-col gap-3.5">
       <div className="flex items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-surface px-3 py-1.5 text-xs font-semibold text-emerald-ink">
+        <div className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-teal-ink bg-surface px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-teal-ink shadow-[2px_2px_0_var(--teal-ink)]">
           <span className="h-2 w-2 rounded-full bg-teal-ink" aria-hidden="true" />
           <span>
             {completedCount} / {serviceNodes.length} done
@@ -172,16 +172,16 @@ export function MobileServiceTree({
         <div
           role="group"
           aria-label="Service pathway view mode"
-          className="inline-flex items-center gap-1 rounded-2xl border border-foreground/10 bg-foreground/6 p-1"
+          className="inline-flex items-center gap-1 rounded-full border-2 border-teal-ink bg-surface p-1 shadow-[2px_2px_0_var(--teal-ink)]"
         >
           <button
             type="button"
             onClick={() => setViewMode('list')}
             aria-pressed={viewMode === 'list'}
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-[11px] uppercase tracking-[0.04em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
               viewMode === 'list'
-                ? 'bg-surface text-emerald-ink shadow-[0_2px_8px_-3px_color-mix(in_srgb,var(--foreground)_18%,transparent)]'
-                : 'text-foreground/65 hover:text-emerald-ink'
+                ? 'border-[1.5px] border-teal-ink bg-acid-yellow font-extrabold text-teal-ink'
+                : 'border-[1.5px] border-transparent font-bold text-teal-ink/75 hover:text-teal-ink'
             }`}
           >
             <ListTree
@@ -195,10 +195,10 @@ export function MobileServiceTree({
             type="button"
             onClick={() => setViewMode('map')}
             aria-pressed={viewMode === 'map'}
-            className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
+            className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 text-[11px] uppercase tracking-[0.04em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
               viewMode === 'map'
-                ? 'bg-surface text-emerald-ink shadow-[0_2px_8px_-3px_color-mix(in_srgb,var(--foreground)_18%,transparent)]'
-                : 'text-foreground/65 hover:text-emerald-ink'
+                ? 'border-[1.5px] border-teal-ink bg-acid-yellow font-extrabold text-teal-ink'
+                : 'border-[1.5px] border-transparent font-bold text-teal-ink/75 hover:text-teal-ink'
             }`}
           >
             <GitBranch
@@ -215,7 +215,7 @@ export function MobileServiceTree({
         <div
           role="region"
           aria-label={`${category.title} steps list`}
-          className="flex flex-col gap-2.5"
+          className="flex flex-col gap-3"
         >
           {orderedNodes.map((positionedNode, index) => {
             const { node, depth } = positionedNode;
@@ -238,23 +238,23 @@ export function MobileServiceTree({
                     <span
                       className={`h-8 w-0.5 rounded-full ${statusStyle.spine}`}
                     />
-                    <span className="h-3 w-3 rounded-bl-lg border-b-2 border-l-2 border-foreground/20" />
+                    <span className="h-3 w-3 rounded-bl-lg border-b-2 border-l-2 border-teal-ink/40" />
                   </div>
                 )}
                 <button
                   type="button"
                   onClick={() => onSelectNode(node.id)}
                   aria-label={`View ${node.title}. Status: ${statusStyle.label}`}
-                  className={`group flex min-h-[80px] w-full items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-all duration-150 active:scale-[0.985] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
+                  className={`group flex min-h-[82px] w-full items-center gap-3.5 rounded-2xl p-3.5 text-left transition-[transform,box-shadow,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
                     isOverview
-                      ? 'border-foreground/12 bg-cream text-emerald-ink shadow-[0_2px_10px_-6px_color-mix(in_srgb,var(--foreground)_12%,transparent)]'
+                      ? 'border-2 border-teal-ink bg-butter text-teal-ink shadow-[3px_3px_0_var(--teal-ink)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--teal-ink)]'
                       : statusStyle.mobileCard
                   }`}
                 >
                   <span
                     className={`${ICON_BOX_PRIMARY} ${
                       isOverview
-                        ? 'border-teal-ink/15 bg-surface text-teal-ink'
+                        ? 'bg-surface text-teal-ink shadow-[2px_2px_0_var(--teal-ink)]'
                         : statusStyle.mobileIcon
                     }`}
                   >
@@ -266,14 +266,14 @@ export function MobileServiceTree({
                   </span>
 
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-2">
+                    <span className="flex flex-wrap items-center gap-2">
                       {isOverview ? (
-                        <span className="inline-flex items-center rounded-full border border-foreground/12 bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-teal-ink">
+                        <span className="inline-flex items-center rounded-full border-[1.5px] border-teal-ink bg-surface px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.04em] text-teal-ink">
                           Overview
                         </span>
                       ) : (
                         <span
-                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${statusStyle.mobileBadge}`}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.04em] ${statusStyle.mobileBadge}`}
                         >
                           {status === 'completed' && (
                             <Check
@@ -300,10 +300,10 @@ export function MobileServiceTree({
                       )}
                       {!isOverview && (
                         <span
-                          className={`text-[11px] font-medium ${
+                          className={`text-[11px] font-bold uppercase tracking-[0.04em] ${
                             status === 'completed'
-                              ? 'text-surface/75'
-                              : 'text-foreground/45'
+                              ? 'text-surface/80'
+                              : 'text-teal-ink/60'
                           }`}
                         >
                           Step {index}
@@ -312,17 +312,17 @@ export function MobileServiceTree({
                     </span>
 
                     <span
-                      className={`mt-1.5 block text-[15px] font-bold leading-snug tracking-[-0.015em] ${
-                        isOverview ? 'text-emerald-ink' : statusStyle.mobileTitle
+                      className={`mt-1.5 block text-[15px] font-extrabold leading-snug tracking-[-0.02em] ${
+                        isOverview ? 'text-teal-ink' : statusStyle.mobileTitle
                       }`}
                     >
                       {node.title}
                     </span>
 
                     <span
-                      className={`mt-0.5 line-clamp-2 block text-xs font-normal leading-relaxed ${
+                      className={`mt-0.5 line-clamp-2 block text-xs font-medium leading-snug ${
                         isOverview
-                          ? 'text-foreground/70'
+                          ? 'text-teal-ink/80'
                           : statusStyle.mobileDescription
                       }`}
                     >
@@ -347,7 +347,7 @@ export function MobileServiceTree({
           ref={containerRef}
           role="region"
           aria-label={`${category.title} interactive service map`}
-          className="relative h-[62dvh] min-h-[380px] max-h-[560px] w-full touch-none overflow-hidden rounded-2xl border border-foreground/12 bg-background-soft"
+          className="relative h-[62dvh] min-h-[380px] max-h-[560px] w-full touch-none overflow-hidden rounded-2xl border-2 border-teal-ink bg-background-soft shadow-[3px_3px_0_var(--teal-ink)]"
           style={{ touchAction: 'none' }}
         >
           <TransformWrapper
@@ -382,7 +382,7 @@ export function MobileServiceTree({
                       levelGap={MOBILE_LEVEL_GAP}
                       nodeBottomOffset={MOBILE_BUTTON_SIZE}
                       strokeWidth={2.5}
-                      dashPattern="5 7"
+                      dashPattern="6 6"
                       prefersReducedMotion={prefersReducedMotion}
                     />
 
@@ -405,7 +405,7 @@ export function MobileServiceTree({
                           }}
                         >
                           {status === 'in_progress' && depth > 0 && (
-                            <span className="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-teal-ink/20 bg-mint px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-ink shadow-sm">
+                            <span className="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border-[1.5px] border-teal-ink bg-acid-yellow px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.04em] text-teal-ink shadow-[2px_2px_0_var(--teal-ink)]">
                               Next step
                             </span>
                           )}
@@ -415,7 +415,7 @@ export function MobileServiceTree({
                             onClick={() => onSelectNode(node.id)}
                             aria-label={`${node.title}. ${statusStyle.label}`}
                             aria-current={status === 'in_progress' ? 'step' : undefined}
-                            className={`relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl transition-transform duration-100 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-ink ${statusStyle.mapTile}`}
+                            className={`relative z-10 flex h-16 w-16 items-center justify-center rounded-2xl transition-transform duration-100 active:translate-x-[2px] active:translate-y-[2px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-ink ${statusStyle.mapTile}`}
                           >
                             <Icon
                               className="h-6 w-6"
@@ -423,7 +423,7 @@ export function MobileServiceTree({
                               aria-hidden="true"
                             />
                             {status === 'completed' && (
-                              <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-xl border border-teal-ink bg-peach text-emerald-ink shadow-xs">
+                              <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-lg border-[1.5px] border-teal-ink bg-peach text-teal-ink">
                                 <Check
                                   className="h-3.5 w-3.5"
                                   strokeWidth={ICON_STROKE_WIDTH}
@@ -432,7 +432,7 @@ export function MobileServiceTree({
                               </span>
                             )}
                             {status === 'attention_required' && (
-                              <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-xl border border-foreground bg-amber-pill text-emerald-ink shadow-xs">
+                              <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-lg border-[1.5px] border-teal-ink bg-amber-pill text-teal-ink">
                                 <AlertTriangle
                                   className="h-3.5 w-3.5"
                                   strokeWidth={ICON_STROKE_WIDTH}
@@ -442,7 +442,7 @@ export function MobileServiceTree({
                             )}
                           </button>
 
-                          <span className="mt-2.5 line-clamp-2 rounded-lg bg-background-soft/90 px-1.5 py-0.5 text-xs font-semibold leading-tight text-emerald-ink">
+                          <span className="mt-2.5 line-clamp-2 rounded-lg bg-background-soft px-1.5 py-0.5 text-xs font-bold leading-tight text-teal-ink">
                             {getShortServiceTitle(node)}
                           </span>
                         </motion.div>
@@ -451,12 +451,12 @@ export function MobileServiceTree({
                   </div>
                 </TransformComponent>
 
-                <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1 rounded-2xl border border-foreground/12 bg-surface/95 p-1.5 shadow-[0_8px_20px_-8px_color-mix(in_srgb,var(--foreground)_20%,transparent)] backdrop-blur-sm">
+                <div className="absolute bottom-3 right-3 z-20 flex items-center gap-1 rounded-full border-2 border-teal-ink bg-surface p-1 shadow-[3px_3px_0_var(--teal-ink)]">
                   <button
                     type="button"
                     onClick={() => zoomIn(0.35)}
                     aria-label="Zoom in"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl text-emerald-ink transition-colors hover:bg-background-soft active:bg-mint/30"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-teal-ink transition-colors hover:bg-acid-yellow active:bg-mint"
                   >
                     <Plus
                       className="h-4 w-4"
@@ -468,7 +468,7 @@ export function MobileServiceTree({
                     type="button"
                     onClick={() => zoomOut(0.35)}
                     aria-label="Zoom out"
-                    className="flex h-10 w-10 items-center justify-center rounded-xl text-emerald-ink transition-colors hover:bg-background-soft active:bg-mint/30"
+                    className="flex h-10 w-10 items-center justify-center rounded-full text-teal-ink transition-colors hover:bg-acid-yellow active:bg-mint"
                   >
                     <Minus
                       className="h-4 w-4"
@@ -476,12 +476,12 @@ export function MobileServiceTree({
                       aria-hidden="true"
                     />
                   </button>
-                  <span className="h-5 w-px bg-foreground/12" aria-hidden="true" />
+                  <span className="h-5 w-0.5 bg-teal-ink/25" aria-hidden="true" />
                   <button
                     type="button"
                     onClick={handleReset}
                     aria-label="Reset zoom"
-                    className="flex h-10 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold text-emerald-ink transition-colors hover:bg-background-soft active:bg-mint/30"
+                    className="flex h-10 items-center gap-1.5 rounded-full px-3 text-[11px] font-extrabold uppercase tracking-[0.04em] text-teal-ink transition-colors hover:bg-acid-yellow active:bg-mint"
                   >
                     <RotateCcw
                       className="h-4 w-4"

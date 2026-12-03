@@ -232,7 +232,7 @@ export function ServiceDetailsOverlay({
               duration: prefersReducedMotion ? 0 : 0.45,
               ease: [0.16, 1, 0.3, 1],
             }}
-            className="absolute inset-0 bg-emerald-ink/25 backdrop-blur-[3px] md:rounded-3xl md:bg-emerald-ink/22"
+            className="absolute inset-0 bg-emerald-ink/30 md:rounded-[1.5rem]"
           />
           <motion.section
             ref={sectionRef}
@@ -282,8 +282,8 @@ export function ServiceDetailsOverlay({
             }}
             className={
               isMobile
-                ? 'relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] border-t border-foreground/15 bg-surface text-foreground shadow-[0_-20px_50px_-14px_color-mix(in_srgb,var(--emerald-ink)_30%,transparent)]'
-                : `relative z-10 flex w-full flex-col overflow-hidden rounded-2xl border border-foreground/15 bg-surface text-foreground shadow-[0_24px_64px_-16px_color-mix(in_srgb,var(--emerald-ink)_32%,transparent)] ${
+                ? 'relative z-10 flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] border-x-2 border-t-2 border-teal-ink bg-surface text-teal-ink shadow-[0_-4px_0_var(--teal-ink)]'
+                : `relative z-10 flex w-full flex-col overflow-hidden rounded-2xl border-2 border-teal-ink bg-surface text-teal-ink shadow-[6px_6px_0_var(--teal-ink)] ${
                     size ? '' : 'h-[min(80vh,760px)] max-w-[min(720px,85vw)]'
                   } ${
                     !isResizing && !prefersReducedMotion
@@ -294,10 +294,10 @@ export function ServiceDetailsOverlay({
           >
             {isMobile && (
               <div
-                className="flex justify-center bg-background-soft/85 pb-1 pt-3"
+                className="flex justify-center bg-background-soft pb-1 pt-3"
                 aria-hidden="true"
               >
-                <span className="h-1.5 w-11 rounded-full bg-foreground/20" />
+                <span className="h-1.5 w-12 rounded-full bg-teal-ink" />
               </div>
             )}
 
@@ -311,19 +311,19 @@ export function ServiceDetailsOverlay({
                   : undefined
               }
               style={!isMobile ? { touchAction: 'none' } : undefined}
-              className={`relative flex items-center justify-between gap-4 border-b border-foreground/10 bg-background-soft/85 px-5 py-4 sm:px-6 ${
+              className={`relative flex items-center justify-between gap-4 border-b-2 border-teal-ink bg-background-soft px-5 py-4 sm:px-6 ${
                 !isMobile ? 'cursor-grab select-none active:cursor-grabbing' : ''
               }`}
             >
               {!isMobile && (
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-1.5 hidden h-1 w-9 -translate-x-1/2 rounded-full bg-foreground/15 md:block"
+                  className="pointer-events-none absolute left-1/2 top-1.5 hidden h-1 w-10 -translate-x-1/2 rounded-full bg-teal-ink/30 md:block"
                 />
               )}
               <div className="flex min-w-0 items-center gap-3.5">
                 <span
-                  className={`${ICON_BOX_PRIMARY} border-foreground/12 bg-surface text-teal-ink shadow-[0_2px_6px_-2px_color-mix(in_srgb,var(--foreground)_10%,transparent)]`}
+                  className={`${ICON_BOX_PRIMARY} bg-mint text-teal-ink shadow-[2px_2px_0_var(--teal-ink)]`}
                 >
                   <node.icon
                     className="h-5 w-5"
@@ -332,22 +332,22 @@ export function ServiceDetailsOverlay({
                   />
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate text-[11px] font-bold uppercase tracking-[0.14em] text-teal-ink">
+                  <span className="inline-block max-w-full truncate rounded-full border-[1.5px] border-teal-ink bg-peach px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.06em] text-teal-ink">
                     {categoryTitle}
-                  </p>
-                  <p className="mt-0.5 text-xs font-medium text-foreground/60">
+                  </span>
+                  <p className="mt-1 text-xs font-bold text-teal-ink/75">
                     Service details
                   </p>
                 </div>
               </div>
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-2.5">
                 {!isMobile && (
                   <button
                     type="button"
                     aria-label={isExpanded ? 'Restore window size' : 'Expand window size'}
                     onPointerDown={(event) => event.stopPropagation()}
                     onClick={handleToggleExpand}
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-foreground/12 bg-surface text-foreground/75 transition-colors hover:border-teal-ink/40 hover:bg-cream hover:text-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-teal-ink bg-sky-pill text-teal-ink shadow-[2px_2px_0_var(--teal-ink)] transition-[transform,box-shadow] duration-150 hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[3px_3px_0_var(--teal-ink)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                   >
                     {isExpanded ? (
                       <Minimize2
@@ -370,7 +370,7 @@ export function ServiceDetailsOverlay({
                   aria-label="Close service details"
                   onPointerDown={(event) => event.stopPropagation()}
                   onClick={onClose}
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-foreground/12 bg-surface text-emerald-ink transition-colors hover:border-teal-ink/40 hover:bg-cream active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink md:h-9 md:w-9"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-teal-ink bg-surface text-teal-ink shadow-[2px_2px_0_var(--teal-ink)] transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-peach hover:shadow-[3px_3px_0_var(--teal-ink)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink md:h-10 md:w-10"
                 >
                   <X
                     className="h-5 w-5 md:h-4 md:w-4"
@@ -384,7 +384,7 @@ export function ServiceDetailsOverlay({
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6 sm:py-6">
               {node.kind === 'service' && (
                 <span
-                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold ${SERVICE_STATUS_STYLES[status].badge}`}
+                  className={`inline-flex items-center gap-2 rounded-full border-[1.5px] px-3.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.05em] ${SERVICE_STATUS_STYLES[status].badge}`}
                 >
                   <span
                     className={`h-2 w-2 rounded-full ${SERVICE_STATUS_STYLES[status].dot}`}
@@ -397,12 +397,12 @@ export function ServiceDetailsOverlay({
                 id="service-details-title"
                 className={`${
                   node.kind === 'service' ? 'mt-4' : ''
-                } text-xl font-bold leading-snug tracking-[-0.025em] text-emerald-ink sm:text-2xl`}
+                } text-xl font-black leading-tight tracking-[-0.03em] text-teal-ink sm:text-2xl`}
               >
                 {node.title}
               </h2>
               {node.details && (
-                <p className="mt-3.5 max-w-[62ch] text-[15px] font-normal leading-[1.7] text-foreground/80">
+                <p className="mt-3.5 max-w-[64ch] text-[15px] font-medium leading-[1.68] text-foreground">
                   {node.details}
                 </p>
               )}
@@ -415,11 +415,11 @@ export function ServiceDetailsOverlay({
                       href={link.uri}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl border border-teal-ink bg-teal-ink px-4 py-3 text-sm font-semibold text-surface shadow-[0_6px_16px_-6px_color-mix(in_srgb,var(--teal-ink)_40%,transparent)] transition-all hover:bg-emerald-ink active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                      className="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-full border-2 border-teal-ink bg-acid-yellow px-5 py-3 text-xs font-extrabold uppercase tracking-[0.03em] text-teal-ink shadow-[3px_3px_0_var(--teal-ink)] transition-[transform,box-shadow] duration-150 hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[5px_5px_0_var(--teal-ink)] active:translate-x-[1px] active:translate-y-[1px] active:shadow-[1px_1px_0_var(--teal-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:text-sm"
                     >
                       <span className="truncate">{link.title}</span>
                       <ExternalLink
-                        className="h-4 w-4 shrink-0 text-mint"
+                        className="h-4 w-4 shrink-0 text-teal-ink"
                         strokeWidth={ICON_STROKE_WIDTH}
                         aria-hidden="true"
                       />
@@ -429,9 +429,9 @@ export function ServiceDetailsOverlay({
               )}
 
               {getServiceDocuments(node, categoryDocuments).length > 0 && (
-                <div className="mt-6 rounded-2xl border border-foreground/10 bg-background-soft p-4 sm:p-5">
-                  <h3 className="mb-3.5 flex items-center gap-2.5 text-sm font-bold text-emerald-ink">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-foreground/10 bg-surface text-teal-ink">
+                <div className="mt-6 rounded-2xl border-2 border-teal-ink bg-background-soft p-4 shadow-[3px_3px_0_var(--teal-ink)] sm:p-5">
+                  <h3 className="mb-3.5 flex items-center gap-2.5 text-xs font-black uppercase tracking-[0.08em] text-teal-ink">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-[1.5px] border-teal-ink bg-butter text-teal-ink">
                       <FileText
                         className="h-4 w-4"
                         strokeWidth={ICON_STROKE_WIDTH}
@@ -444,10 +444,10 @@ export function ServiceDetailsOverlay({
                     {getServiceDocuments(node, categoryDocuments).map((document) => (
                       <li
                         key={document}
-                        className="flex items-start gap-2.5 text-sm font-normal leading-relaxed text-foreground/85"
+                        className="flex items-start gap-2.5 text-sm font-medium leading-relaxed text-foreground"
                       >
                         <span
-                          className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-ink"
+                          className="mt-2 h-2 w-2 shrink-0 rounded-full border border-teal-ink bg-mint"
                           aria-hidden="true"
                         />
                         {document}
@@ -458,13 +458,13 @@ export function ServiceDetailsOverlay({
               )}
 
               {node.extraSections && node.extraSections.length > 0 && (
-                <div className="mt-6 space-y-4 border-t border-foreground/10 pt-5">
+                <div className="mt-6 space-y-4 border-t-2 border-teal-ink/20 pt-5">
                   {node.extraSections.map((section) => (
                     <div key={section.title}>
-                      <h3 className="text-sm font-bold text-emerald-ink">
+                      <h3 className="text-xs font-black uppercase tracking-[0.08em] text-teal-ink">
                         {section.title}
                       </h3>
-                      <p className="mt-1.5 text-sm font-normal leading-[1.65] text-foreground/75">
+                      <p className="mt-1.5 text-sm font-medium leading-[1.65] text-foreground">
                         {section.content}
                       </p>
                     </div>
@@ -474,14 +474,14 @@ export function ServiceDetailsOverlay({
 
               {node.intentExamples && node.intentExamples.length > 0 && (
                 <div className="mt-6">
-                  <h3 className="mb-2.5 text-sm font-bold text-emerald-ink">
+                  <h3 className="mb-2.5 text-xs font-black uppercase tracking-[0.08em] text-teal-ink">
                     Typische Fragen
                   </h3>
                   <ul className="space-y-2">
                     {node.intentExamples.map((example) => (
                       <li
                         key={example}
-                        className="rounded-xl border border-foreground/10 bg-background-soft px-3.5 py-2.5 text-sm font-normal leading-relaxed text-foreground/85"
+                        className="rounded-xl border-[1.5px] border-teal-ink bg-background-soft px-3.5 py-2.5 text-sm font-semibold text-teal-ink shadow-[2px_2px_0_var(--teal-ink)]"
                       >
                         „{example}“
                       </li>
@@ -492,14 +492,12 @@ export function ServiceDetailsOverlay({
             </div>
 
             {node.kind === 'service' && (
-              <footer className="border-t border-foreground/10 bg-background-soft/90 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:py-4">
+              <footer className="border-t-2 border-teal-ink bg-background-soft px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:py-4">
                 <button
                   type="button"
                   onClick={() => onToggleCompleted(node)}
-                  className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:text-base md:min-h-[46px] ${
-                    status === 'completed'
-                      ? 'border border-teal-ink/25 bg-surface text-teal-ink hover:border-peach hover:bg-peach/20 hover:text-emerald-ink active:scale-[0.99]'
-                      : 'border-[1.5px] border-teal-ink bg-mint text-emerald-ink shadow-[0_3px_0_var(--teal-ink)] hover:-translate-y-0.5 hover:shadow-[0_4px_0_var(--teal-ink)] active:translate-y-0.5 active:shadow-[0_1px_0_var(--teal-ink)]'
+                  className={`flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full border-2 border-teal-ink px-5 py-3 text-xs font-extrabold uppercase tracking-[0.05em] text-teal-ink shadow-[3px_3px_0_var(--teal-ink)] transition-[transform,box-shadow,background-color] duration-150 hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[5px_5px_0_var(--teal-ink)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--teal-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:text-sm md:min-h-[48px] ${
+                    status === 'completed' ? 'bg-peach' : 'bg-mint'
                   }`}
                 >
                   <Check
@@ -518,7 +516,7 @@ export function ServiceDetailsOverlay({
                 aria-label="Resize service details window"
                 onPointerDown={handleResizePointerDown}
                 style={{ touchAction: 'none' }}
-                className="absolute bottom-0 right-0 z-20 flex h-5 w-5 cursor-nwse-resize items-end justify-end p-1 text-foreground/30 transition-colors hover:text-teal-ink"
+                className="absolute bottom-0 right-0 z-20 flex h-5 w-5 cursor-nwse-resize items-end justify-end p-1 text-teal-ink/60 transition-colors hover:text-teal-ink"
               >
                 <svg
                   viewBox="0 0 12 12"
@@ -529,7 +527,7 @@ export function ServiceDetailsOverlay({
                   <path
                     d="M11 3L3 11M11 7L7 11"
                     stroke="currentColor"
-                    strokeWidth="1.5"
+                    strokeWidth="1.75"
                     strokeLinecap="round"
                   />
                 </svg>

@@ -126,29 +126,30 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
 
   return (
     <main
-      className={`relative isolate min-h-dvh overflow-x-hidden bg-background-soft text-foreground ${className ?? ''}`}
+      className={`relative isolate min-h-dvh overflow-x-hidden bg-background-soft text-teal-ink ${className ?? ''}`}
     >
       <div className="mx-auto flex min-h-dvh w-full max-w-[98vw] flex-col px-4 pb-8 pt-4 sm:px-6 lg:px-8">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-foreground/10 pb-3.5 md:h-16">
+        <header className="flex h-14 shrink-0 items-center justify-between border-b-2 border-teal-ink pb-4 md:h-16">
           <div className="flex items-center gap-3" aria-label="dkompass">
-            <span className={`${ICON_BOX_COMPACT} border-teal-ink bg-teal-ink text-mint`}>
+            <span
+              className={`${ICON_BOX_COMPACT} bg-teal-ink text-mint shadow-[2px_2px_0_var(--emerald-ink)]`}
+            >
               <Compass
                 className="h-[18px] w-[18px]"
                 strokeWidth={ICON_STROKE_WIDTH}
                 aria-hidden="true"
               />
             </span>
-            <span className="text-base font-extrabold tracking-[-0.03em] text-emerald-ink">
-              dkompass<span className="text-teal-ink">.</span>
+            <span className="font-display-brutal text-base uppercase tracking-tight text-teal-ink sm:text-lg">
+              dkompass<span className="text-foreground">.</span>
             </span>
-            <span className="hidden h-4 w-px bg-foreground/15 sm:block" />
-            <span className="hidden text-sm font-medium text-foreground/60 sm:block">
+            <span className="hidden rounded-full border-[1.5px] border-teal-ink bg-butter px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.05em] text-teal-ink shadow-[2px_2px_0_var(--teal-ink)] sm:inline-flex">
               Service map
             </span>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <span className="hidden items-center gap-1.5 rounded-full border border-teal-ink/15 bg-mint/30 px-3 py-1.5 text-xs font-semibold text-emerald-ink sm:inline-flex">
+            <span className="hidden items-center gap-1.5 rounded-full border-[1.5px] border-teal-ink bg-mint px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-teal-ink shadow-[2px_2px_0_var(--teal-ink)] sm:inline-flex">
               <Check
                 className="h-3.5 w-3.5 text-teal-ink"
                 strokeWidth={ICON_STROKE_WIDTH}
@@ -156,7 +157,7 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
               />
               {completedStepIds.size} / {totalServiceCount} done
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/12 bg-surface px-3 py-1.5 text-xs font-semibold text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--foreground)_6%,transparent)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-teal-ink bg-sky-pill px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-teal-ink shadow-[2px_2px_0_var(--teal-ink)]">
               <MapPin
                 className="h-3.5 w-3.5 text-teal-ink"
                 strokeWidth={ICON_STROKE_WIDTH}
@@ -165,7 +166,7 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
               {profile.city}
             </span>
             <span
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-peach bg-peach/45 text-xs font-bold text-emerald-ink"
+              className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-teal-ink bg-peach text-xs font-black text-teal-ink shadow-[2px_2px_0_var(--teal-ink)]"
               aria-label="Your profile"
             >
               JD
@@ -175,40 +176,42 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
 
         {/* Desktop split-screen layout */}
         <div className="hidden md:flex md:flex-1 md:gap-7 md:pt-6">
-          <aside className="w-76 shrink-0 border-r border-foreground/10 pr-6 lg:w-84">
-            <p className="mb-3 px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-foreground/50">
+          <aside className="w-76 shrink-0 border-r-2 border-teal-ink pr-6 lg:w-84">
+            <p className="mb-3 px-1 text-xs font-black uppercase tracking-[0.14em] text-teal-ink">
               Navigation
             </p>
-            <nav aria-label="Service categories" className="space-y-2">
+            <nav aria-label="Service categories" className="space-y-2.5">
               {SERVICE_CATEGORIES.map((category, index) => {
                 const Icon = category.icon;
                 const active = selectedCategoryId === category.id;
                 const doneCount = categoryCompleteCount(category.id);
-                const progressPct =
-                  category.serviceCount > 0
-                    ? Math.round((doneCount / category.serviceCount) * 100)
-                    : 0;
+                const hasServices = category.serviceCount > 0;
+                const progressPct = hasServices
+                  ? Math.round((doneCount / category.serviceCount) * 100)
+                  : 0;
 
                 return (
                   <div
                     key={category.id}
-                    className={`rounded-2xl p-2 transition-all duration-200 ${
+                    className={`rounded-2xl p-2.5 transition-[transform,box-shadow,background-color,border-color] duration-150 ${
                       active
-                        ? 'border border-foreground/10 bg-surface/85 shadow-[0_6px_18px_-10px_color-mix(in_srgb,var(--foreground)_14%,transparent)]'
-                        : 'border border-transparent hover:bg-surface/65'
-                    }`}
+                        ? 'border-2 border-teal-ink bg-surface shadow-[3px_3px_0_var(--teal-ink)]'
+                        : 'border-[1.5px] border-teal-ink/80 bg-background-soft shadow-[2px_2px_0_var(--teal-ink)] hover:-translate-x-[2px] hover:-translate-y-[2px] hover:border-teal-ink hover:bg-surface hover:shadow-[4px_4px_0_var(--teal-ink)]'
+                    } ${hasServices ? '' : 'opacity-65'}`}
                   >
                     <button
                       type="button"
                       onClick={() => selectCategory(category.id)}
                       aria-expanded={active}
-                      className="group flex w-full items-center gap-3 rounded-xl p-1 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                      className="group flex w-full items-center gap-3 rounded-xl p-0.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                     >
                       <span
                         className={`${ICON_BOX_COMPACT} ${
                           active
-                            ? 'border-teal-ink bg-teal-ink text-mint'
-                            : 'border-foreground/12 bg-surface text-teal-ink group-hover:border-teal-ink/40'
+                            ? 'bg-teal-ink text-mint shadow-[2px_2px_0_var(--emerald-ink)]'
+                            : hasServices
+                              ? 'bg-butter text-teal-ink'
+                              : 'bg-surface text-teal-ink'
                         }`}
                       >
                         <Icon
@@ -218,25 +221,23 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                         />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-bold text-emerald-ink">
+                        <span className="block truncate text-sm font-extrabold tracking-[-0.015em] text-teal-ink">
                           {category.title}
                         </span>
-                        {category.serviceCount > 0 ? (
+                        {hasServices ? (
                           <span className="mt-1 block">
-                            <span className="flex items-center justify-between text-xs font-medium text-foreground/55">
-                              <span>
-                                {doneCount} / {category.serviceCount} complete
-                              </span>
+                            <span className="block text-[11px] font-bold uppercase tracking-[0.03em] text-teal-ink/75">
+                              {doneCount} / {category.serviceCount} complete
                             </span>
-                            <span className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-foreground/8">
+                            <span className="mt-1.5 block h-2 w-full overflow-hidden rounded-full border border-teal-ink bg-background-soft">
                               <span
-                                className="block h-full rounded-full bg-teal-ink transition-all duration-300"
+                                className="block h-full rounded-full bg-mint transition-[width] duration-300"
                                 style={{ width: `${progressPct}%` }}
                               />
                             </span>
                           </span>
                         ) : (
-                          <span className="mt-0.5 block text-xs text-foreground/45">
+                          <span className="mt-0.5 block text-[11px] font-bold uppercase tracking-[0.04em] text-teal-ink/60">
                             Coming soon
                           </span>
                         )}
@@ -247,7 +248,7 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                     </button>
 
                     {active && category.subcategories.length > 0 && (
-                      <div className="ml-4 mt-2.5 flex flex-col gap-2 border-l-2 border-foreground/10 pl-3.5">
+                      <div className="ml-3.5 mt-3 flex flex-col gap-2.5 border-l-2 border-teal-ink pl-3.5">
                         {category.subcategories.map((subcategory) => {
                           const activeSub = selectedSubcategoryId === subcategory.id;
                           const completedCount = subcategoryCompleteCount(
@@ -263,27 +264,27 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                               key={subcategory.id}
                               onClick={() => selectSubcategory(subcategory.id)}
                               aria-pressed={activeSub}
-                              className={`flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
+                              className={`flex w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-left transition-[transform,box-shadow,background-color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
                                 activeSub
-                                  ? 'border-[1.5px] border-teal-ink bg-surface shadow-[0_6px_16px_-8px_color-mix(in_srgb,var(--teal-ink)_24%,transparent)]'
-                                  : 'border border-foreground/10 bg-surface/60 hover:border-teal-ink/35 hover:bg-surface'
+                                  ? 'border-2 border-teal-ink bg-butter shadow-[3px_3px_0_var(--teal-ink)]'
+                                  : 'border-[1.5px] border-teal-ink bg-surface shadow-[2px_2px_0_var(--teal-ink)] hover:-translate-x-[2px] hover:-translate-y-[2px] hover:bg-cream hover:shadow-[4px_4px_0_var(--teal-ink)]'
                               }`}
                             >
                               <span className="min-w-0 flex-1">
-                                <span className="block truncate text-sm font-semibold leading-5 text-emerald-ink">
+                                <span className="block truncate text-sm font-extrabold leading-5 text-teal-ink">
                                   {subcategory.title}
                                 </span>
-                                <span className="mt-0.5 block text-xs font-normal text-foreground/55">
+                                <span className="mt-0.5 block text-[11px] font-bold text-teal-ink/75">
                                   {completedCount} / {subcategory.serviceCount} complete
                                 </span>
                               </span>
                               <span
-                                className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                                className={`shrink-0 rounded-full border-[1.5px] border-teal-ink px-2.5 py-0.5 text-[11px] font-extrabold text-teal-ink ${
                                   allComplete
-                                    ? 'bg-peach text-emerald-ink'
+                                    ? 'bg-peach'
                                     : activeSub
-                                      ? 'bg-mint/45 text-emerald-ink'
-                                      : 'bg-background-soft text-foreground/60'
+                                      ? 'bg-mint'
+                                      : 'bg-background-soft'
                                 }`}
                               >
                                 {completedCount}/{subcategory.serviceCount}
@@ -306,43 +307,45 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
             {selectedSubcategory && treeLayout ? (
               <div className="flex flex-col">
                 <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
-                  <div className="min-w-0">
-                    <div className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-teal-ink">
-                      <span>{selectedCategory?.title}</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1.5 flex flex-wrap items-center gap-2">
+                      <span className="rounded-full border-[1.5px] border-teal-ink bg-peach px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.05em] text-teal-ink shadow-[2px_2px_0_var(--teal-ink)]">
+                        {selectedCategory?.title}
+                      </span>
                       <ChevronRight
-                        className="h-3.5 w-3.5 text-foreground/45"
+                        className="h-4 w-4 text-teal-ink"
                         strokeWidth={ICON_STROKE_WIDTH}
                         aria-hidden="true"
                       />
-                      <span className="rounded-full border border-foreground/10 bg-surface px-2.5 py-0.5 text-[11px] font-semibold text-teal-ink">
+                      <span className="rounded-full border-[1.5px] border-teal-ink bg-sky-pill px-3 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.05em] text-teal-ink shadow-[2px_2px_0_var(--teal-ink)]">
                         {selectedSubcategory.serviceCount} Dienste
                       </span>
                     </div>
                     <h1
                       id="desktop-pathway-heading"
-                      className="text-xl font-bold tracking-[-0.025em] text-emerald-ink"
+                      className="font-display-brutal mt-2 text-2xl uppercase leading-tight tracking-[-0.02em] text-teal-ink lg:text-3xl"
                     >
                       {selectedSubcategory.title}
                     </h1>
-                    <p className="mt-1 line-clamp-1 text-sm font-normal text-foreground/70">
+                    <p className="mt-1.5 line-clamp-1 text-sm font-semibold text-teal-ink/80">
                       {selectedSubcategory.description}
                     </p>
                   </div>
 
                   <div
-                    className="inline-flex items-center gap-4 rounded-full border border-foreground/10 bg-surface px-4 py-1.5 text-xs font-medium text-foreground/80 shadow-[0_2px_8px_-4px_color-mix(in_srgb,var(--foreground)_10%,transparent)]"
+                    className="inline-flex shrink-0 items-center gap-3.5 rounded-full border-2 border-teal-ink bg-surface px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-teal-ink shadow-[3px_3px_0_var(--teal-ink)]"
                     aria-label="Path status legend"
                   >
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-teal-ink" />
+                      <span className="h-2.5 w-2.5 rounded-full border border-teal-ink bg-peach" />
                       Complete
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-mint ring-1 ring-teal-ink/40" />
+                      <span className="h-2.5 w-2.5 rounded-full border border-teal-ink bg-acid-yellow" />
                       In progress
                     </span>
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-foreground/30" />
+                      <span className="h-2.5 w-2.5 rounded-full border border-teal-ink bg-surface" />
                       Up next
                     </span>
                   </div>
@@ -372,7 +375,7 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                 </div>
               </div>
             ) : selectedCategory ? (
-              <div className="rounded-2xl border border-foreground/12 bg-surface p-6 text-sm text-foreground/75 shadow-[0_6px_20px_-10px_color-mix(in_srgb,var(--foreground)_12%,transparent)]">
+              <div className="rounded-2xl border-2 border-teal-ink bg-surface p-6 text-sm font-semibold text-teal-ink shadow-[3px_3px_0_var(--teal-ink)]">
                 Für „{selectedCategory.title}“ sind in den Beispieldaten noch keine
                 Dienste hinterlegt.
               </div>
@@ -380,22 +383,22 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
           </section>
         </div>
 
-        {/* Mobile native-app layout */}
+        {/* Mobile layout */}
         <div className="pb-10 md:hidden">
           <section className="pb-4 pt-5">
-            <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-teal-ink">
-              Your personal roadmap
+            <p className="font-script-brutal -rotate-1 text-2xl font-bold text-teal-ink">
+              your personal roadmap
             </p>
-            <h1 className="text-2xl font-extrabold leading-tight tracking-[-0.03em] text-emerald-ink">
+            <h1 className="font-display-brutal mt-1 text-3xl uppercase leading-[0.98] tracking-[-0.02em] text-teal-ink">
               A new start, made simpler.
             </h1>
-            <p className="mt-1.5 text-sm font-normal leading-relaxed text-foreground/70">
+            <p className="mt-2 text-sm font-semibold leading-relaxed text-teal-ink/80">
               Your essential services in {profile.city}, organised one step at a time.
             </p>
 
-            <div className="mt-4 flex items-center gap-3.5 rounded-2xl border border-foreground/12 bg-surface p-4 shadow-[0_6px_20px_-10px_color-mix(in_srgb,var(--foreground)_14%,transparent)]">
+            <div className="mt-4 flex items-center gap-3.5 rounded-2xl border-2 border-teal-ink bg-butter p-4 shadow-[3px_3px_0_var(--teal-ink)]">
               <span
-                className={`${ICON_BOX_PRIMARY} border-teal-ink/20 bg-mint/35 text-emerald-ink`}
+                className={`${ICON_BOX_PRIMARY} bg-mint text-teal-ink shadow-[2px_2px_0_var(--teal-ink)]`}
               >
                 <Check
                   className="h-5 w-5"
@@ -405,16 +408,16 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-bold text-emerald-ink">
+                  <span className="text-sm font-extrabold uppercase tracking-[0.02em] text-teal-ink">
                     {completedStepIds.size} of {totalServiceCount} steps
                   </span>
-                  <span className="rounded-full bg-peach/55 px-2.5 py-0.5 text-xs font-bold text-emerald-ink">
+                  <span className="rounded-full border-[1.5px] border-teal-ink bg-surface px-2.5 py-0.5 text-xs font-extrabold text-teal-ink">
                     {overallProgressPercent}%
                   </span>
                 </div>
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-background-soft">
+                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full border-[1.5px] border-teal-ink bg-surface">
                   <div
-                    className="h-full rounded-full bg-teal-ink transition-all duration-300"
+                    className="h-full rounded-full bg-teal-ink transition-[width] duration-300"
                     style={{ width: `${overallProgressPercent}%` }}
                   />
                 </div>
@@ -426,16 +429,16 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
             <div className="flex items-center justify-between">
               <h2
                 id="categories-heading"
-                className="text-xs font-bold uppercase tracking-[0.14em] text-foreground/55"
+                className="text-xs font-black uppercase tracking-[0.14em] text-teal-ink"
               >
                 Categories
               </h2>
-              <span className="text-xs font-medium text-foreground/55">
+              <span className="rounded-full border-[1.5px] border-teal-ink bg-surface px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-teal-ink">
                 {SERVICE_CATEGORIES.length} areas
               </span>
             </div>
 
-            <div className="no-scrollbar -mx-4 mt-2.5 flex snap-x gap-2.5 overflow-x-auto px-4 pb-2">
+            <div className="no-scrollbar -mx-4 mt-2.5 flex snap-x gap-3 overflow-x-auto px-4 pb-2">
               {SERVICE_CATEGORIES.map((category, index) => {
                 const Icon = category.icon;
                 const active = selectedCategoryId === category.id;
@@ -448,17 +451,15 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                     key={category.id}
                     onClick={() => selectCategory(category.id)}
                     aria-pressed={active}
-                    className={`flex min-w-[120px] shrink-0 snap-start flex-col items-start rounded-2xl border p-3 text-left transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
-                      active
-                        ? 'border-[1.5px] border-teal-ink bg-surface shadow-[0_8px_20px_-10px_color-mix(in_srgb,var(--teal-ink)_26%,transparent)]'
-                        : 'border-foreground/10 bg-surface/80 hover:border-teal-ink/30'
-                    } ${hasServices ? '' : 'opacity-55'}`}
+                    className={`flex min-w-[124px] shrink-0 snap-start flex-col items-start rounded-2xl border-2 border-teal-ink p-3 text-left shadow-[3px_3px_0_var(--teal-ink)] transition-[transform,box-shadow,background-color] duration-150 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--teal-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
+                      active ? 'bg-peach' : 'bg-surface hover:bg-cream'
+                    } ${hasServices ? '' : 'opacity-60'}`}
                   >
                     <span
                       className={`${ICON_BOX_PRIMARY} ${
                         active
-                          ? 'border-teal-ink bg-teal-ink text-mint'
-                          : 'border-foreground/10 bg-background-soft text-teal-ink'
+                          ? 'bg-teal-ink text-mint shadow-[2px_2px_0_var(--emerald-ink)]'
+                          : 'bg-background-soft text-teal-ink'
                       }`}
                     >
                       <Icon
@@ -467,10 +468,10 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                         aria-hidden="true"
                       />
                     </span>
-                    <span className="mt-2.5 line-clamp-2 text-xs font-bold leading-snug text-emerald-ink">
+                    <span className="mt-2.5 line-clamp-2 text-xs font-extrabold leading-snug text-teal-ink">
                       {category.title}
                     </span>
-                    <span className="mt-1 text-[11px] font-medium text-foreground/55">
+                    <span className="mt-1 text-[11px] font-bold uppercase tracking-[0.03em] text-teal-ink/75">
                       {hasServices
                         ? `${doneCount}/${category.serviceCount} done`
                         : 'Soon'}
@@ -495,22 +496,22 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                   duration: prefersReducedMotion ? 0 : 0.24,
                   ease: 'easeOut',
                 }}
-                className="mt-4 flex flex-col"
+                className="mt-5 flex flex-col"
                 aria-labelledby="subcategory-heading"
               >
                 <div className="mb-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2
                       id="subcategory-heading"
-                      className="text-lg font-bold tracking-[-0.02em] text-emerald-ink"
+                      className="font-display-brutal text-xl uppercase tracking-[-0.02em] text-teal-ink"
                     >
                       {selectedCategory.title}
                     </h2>
-                    <span className="rounded-full border border-foreground/10 bg-surface px-2.5 py-0.5 text-xs font-medium text-foreground/70">
+                    <span className="rounded-full border-[1.5px] border-teal-ink bg-sky-pill px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-teal-ink">
                       {selectedCategory.subtitle}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm font-normal leading-relaxed text-foreground/70">
+                  <p className="mt-1.5 text-sm font-medium leading-relaxed text-teal-ink/80">
                     {selectedCategory.description}
                   </p>
                 </div>
@@ -539,20 +540,18 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                           key={subcategory.id}
                           onClick={() => selectSubcategory(subcategory.id)}
                           aria-pressed={activeSub}
-                          className={`flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
-                            activeSub
-                              ? 'border-[1.5px] border-teal-ink bg-surface shadow-[0_8px_22px_-10px_color-mix(in_srgb,var(--teal-ink)_25%,transparent)]'
-                              : 'border-foreground/10 bg-surface/80 hover:border-teal-ink/30'
+                          className={`flex flex-col justify-between rounded-2xl border-2 border-teal-ink p-3.5 text-left shadow-[3px_3px_0_var(--teal-ink)] transition-[transform,box-shadow,background-color] duration-150 active:translate-x-[2px] active:translate-y-[2px] active:shadow-[1px_1px_0_var(--teal-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
+                            activeSub ? 'bg-butter' : 'bg-surface hover:bg-cream'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
                             <span
                               className={`${ICON_BOX_PRIMARY} ${
                                 isCompleted
-                                  ? 'border-teal-ink bg-teal-ink text-surface'
+                                  ? 'bg-teal-ink text-mint shadow-[2px_2px_0_var(--emerald-ink)]'
                                   : activeSub
-                                    ? 'border-teal-ink/25 bg-mint/35 text-emerald-ink'
-                                    : 'border-foreground/10 bg-background-soft text-teal-ink'
+                                    ? 'bg-mint text-teal-ink shadow-[2px_2px_0_var(--teal-ink)]'
+                                    : 'bg-background-soft text-teal-ink'
                               }`}
                             >
                               <SubIcon
@@ -562,7 +561,7 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                               />
                             </span>
                             {isCompleted ? (
-                              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-peach text-emerald-ink">
+                              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-teal-ink bg-peach text-teal-ink">
                                 <Check
                                   className="h-3.5 w-3.5"
                                   strokeWidth={ICON_STROKE_WIDTH}
@@ -571,10 +570,8 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                               </span>
                             ) : (
                               <span
-                                className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-                                  activeSub
-                                    ? 'bg-mint/45 text-emerald-ink'
-                                    : 'bg-background-soft text-foreground/60'
+                                className={`rounded-full border-[1.5px] border-teal-ink px-2 py-0.5 text-[11px] font-extrabold text-teal-ink ${
+                                  activeSub ? 'bg-mint' : 'bg-background-soft'
                                 }`}
                               >
                                 {completedCount}/{subcategory.serviceCount}
@@ -583,12 +580,12 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                           </div>
 
                           <div className="mt-3">
-                            <span className="line-clamp-2 block text-sm font-bold leading-snug text-emerald-ink">
+                            <span className="line-clamp-2 block text-sm font-extrabold leading-snug text-teal-ink">
                               {subcategory.title}
                             </span>
-                            <span className="mt-2 block h-1 w-full overflow-hidden rounded-full bg-background-soft">
+                            <span className="mt-2 block h-2 w-full overflow-hidden rounded-full border border-teal-ink bg-surface">
                               <span
-                                className="block h-full rounded-full bg-teal-ink transition-all duration-300"
+                                className="block h-full rounded-full bg-teal-ink transition-[width] duration-300"
                                 style={{ width: `${subProgressPct}%` }}
                               />
                             </span>
@@ -598,7 +595,7 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                     })}
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-foreground/12 bg-surface p-6 text-sm text-foreground/75">
+                  <div className="rounded-2xl border-2 border-teal-ink bg-surface p-6 text-sm font-semibold text-teal-ink shadow-[3px_3px_0_var(--teal-ink)]">
                     Für diese Lebenslage sind in den Beispieldaten noch keine Dienste
                     hinterlegt.
                   </div>
@@ -617,28 +614,30 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                         duration: prefersReducedMotion ? 0 : 0.24,
                         ease: 'easeOut',
                       }}
-                      className="mt-6 flex flex-col border-t border-foreground/10 pt-5"
+                      className="mt-6 flex flex-col border-t-2 border-teal-ink pt-5"
                       aria-labelledby="mobile-pathway-heading"
                     >
                       <div className="mb-3.5">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-ink">
-                          <span>Your path</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="rounded-full border-[1.5px] border-teal-ink bg-peach px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.05em] text-teal-ink">
+                            Your path
+                          </span>
                           <ChevronRight
-                            className="h-3.5 w-3.5 text-foreground/45"
+                            className="h-3.5 w-3.5 text-teal-ink"
                             strokeWidth={ICON_STROKE_WIDTH}
                             aria-hidden="true"
                           />
-                          <span className="text-foreground/65">
+                          <span className="text-xs font-bold uppercase tracking-[0.04em] text-teal-ink/75">
                             {selectedSubcategory.serviceCount} services
                           </span>
                         </div>
                         <h3
                           id="mobile-pathway-heading"
-                          className="mt-0.5 text-lg font-bold tracking-[-0.02em] text-emerald-ink"
+                          className="font-display-brutal mt-1.5 text-xl uppercase tracking-[-0.02em] text-teal-ink"
                         >
                           {selectedSubcategory.title}
                         </h3>
-                        <p className="mt-1 text-sm font-normal leading-relaxed text-foreground/70">
+                        <p className="mt-1 text-sm font-medium leading-relaxed text-teal-ink/80">
                           {selectedSubcategory.description}
                         </p>
                       </div>
@@ -650,7 +649,7 @@ export function ServiceNavigator({ profile, className }: ServiceNavigatorProps) 
                         onSelectNode={setSelectedNodeId}
                       />
 
-                      <p className="mt-3 text-center text-xs font-medium text-foreground/55">
+                      <p className="mt-3 text-center text-xs font-bold uppercase tracking-[0.04em] text-teal-ink/70">
                         Tap any step to view documents, links, and status
                       </p>
                     </motion.div>

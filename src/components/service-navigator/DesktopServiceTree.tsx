@@ -39,7 +39,7 @@ export function DesktopServiceTree({
     <div
       role="region"
       aria-label={`${category.title} service tree`}
-      className="relative w-full overflow-x-hidden rounded-3xl border border-foreground/10 bg-background-soft px-3 py-1 sm:px-5"
+      className="relative w-full overflow-x-hidden rounded-[1.5rem] border-2 border-teal-ink bg-background-soft px-3 py-1 sm:px-5"
     >
       <AnimatePresence mode="wait">
         <motion.div
@@ -61,8 +61,8 @@ export function DesktopServiceTree({
             completedStepIds={completedStepIds}
             levelGap={TREE_LEVEL_GAP}
             nodeBottomOffset={TREE_CARD_HEIGHT}
-            strokeWidth={2.25}
-            dashPattern="5 6"
+            strokeWidth={2.5}
+            dashPattern="6 6"
             maxCurve={42}
             prefersReducedMotion={prefersReducedMotion}
           />
@@ -86,35 +86,16 @@ export function DesktopServiceTree({
                   width: `min(280px, calc(${100 / layout.leafCount}% - 12px))`,
                 }}
               >
-                <motion.button
+                <button
                   type="button"
-                  whileHover={prefersReducedMotion ? undefined : { y: -3 }}
-                  whileTap={prefersReducedMotion ? undefined : { y: 0 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 28 }}
                   onClick={() => onSelectNode(node.id)}
                   aria-label={`View ${node.title}. Status: ${statusStyle.label}`}
-                  style={{
-                    backfaceVisibility: 'hidden',
-                    WebkitFontSmoothing: 'antialiased',
-                  }}
-                  className={`group relative flex h-full w-full items-start rounded-2xl text-left transition-[background-color,border-color,box-shadow] duration-250 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${statusStyle.card} ${
+                  className={`group relative flex h-full w-full items-start rounded-2xl text-left transition-[transform,box-shadow,background-color,border-color] duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${statusStyle.card} ${
                     isDenseTree ? 'gap-2.5 p-3' : 'gap-3.5 p-4'
                   }`}
                 >
-                  {status === 'in_progress' && !prefersReducedMotion && (
-                    <motion.span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -inset-[2px] rounded-2xl border-2 border-mint/85"
-                      animate={{ opacity: [0.2, 0.8, 0.2] }}
-                      transition={{
-                        repeat: Infinity,
-                        duration: 2.2,
-                        ease: 'easeInOut',
-                      }}
-                    />
-                  )}
                   <span
-                    className={`flex shrink-0 items-center justify-center rounded-xl border transition-colors duration-250 ${statusStyle.cardIcon} ${
+                    className={`flex shrink-0 items-center justify-center rounded-xl border-[1.5px] transition-colors duration-150 ${statusStyle.cardIcon} ${
                       isDenseTree ? 'hidden xl:flex h-8 w-8' : 'h-10 w-10'
                     }`}
                   >
@@ -127,7 +108,7 @@ export function DesktopServiceTree({
                   <span className="flex min-w-0 flex-1 flex-col self-stretch">
                     <span className="flex min-w-0 items-start justify-between gap-1.5">
                       <span
-                        className={`line-clamp-2 font-bold tracking-[-0.015em] transition-colors duration-250 ${statusStyle.cardTitle} ${
+                        className={`line-clamp-2 font-extrabold tracking-[-0.02em] transition-colors duration-150 ${statusStyle.cardTitle} ${
                           isDenseTree ? 'text-sm leading-4' : 'text-[15px] leading-5'
                         }`}
                       >
@@ -135,14 +116,14 @@ export function DesktopServiceTree({
                       </span>
                     </span>
                     <span
-                      className={`mt-1.5 line-clamp-2 font-normal leading-relaxed transition-colors duration-250 ${statusStyle.cardDescription} ${
+                      className={`mt-1.5 line-clamp-2 font-medium leading-snug transition-colors duration-150 ${statusStyle.cardDescription} ${
                         isDenseTree ? 'text-xs' : 'text-[13px]'
                       }`}
                     >
                       {node.description}
                     </span>
                     <span className="mt-auto flex items-center justify-between gap-2 pt-2.5">
-                      <span className={`transition-all duration-250 ${statusStyle.cardStatus}`}>
+                      <span className={`transition-colors duration-150 ${statusStyle.cardStatus}`}>
                         {status === 'completed' && (
                           <Check
                             className="h-3.5 w-3.5"
@@ -160,7 +141,7 @@ export function DesktopServiceTree({
                         {status === 'in_progress' && (
                           <span
                             aria-hidden="true"
-                            className={`h-1.5 w-1.5 rounded-full bg-mint ${
+                            className={`h-1.5 w-1.5 rounded-full bg-teal-ink ${
                               prefersReducedMotion ? '' : 'animate-pulse'
                             }`}
                           />
@@ -168,13 +149,13 @@ export function DesktopServiceTree({
                         {statusStyle.label}
                       </span>
                       <ChevronRight
-                        className={`h-4 w-4 shrink-0 opacity-50 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:opacity-100 ${statusStyle.cardChevron}`}
+                        className={`h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 ${statusStyle.cardChevron}`}
                         strokeWidth={ICON_STROKE_WIDTH}
                         aria-hidden="true"
                       />
                     </span>
                   </span>
-                </motion.button>
+                </button>
               </motion.div>
             );
           })}
