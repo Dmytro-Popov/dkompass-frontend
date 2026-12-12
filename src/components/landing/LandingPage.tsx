@@ -237,12 +237,12 @@ function HeroKompiStage() {
       initial={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.94, y: 16 }}
       animate={shouldReduceMotion ? undefined : { opacity: 1, scale: 1, y: 0 }}
       transition={{ duration: 0.55, delay: 0.15, ease: EASE_OUT }}
-      className="relative flex h-80 w-full max-w-[24rem] items-center justify-center sm:h-[25rem] sm:max-w-[29rem] lg:h-[29rem] lg:max-w-[32rem] xl:h-[32rem] xl:max-w-[35rem]"
+      className="relative flex h-80 w-full max-w-[24rem] items-center justify-center sm:h-[25rem] sm:max-w-[29rem] lg:h-[clamp(28rem,36vw,38rem)] lg:max-w-[clamp(30rem,39vw,42rem)]"
     >
       {/* Organic pastel backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute h-64 w-64 rounded-full border border-teal-ink/10 bg-mint-soft/85 sm:h-80 sm:w-80 lg:h-[22rem] lg:w-[22rem] xl:h-[25rem] xl:w-[25rem]"
+        className="pointer-events-none absolute h-64 w-64 rounded-full border border-teal-ink/10 bg-mint-soft/85 sm:h-80 sm:w-80 lg:h-[clamp(22rem,28vw,31rem)] lg:w-[clamp(22rem,28vw,31rem)]"
       />
       <div
         aria-hidden="true"
@@ -257,7 +257,7 @@ function HeroKompiStage() {
       <motion.div
         aria-hidden="true"
         style={shouldReduceMotion ? undefined : { x: chipBackX, y: chipBackY }}
-        className="shadow-ink-sm pointer-events-none absolute top-4 left-0 z-20 inline-flex -rotate-3 items-center gap-1.5 rounded-full border border-teal-ink/20 bg-surface px-3.5 py-1.5 text-xs font-bold text-emerald-ink select-none sm:top-6 sm:left-2 sm:text-sm"
+        className="shadow-ink-sm pointer-events-none absolute top-4 left-0 z-20 inline-flex -rotate-3 items-center gap-1.5 rounded-full border border-teal-ink/20 bg-surface px-3.5 py-1.5 text-xs font-bold text-emerald-ink select-none sm:top-6 sm:left-2 sm:text-sm lg:top-8 lg:left-3"
       >
         <GitBranch size={14} className="text-teal-ink" />
         <span>{t('landing.hero.chips.graph')}</span>
@@ -267,7 +267,7 @@ function HeroKompiStage() {
       <motion.div
         aria-hidden="true"
         style={shouldReduceMotion ? undefined : { x: chipFrontX, y: chipBackY }}
-        className="shadow-ink-sm pointer-events-none absolute top-14 right-0 z-20 inline-flex rotate-3 items-center gap-1.5 rounded-full border border-teal-ink/20 bg-acid-yellow/90 px-3.5 py-1.5 text-xs font-bold text-emerald-ink select-none sm:top-16 sm:right-1 sm:text-sm"
+        className="shadow-ink-sm pointer-events-none absolute top-14 right-0 z-20 inline-flex rotate-3 items-center gap-1.5 rounded-full border border-teal-ink/20 bg-acid-yellow/90 px-3.5 py-1.5 text-xs font-bold text-emerald-ink select-none sm:top-16 sm:right-1 sm:text-sm lg:top-20 lg:right-2"
       >
         <FileText size={14} className="text-teal-ink" />
         <span>{t('landing.hero.chips.services')}</span>
@@ -277,7 +277,7 @@ function HeroKompiStage() {
       <motion.div
         aria-hidden="true"
         style={shouldReduceMotion ? undefined : { x: chipFrontX, y: chipFrontY }}
-        className="shadow-ink-sm pointer-events-none absolute bottom-5 left-2 z-20 inline-flex rotate-2 items-center gap-1.5 rounded-full border border-teal-ink/20 bg-sky-pill/85 px-3.5 py-1.5 text-xs font-bold text-emerald-ink select-none sm:bottom-6 sm:left-4 sm:text-sm"
+        className="shadow-ink-sm pointer-events-none absolute bottom-5 left-2 z-20 inline-flex rotate-2 items-center gap-1.5 rounded-full border border-teal-ink/20 bg-sky-pill/85 px-3.5 py-1.5 text-xs font-bold text-emerald-ink select-none sm:bottom-6 sm:left-4 sm:text-sm lg:bottom-8 lg:left-6"
       >
         <Globe size={14} className="text-teal-ink" />
         <span>{t('landing.hero.chips.languages')}</span>
@@ -326,7 +326,7 @@ function HeroKompiStage() {
               }
               whileHover={shouldReduceMotion ? undefined : { scale: 1.06, rotate: -3 }}
               whileTap={shouldReduceMotion ? undefined : { scale: 0.96, rotate: 2 }}
-              className="w-64 cursor-pointer object-contain drop-shadow-[0_18px_28px_color-mix(in_srgb,var(--emerald-ink)_16%,transparent)] select-none sm:w-80 lg:w-[23rem] xl:w-[27rem]"
+              className="w-64 cursor-pointer object-contain drop-shadow-[0_18px_28px_color-mix(in_srgb,var(--emerald-ink)_16%,transparent)] select-none sm:w-80 lg:w-[clamp(24rem,31vw,34rem)]"
             />
           </motion.div>
         </motion.div>
@@ -645,7 +645,7 @@ export function LandingPage() {
     <div className="min-h-screen overflow-x-clip bg-background-soft text-emerald-ink antialiased">
       {/* ───────────── Block 1: Header ───────────── */}
       <header className="sticky top-0 z-40 border-b border-teal-ink/10 bg-background-soft/90 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 md:h-16 lg:px-8">
+        <div className="mx-auto flex h-14 max-w-[92rem] items-center justify-between gap-3 px-4 sm:px-6 md:h-16 lg:px-10 xl:px-14">
           <Link
             to="/"
             onClick={() => {
@@ -739,7 +739,7 @@ export function LandingPage() {
               transition={{ duration: 0.2, ease: EASE_OUT }}
               className="overflow-hidden border-t border-teal-ink/10 bg-surface lg:hidden"
             >
-              <div className="mx-auto flex max-w-7xl flex-col gap-2.5 px-4 py-4 sm:px-6">
+              <div className="mx-auto flex max-w-[92rem] flex-col gap-2.5 px-4 py-4 sm:px-6">
                 <a
                   href="#why-dkompass"
                   onClick={() => setMobileMenuOpen(false)}
@@ -785,7 +785,7 @@ export function LandingPage() {
 
       <main>
         {/* ───────────── Block 2: Hero ───────────── */}
-        <section className="relative overflow-hidden bg-background-soft pt-10 pb-14 sm:pt-14 sm:pb-20 lg:pt-20 lg:pb-24">
+        <section className="relative overflow-hidden bg-background-soft pt-10 pb-12 sm:pt-14 sm:pb-16 lg:flex lg:min-h-[clamp(600px,86svh,880px)] lg:items-center lg:py-12">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-24 left-1/2 h-80 w-80 -translate-x-[120%] rounded-full bg-mint-soft/80 blur-3xl"
@@ -799,7 +799,7 @@ export function LandingPage() {
             className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-peach/25 blur-3xl"
           />
 
-          <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+          <div className="relative mx-auto grid w-full max-w-[92rem] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-10 xl:px-14">
             <div className="text-center lg:col-span-6 lg:text-left">
               <motion.div
                 {...heroMotion(0)}
@@ -816,14 +816,14 @@ export function LandingPage() {
 
               <motion.h1
                 {...heroMotion(0.08)}
-                className="text-3xl font-extrabold tracking-tight text-emerald-ink sm:text-5xl lg:text-[3.4rem] lg:leading-[1.08]"
+                className="text-[clamp(2.1rem,3.6vw,4.25rem)] leading-[1.06] font-extrabold tracking-tight text-emerald-ink"
               >
                 {t('landing.hero.title')}
               </motion.h1>
 
               <motion.p
                 {...heroMotion(0.16)}
-                className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-foreground/80 sm:text-lg lg:mx-0"
+                className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-foreground/80 sm:text-lg lg:mx-0 2xl:max-w-2xl 2xl:text-xl"
               >
                 {t('landing.hero.description')}
               </motion.p>
@@ -834,7 +834,7 @@ export function LandingPage() {
               >
                 <Link
                   to="/map"
-                  className="press-ink-sm inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-7 text-sm font-semibold text-surface hover:bg-emerald-ink focus-ink sm:w-auto"
+                  className="press-ink-sm inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-7 text-sm font-semibold text-surface hover:bg-emerald-ink focus-ink sm:w-auto 2xl:min-h-13 2xl:px-8 2xl:text-base"
                 >
                   <span>{t('landing.hero.primaryCta')}</span>
                   <ArrowRight size={16} aria-hidden="true" />
@@ -842,7 +842,7 @@ export function LandingPage() {
 
                 <a
                   href="#product-showcase"
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-7 text-sm font-semibold text-emerald-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--emerald-ink)_5%,transparent)] transition-colors duration-150 hover:bg-mint-soft/50 focus-ink sm:w-auto"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-7 text-sm font-semibold text-emerald-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--emerald-ink)_5%,transparent)] transition-colors duration-150 hover:bg-mint-soft/50 focus-ink sm:w-auto 2xl:min-h-13 2xl:px-8 2xl:text-base"
                 >
                   <span>{t('landing.hero.secondaryCta')}</span>
                 </a>
