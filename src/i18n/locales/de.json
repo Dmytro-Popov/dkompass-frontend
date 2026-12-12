@@ -428,6 +428,10 @@
       "appPlaceholderTitle": "[PLACEHOLDER: Screenshot der React-App mit Dienstegraf]",
       "appPlaceholderNote": "Hier erscheint der echte Screenshot der DKompass-App mit Dienstegraf und Oberfläche.",
       "scrollHint": "Scrolle weiter zum Vergrößern",
+      "expandTitle": "Klarheit statt Chaos",
+      "revealTitle": "Jeder Schritt im Überblick",
+      "revealDescription": "Wähle deine Lebenssituation und sieh sofort, welche Leistungen zusammenhängen.",
+      "revealCta": "Dienstekarte öffnen",
       "kompiBadge": "Kompi",
       "kompiPlaceholderTitle": "[PLACEHOLDER: Kompi-Illustration]",
       "kompiPlaceholderNote": "Kompi zeigt auf den Dienstegraf und lenkt den Blick auf die App."

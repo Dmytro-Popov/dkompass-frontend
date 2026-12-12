@@ -572,50 +572,6 @@ function MobilePhonesShowcase() {
   );
 }
 
-function ShowcaseWindowPlaceholder({ fill = false }: { fill?: boolean }) {
-  const { t } = useTranslation();
-
-  return (
-    <div
-      className={`flex flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_20px_50px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)] ${
-        fill ? 'h-full w-full' : ''
-      }`}
-    >
-      {/* Subtle browser/app frame bar */}
-      <div className="flex shrink-0 items-center justify-between border-b border-teal-ink/10 bg-background-soft px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-1.5" aria-hidden="true">
-          <span className="h-2.5 w-2.5 rounded-full bg-peach" />
-          <span className="h-2.5 w-2.5 rounded-full bg-amber-pill" />
-          <span className="h-2.5 w-2.5 rounded-full bg-background" />
-        </div>
-        <span className="text-xs font-semibold text-foreground/65">
-          {t('landing.showcase.windowLabel')}
-        </span>
-        <span className="w-10" aria-hidden="true" />
-      </div>
-
-      {/* Screenshot placeholder slot */}
-      <div className={fill ? 'flex flex-1 p-4 sm:p-6' : 'p-3 sm:p-5'}>
-        <div
-          className={`flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-teal-ink/25 bg-mint-soft/35 p-6 text-center ${
-            fill ? 'h-full flex-1' : 'aspect-[16/10]'
-          }`}
-        >
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-teal-ink/15 bg-surface text-teal-ink shadow-sm">
-            <ImageIcon size={26} aria-hidden="true" />
-          </div>
-          <p className="mt-4 max-w-md text-sm font-bold text-emerald-ink sm:text-base">
-            {t('landing.showcase.appPlaceholderTitle')}
-          </p>
-          <p className="mt-1.5 max-w-md text-xs text-foreground/70 sm:text-sm">
-            {t('landing.showcase.appPlaceholderNote')}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function LandingPage() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
@@ -922,28 +878,74 @@ export function LandingPage() {
 
           {/* Mobile & Tablet: clean static card */}
           <motion.div {...revealMotion} className="mx-auto mt-8 max-w-5xl px-4 sm:px-6 lg:hidden">
-            <ShowcaseWindowPlaceholder />
+            <div className="overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_20px_50px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)]">
+              <div className="flex items-center justify-between border-b border-teal-ink/10 bg-background-soft px-4 py-3 sm:px-6">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span className="h-2.5 w-2.5 rounded-full bg-peach" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-pill" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-background" />
+                </div>
+                <span className="text-xs font-semibold text-foreground/65">
+                  {t('landing.showcase.windowLabel')}
+                </span>
+                <span className="w-10" aria-hidden="true" />
+              </div>
+              <img
+                src="/landing/map_page.png"
+                alt={t('landing.showcase.windowLabel')}
+                loading="lazy"
+                className="block h-auto w-full object-cover"
+              />
+            </div>
           </motion.div>
 
-          {/* Desktop (lg+): ScrollExpand stage */}
+          {/* Desktop (lg+): ScrollExpand theater stage */}
           <div className="mt-6 hidden lg:block">
             <ScrollExpand
+              src="/landing/map_page.png"
+              alt={t('landing.showcase.windowLabel')}
+              imageFit="contain"
+              title={t('landing.showcase.expandTitle')}
+              titleClassName="text-peach"
+              scrollHint={t('landing.showcase.scrollHint')}
+              stageFrameClassName="rounded-[2rem] border border-teal-ink/30 bg-emerald-ink p-3 shadow-[0_24px_60px_color-mix(in_srgb,var(--emerald-ink)_25%,transparent)] lg:rounded-[2.75rem] lg:p-5"
               useWindowScroll
               topOffset={64}
-              startWidth={56}
-              startHeight={64}
-              endWidth={94}
-              endHeight={90}
+              startWidth={48}
+              startHeight={58}
+              endWidth={100}
+              endHeight={100}
               startRadius={28}
-              endRadius={24}
-              mediaZoom={1.12}
+              endRadius={22}
+              mediaZoom={1.16}
               scrollDistance={0.75}
-              holdDistance={0.18}
+              holdDistance={0.2}
               smoothing={0.12}
-              overlayScrim={0}
-              scrollHint={t('landing.showcase.scrollHint')}
-              mediaFallback={<ShowcaseWindowPlaceholder fill />}
-            />
+              overlayScrim={0.42}
+              scrimMode="fadeOut"
+              scrimTone="dark"
+              overlayAlign="bottom"
+            >
+              <div className="flex w-full max-w-3xl flex-col items-center justify-between gap-3 rounded-2xl border border-surface/15 bg-emerald-ink/90 px-5 py-3.5 text-left text-surface shadow-[0_16px_40px_color-mix(in_srgb,var(--emerald-ink)_40%,transparent)] backdrop-blur-md sm:flex-row sm:gap-5 sm:rounded-full sm:px-6 sm:py-3">
+                <div>
+                  <h3 className="text-sm font-extrabold tracking-tight text-surface sm:text-base">
+                    {t('landing.showcase.revealTitle')}
+                  </h3>
+                  <p className="mt-0.5 text-xs leading-snug text-surface/80">
+                    {t('landing.showcase.revealDescription')}
+                  </p>
+                </div>
+
+                <Link
+                  to="/map"
+                  className="press-ink-sm inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-emerald-ink bg-background px-5 text-xs font-bold text-emerald-ink hover:bg-acid-yellow focus-ink"
+                  style={{ ['--ink-shadow' as string]: 'var(--emerald-ink)' }}
+                >
+                  <span>{t('landing.showcase.revealCta')}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </div>
+            </ScrollExpand>
           </div>
         </section>
 

@@ -428,6 +428,10 @@
       "appPlaceholderTitle": "[PLACEHOLDER: React app screenshot with service graph]",
       "appPlaceholderNote": "The real screenshot of the DKompass React app and service graph will go here.",
       "scrollHint": "Scroll to expand",
+      "expandTitle": "Clarity over chaos",
+      "revealTitle": "Every step at a glance",
+      "revealDescription": "Pick your life situation and see right away how services connect.",
+      "revealCta": "Open service map",
       "kompiBadge": "Kompi",
       "kompiPlaceholderTitle": "[PLACEHOLDER: Kompi illustration]",
       "kompiPlaceholderNote": "Kompi points toward the service graph to highlight the app."

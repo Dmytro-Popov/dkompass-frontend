@@ -428,6 +428,10 @@
       "appPlaceholderTitle": "[PLACEHOLDER: Скриншот React-застосунку з графом послуг]",
       "appPlaceholderNote": "Тут з'явиться реальний скриншот DKompass з графом послуг та інтерфейсом.",
       "scrollHint": "Прокрути, щоб розгорнути",
+      "expandTitle": "Ясність замість хаосу",
+      "revealTitle": "Кожен крок перед очима",
+      "revealDescription": "Обери життєву ситуацію й одразу бач, як послуги пов'язані між собою.",
+      "revealCta": "Відкрити карту послуг",
       "kompiBadge": "Компі",
       "kompiPlaceholderTitle": "[PLACEHOLDER: Ілюстрація Компі]",
       "kompiPlaceholderNote": "Компі вказує на граф послуг і привертає увагу до застосунку."

@@ -23,6 +23,7 @@ type ConfigKey =
   | 'holdDistance'
   | 'smoothing'
   | 'overlayScrim'
+  | 'scrimMode'
   | 'topOffset'
   | 'useWindowScroll'
   | 'enabled';
@@ -45,9 +46,15 @@ export interface ScrollExpandProps {
   holdDistance?: number;
   smoothing?: number;
   overlayScrim?: number;
+  scrimMode?: 'reveal' | 'fadeOut';
+  scrimTone?: 'dark' | 'light';
+  overlayAlign?: 'center' | 'bottom';
+  stageFrameClassName?: string;
+  titleClassName?: string;
   topOffset?: number;
   useWindowScroll?: boolean;
   enabled?: boolean;
+  imageFit?: 'cover' | 'contain';
   mediaFallback?: ReactNode;
   children?: ReactNode;
   className?: string;
@@ -72,9 +79,15 @@ const ScrollExpand = ({
   holdDistance = 0.35,
   smoothing = 0.1,
   overlayScrim = 0.45,
+  scrimMode = 'reveal',
+  scrimTone = 'dark',
+  overlayAlign = 'center',
+  stageFrameClassName = '',
+  titleClassName = '',
   topOffset = 0,
   useWindowScroll = false,
   enabled = true,
+  imageFit = 'cover',
   mediaFallback,
   children,
   className = '',
@@ -102,6 +115,7 @@ const ScrollExpand = ({
     holdDistance,
     smoothing,
     overlayScrim,
+    scrimMode,
     topOffset,
     useWindowScroll,
     enabled,
@@ -122,6 +136,7 @@ const ScrollExpand = ({
       holdDistance,
       smoothing,
       overlayScrim,
+      scrimMode,
       topOffset,
       useWindowScroll,
       enabled,
@@ -145,10 +160,16 @@ const ScrollExpand = ({
 
     mediaWrap.style.transform = `scale(${c.mediaZoom + (1 - c.mediaZoom) * e})`;
 
-    if (scrimRef.current) scrimRef.current.style.opacity = `${c.overlayScrim * e}`;
+    if (scrimRef.current) {
+      const scrimOpacity =
+        c.scrimMode === 'fadeOut'
+          ? c.overlayScrim * (1 - smoothstep(0.15, 0.75, p))
+          : c.overlayScrim * e;
+      scrimRef.current.style.opacity = `${scrimOpacity}`;
+    }
 
     if (titleRef.current) {
-      const out = smoothstep(0.4, 0.88, p);
+      const out = smoothstep(0.28, 0.72, p);
       titleRef.current.style.opacity = `${1 - out}`;
       titleRef.current.style.transform = `translate3d(0, ${-28 * out}px, 0) scale(${1 + 0.06 * out})`;
     }
@@ -162,6 +183,7 @@ const ScrollExpand = ({
     if (overlayRef.current) {
       const inn = smoothstep(0.68, 1, p);
       overlayRef.current.style.opacity = `${inn}`;
+      overlayRef.current.style.pointerEvents = inn > 0.5 ? 'auto' : 'none';
       overlayRef.current.style.transform = `translate3d(0, ${18 * (1 - inn)}px, 0)`;
     }
   }, []);
@@ -192,7 +214,7 @@ const ScrollExpand = ({
       track.style.height = `${stageH * (1 + Math.max(0, c.scrollDistance) + Math.max(0, c.holdDistance))}px`;
 
       const w = root.clientWidth || stageH;
-      stage.style.setProperty('--se-title-size', `${clamp(w * 0.075, 20, 84)}px`);
+      stage.style.setProperty('--se-title-size', `${clamp(w * 0.056, 32, 86)}px`);
     };
 
     const readProgress = () => {
@@ -260,10 +282,12 @@ const ScrollExpand = ({
     };
   }, [applyProgress, useWindowScroll]);
 
+  const fitClass = imageFit === 'contain' ? 'object-contain' : 'object-cover';
+
   const mediaContent = src ? (
     mediaType === 'video' ? (
       <video
-        className="absolute inset-0 h-full w-full object-cover select-none"
+        className={`absolute inset-0 h-full w-full ${fitClass} select-none`}
         src={src}
         poster={poster}
         autoPlay
@@ -273,7 +297,7 @@ const ScrollExpand = ({
       />
     ) : (
       <img
-        className="absolute inset-0 h-full w-full object-cover select-none"
+        className={`absolute inset-0 h-full w-full ${fitClass} select-none`}
         src={src}
         alt={alt}
         draggable={false}
@@ -281,6 +305,92 @@ const ScrollExpand = ({
     )
   ) : (
     (mediaFallback ?? null)
+  );
+
+  const overlayPositionClass =
+    overlayAlign === 'bottom'
+      ? 'items-end justify-center px-4 pb-5 sm:px-6 sm:pb-6'
+      : 'flex-col items-center justify-center p-[6%] text-center';
+
+  const scrimBackground =
+    scrimTone === 'light'
+      ? 'linear-gradient(to bottom, color-mix(in srgb, var(--background-soft) 72%, transparent), color-mix(in srgb, var(--mint-soft) 78%, transparent))'
+      : 'linear-gradient(to top, color-mix(in srgb, var(--emerald-ink) 78%, transparent), color-mix(in srgb, var(--emerald-ink) 32%, transparent) 50%, color-mix(in srgb, var(--emerald-ink) 45%, transparent))';
+
+  const framedViewport = (
+    <div className="relative h-full w-full">
+      <div className="absolute inset-0 drop-shadow-[0_22px_48px_color-mix(in_srgb,var(--emerald-ink)_25%,transparent)]">
+        <div
+          ref={frameRef}
+          className="absolute inset-0 bg-background-soft [clip-path:inset(22%_29%_22%_29%_round_28px)] [will-change:clip-path]"
+        >
+          <div
+            ref={mediaWrapRef}
+            className="absolute inset-0 h-full w-full origin-center [will-change:transform]"
+          >
+            {mediaContent}
+          </div>
+          <div
+            ref={scrimRef}
+            className="pointer-events-none absolute inset-0 opacity-0"
+            style={{ background: scrimBackground }}
+          />
+          {children ? (
+            <div
+              ref={overlayRef}
+              className={`pointer-events-none absolute inset-0 flex opacity-0 [will-change:opacity,transform] ${overlayPositionClass}`}
+            >
+              {children}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+
+  const innerStage = (
+    <div
+      className={
+        stageFrameClassName
+          ? `relative h-full w-full overflow-hidden ${stageFrameClassName}`
+          : 'relative h-full w-full'
+      }
+    >
+      {framedViewport}
+      {title ? (
+        <div
+          ref={titleRef}
+          className={`pointer-events-none absolute inset-0 m-0 flex items-center justify-center px-[4%] text-center [font-size:var(--se-title-size)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap [will-change:opacity,transform] ${
+            titleClassName || 'text-surface'
+          }`}
+          style={
+            scrimTone === 'light'
+              ? {
+                  paintOrder: 'stroke fill',
+                  WebkitTextStroke: '5px var(--mint-soft)',
+                  textShadow:
+                    '0 6px 26px color-mix(in srgb, var(--emerald-ink) 45%, transparent)',
+                }
+              : {
+                  textShadow:
+                    '0 4px 28px color-mix(in srgb, var(--emerald-ink) 70%, transparent)',
+                }
+          }
+        >
+          {title}
+        </div>
+      ) : null}
+      {scrollHint ? (
+        <div
+          ref={hintRef}
+          className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center [will-change:opacity,transform]"
+        >
+          <span className="rounded-full border border-surface/20 bg-surface/15 px-4 py-1.5 text-xs font-bold tracking-wide text-surface/90 shadow-sm backdrop-blur-sm">
+            {scrollHint}
+          </span>
+        </div>
+      ) : null}
+    </div>
   );
 
   return (
@@ -294,55 +404,13 @@ const ScrollExpand = ({
           ref={stageRef}
           className="sticky top-0 w-full overflow-hidden [--se-title-size:4rem]"
         >
-          <div
-            ref={frameRef}
-            className="absolute inset-0 bg-surface [clip-path:inset(18%_22%_18%_22%_round_28px)] [will-change:clip-path]"
-          >
-            <div
-              ref={mediaWrapRef}
-              className="absolute inset-0 h-full w-full origin-center [will-change:transform]"
-            >
-              {mediaContent}
+          {stageFrameClassName ? (
+            <div className="h-full w-full px-3 py-3 sm:px-5 lg:px-8 lg:py-4">
+              {innerStage}
             </div>
-            <div
-              ref={scrimRef}
-              className="pointer-events-none absolute inset-0 opacity-0"
-              style={{
-                background:
-                  'linear-gradient(to top, color-mix(in srgb, var(--emerald-ink) 70%, transparent), color-mix(in srgb, var(--emerald-ink) 10%, transparent) 45%, color-mix(in srgb, var(--emerald-ink) 30%, transparent))',
-              }}
-            />
-            {children ? (
-              <div
-                ref={overlayRef}
-                className="absolute inset-0 flex flex-col items-center justify-center p-[6%] text-center opacity-0 [will-change:opacity,transform]"
-              >
-                {children}
-              </div>
-            ) : null}
-          </div>
-          {title ? (
-            <div
-              ref={titleRef}
-              className="pointer-events-none absolute inset-0 m-0 flex items-center justify-center px-[6%] text-center [font-size:var(--se-title-size)] leading-none font-bold tracking-[-0.03em] text-surface [will-change:opacity,transform]"
-              style={{
-                textShadow:
-                  '0 2px 24px color-mix(in srgb, var(--emerald-ink) 45%, transparent)',
-              }}
-            >
-              {title}
-            </div>
-          ) : null}
-          {scrollHint ? (
-            <div
-              ref={hintRef}
-              className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center [will-change:opacity,transform]"
-            >
-              <span className="rounded-full border border-teal-ink/15 bg-surface/90 px-4 py-1.5 text-xs font-bold tracking-wide text-teal-ink shadow-sm backdrop-blur-sm">
-                {scrollHint}
-              </span>
-            </div>
-          ) : null}
+          ) : (
+            innerStage
+          )}
         </div>
       </div>
     </div>
