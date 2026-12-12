@@ -27,6 +27,8 @@ import {
   useSyncExternalStore,
 } from 'react';
 import type { UserStepStatus } from '../../api/progressApi';
+import { HighlightedText } from './HighlightedText';
+import { NO_HIGHLIGHT } from './searchText';
 import type {
   ServiceCategory,
   ServiceNode,
@@ -41,6 +43,9 @@ import {
 } from './servicePresentation';
 
 const COLLAPSED_WIDTH = 72;
+const MIN_PANEL_WIDTH = 320;
+const MAX_PANEL_WIDTH = 760;
+const WIDTH_KEY_STEP = 24;
 const SIDEBAR_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const MQ_2XL = '(min-width: 1536px)';
@@ -95,6 +100,8 @@ const OVERVIEW_STATUS_ORDER: readonly ServiceStatus[] = [
 type ScrollSectionTarget = 'top' | 'links' | 'documents' | 'extra';
 
 export interface DesktopDetailsSidebarProps {
+  /** Words to mark in the card text (set when it was opened from search). */
+  highlightWords?: readonly string[];
   category: ServiceCategory | null;
   subcategory: ServiceSubcategory | null;
   pathwayStatusCounts: Readonly<Record<ServiceStatus, number>>;
@@ -113,6 +120,7 @@ export interface DesktopDetailsSidebarProps {
 }
 
 export function DesktopDetailsSidebar({
+  highlightWords = NO_HIGHLIGHT,
   category,
   subcategory,
   pathwayStatusCounts,
@@ -131,7 +139,55 @@ export function DesktopDetailsSidebar({
 }: DesktopDetailsSidebarProps) {
   const { t, i18n } = useTranslation();
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const expandedWidth = useExpandedDetailsWidth();
+  const defaultWidth = useExpandedDetailsWidth();
+  // Width chosen by dragging the handle; null = default width for the screen.
+  const [customWidth, setCustomWidth] = useState<number | null>(null);
+  const [isResizing, setIsResizing] = useState(false);
+  const resizeDragRef = useRef<{ startX: number; startWidth: number } | null>(
+    null,
+  );
+  const expandedWidth = customWidth ?? defaultWidth;
+
+  const clampPanelWidth = (value: number) => {
+    // Never wider than 60% of the window, so the tree keeps some room.
+    const maxWidth = Math.min(MAX_PANEL_WIDTH, Math.round(window.innerWidth * 0.6));
+    return Math.round(Math.min(maxWidth, Math.max(MIN_PANEL_WIDTH, value)));
+  };
+
+  const handleResizePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    event.preventDefault();
+    resizeDragRef.current = { startX: event.clientX, startWidth: expandedWidth };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setIsResizing(true);
+  };
+
+  const handleResizePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = resizeDragRef.current;
+    if (!drag) return;
+    // The panel is on the right: dragging left makes it wider.
+    setCustomWidth(clampPanelWidth(drag.startWidth + (drag.startX - event.clientX)));
+  };
+
+  const handleResizePointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    resizeDragRef.current = null;
+    setIsResizing(false);
+  };
+
+  const handleResizeKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      setCustomWidth(clampPanelWidth(expandedWidth + WIDTH_KEY_STEP));
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      setCustomWidth(clampPanelWidth(expandedWidth - WIDTH_KEY_STEP));
+    } else if (event.key === 'Home' || event.key === 'Enter') {
+      event.preventDefault();
+      setCustomWidth(null);
+    }
+  };
   const asideRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const scrollBodyRef = useRef<HTMLDivElement>(null);
@@ -270,13 +326,23 @@ export function DesktopDetailsSidebar({
     node?.icon ?? subcategory?.icon ?? category?.icon ?? FileText;
 
   const subTotal = subcategory?.serviceCount ?? 0;
+  // Progress counts only the cards the user saved (done + in progress),
+  // not every card in the section.
+  const savedTotal = subcategoryCompletedCount + pathwayStatusCounts.in_progress;
   const subRatio =
-    subTotal > 0 ? Math.min(1, Math.max(0, subcategoryCompletedCount / subTotal)) : 0;
+    savedTotal > 0 ? Math.min(1, subcategoryCompletedCount / savedTotal) : 0;
   const ringOffset = RING_CIRCUMFERENCE * (1 - subRatio);
   const subPercent = Math.round(subRatio * 100);
+  // Section progress is shown only to a signed-in user who has already saved
+  // something in this section; otherwise it would just say 0%.
+  const hasSavedProgress =
+    isAuthenticated &&
+    (subcategoryCompletedCount > 0 || pathwayStatusCounts.in_progress > 0);
   const showServiceFooter = Boolean(node?.kind === 'service' && status);
   const showAreaProgressFooter =
-    !showServiceFooter && Boolean(subcategory && subcategory.serviceCount > 0);
+    !showServiceFooter &&
+    hasSavedProgress &&
+    Boolean(subcategory && subcategory.serviceCount > 0);
 
   let headerDotClass = 'bg-teal-ink/25';
   if (node?.kind === 'service' && status) {
@@ -310,9 +376,42 @@ export function DesktopDetailsSidebar({
       aria-label={t('map.details.title')}
       initial={false}
       animate={{ width: isExpanded ? expandedWidth : COLLAPSED_WIDTH }}
-      transition={sidebarTransition}
-      className="sticky top-[88px] z-[35] shrink-0 self-start"
+      transition={isResizing ? { duration: 0 } : sidebarTransition}
+      className={`sticky top-[88px] z-[35] shrink-0 self-start ${
+        isResizing ? 'select-none' : ''
+      }`}
     >
+      {/* Drag handle: change the panel width (double click or Home = default) */}
+      {isExpanded && (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={t('map.details.resizeSidebar')}
+          title={t('map.details.resizeSidebar')}
+          aria-valuenow={expandedWidth}
+          aria-valuemin={MIN_PANEL_WIDTH}
+          aria-valuemax={MAX_PANEL_WIDTH}
+          tabIndex={0}
+          onPointerDown={handleResizePointerDown}
+          onPointerMove={handleResizePointerMove}
+          onPointerUp={handleResizePointerEnd}
+          onPointerCancel={handleResizePointerEnd}
+          onDoubleClick={() => setCustomWidth(null)}
+          onKeyDown={handleResizeKeyDown}
+          style={{ touchAction: 'none' }}
+          className="group absolute -left-6 bottom-4 top-20 z-20 flex w-5 cursor-col-resize items-center justify-center focus-visible:outline-none"
+        >
+          <span
+            aria-hidden="true"
+            className={`h-14 w-1.5 rounded-full transition-colors duration-150 group-focus-visible:ring-2 group-focus-visible:ring-teal-ink group-focus-visible:ring-offset-2 ${
+              isResizing
+                ? 'bg-teal-ink'
+                : 'bg-teal-ink/20 group-hover:bg-teal-ink/55'
+            }`}
+          />
+        </div>
+      )}
+
       {/* Protruding circular toggle button */}
       <button
         type="button"
@@ -584,12 +683,12 @@ export function DesktopDetailsSidebar({
                   </div>
 
                   <h3 className="mt-3 text-lg font-bold leading-snug tracking-[-0.02em] text-emerald-ink [text-wrap:balance]">
-                    {node.title}
+                    <HighlightedText text={node.title} words={highlightWords} />
                   </h3>
 
                   {node.details && (
                     <p className="mt-2.5 text-sm font-normal leading-relaxed text-foreground/80">
-                      {node.details}
+                      <HighlightedText text={node.details} words={highlightWords} />
                     </p>
                   )}
 
@@ -680,7 +779,7 @@ export function DesktopDetailsSidebar({
                               className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-ink/50"
                               aria-hidden="true"
                             />
-                            <span>{doc}</span>
+                            <span><HighlightedText text={doc} words={highlightWords} /></span>
                           </li>
                         ))}
                       </ul>
@@ -695,10 +794,10 @@ export function DesktopDetailsSidebar({
                       {node.extraSections.map((section) => (
                         <div key={section.title}>
                           <h4 className="text-xs font-semibold tracking-[0.02em] text-emerald-ink">
-                            {section.title}
+                            <HighlightedText text={section.title} words={highlightWords} />
                           </h4>
                           <p className="mt-1.5 text-sm font-normal leading-relaxed text-foreground/75">
-                            {section.content}
+                            <HighlightedText text={section.content} words={highlightWords} />
                           </p>
                         </div>
                       ))}
@@ -761,6 +860,7 @@ export function DesktopDetailsSidebar({
                     )}
 
                   {subcategory && subcategory.serviceCount > 0 ? (
+                    hasSavedProgress ? (
                     <div className="mt-5 rounded-2xl border border-teal-ink/10 bg-background-soft/80 p-4">
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="font-semibold text-emerald-ink">
@@ -769,7 +869,7 @@ export function DesktopDetailsSidebar({
                         <span className="flex items-baseline gap-1.5 tabular-nums">
                           <span className="font-bold text-teal-ink">{subPercent}%</span>
                           <span className="text-[11px] font-medium text-foreground/50">
-                            ({subcategoryCompletedCount}/{subcategory.serviceCount})
+                            ({subcategoryCompletedCount}/{savedTotal})
                           </span>
                         </span>
                       </div>
@@ -782,7 +882,7 @@ export function DesktopDetailsSidebar({
                         aria-valuetext={t('map.details.progressPercent', {
                           percent: subPercent,
                           done: subcategoryCompletedCount,
-                          total: subcategory.serviceCount,
+                          total: savedTotal,
                         })}
                         className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-teal-ink/10"
                       >
@@ -792,7 +892,7 @@ export function DesktopDetailsSidebar({
                         />
                       </div>
                       <ul className="mt-3 flex flex-wrap gap-1.5">
-                        {OVERVIEW_STATUS_ORDER.map((itemStatus) => {
+                        {OVERVIEW_STATUS_ORDER.filter((itemStatus) => itemStatus !== 'pending').map((itemStatus) => {
                           const style = SERVICE_STATUS_STYLES[itemStatus];
                           const markerClass =
                             itemStatus === 'completed'
@@ -819,10 +919,11 @@ export function DesktopDetailsSidebar({
                         })}
                       </ul>
                     </div>
+                    ) : null
                   ) : (
                     category && (
                       <div className="mt-5 rounded-2xl border border-teal-ink/10 bg-background-soft/80 p-4 text-sm leading-relaxed text-foreground/75">
-                        Für „{category.title}“ sind derzeit noch keine Dienste hinterlegt.
+                        {t('map.details.noServicesInCategory', { title: category.title })}
                       </div>
                     )
                   )}
@@ -1071,7 +1172,7 @@ export function DesktopDetailsSidebar({
               aria-valuetext={t('map.details.progressPercent', {
                 percent: subPercent,
                 done: subcategoryCompletedCount,
-                total: subTotal,
+                total: savedTotal,
               })}
               tabIndex={isExpanded ? -1 : 0}
               onMouseEnter={(event) => {
@@ -1080,7 +1181,7 @@ export function DesktopDetailsSidebar({
                     t('map.details.progressPercent', {
                       percent: subPercent,
                       done: subcategoryCompletedCount,
-                      total: subTotal,
+                      total: savedTotal,
                     }),
                     event.currentTarget,
                   );
@@ -1093,7 +1194,7 @@ export function DesktopDetailsSidebar({
                     t('map.details.progressPercent', {
                       percent: subPercent,
                       done: subcategoryCompletedCount,
-                      total: subTotal,
+                      total: savedTotal,
                     }),
                     event.currentTarget,
                   );
@@ -1153,7 +1254,7 @@ export function DesktopDetailsSidebar({
                 <span className="whitespace-nowrap tabular-nums">
                   <span className="font-bold text-emerald-ink">{subPercent}%</span>
                   <span className="ml-1 font-medium text-foreground/45">
-                    ({subcategoryCompletedCount}/{subTotal})
+                    ({subcategoryCompletedCount}/{savedTotal})
                   </span>
                 </span>
               </div>

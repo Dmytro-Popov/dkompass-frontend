@@ -39,6 +39,8 @@ import { WorkspaceHeaderSwitcher } from '../WorkspaceHeaderSwitcher';
 import { StatusLegend } from './MapChrome';
 import { MobileServiceTree } from './MobileServiceTree';
 import { ServiceDetailsOverlay } from './ServiceDetailsOverlay';
+import { ServiceSearch } from './ServiceSearch';
+import { getSearchWords } from './searchText';
 import {
   getServiceStatus,
   ICON_SIZE,
@@ -60,6 +62,33 @@ import { useIsMobile } from './useIsMobile';
 
 export interface ServiceNavigatorProps {
   className?: string;
+}
+
+const SELECTION_STORAGE_KEY = 'dkompass.map.selection';
+
+interface SavedSelection {
+  categoryId: string | null;
+  subcategoryId: string | null;
+  groupPath: string[];
+  nodeId: string | null;
+}
+
+function readSavedSelection(): SavedSelection | null {
+  try {
+    const raw = sessionStorage.getItem(SELECTION_STORAGE_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<SavedSelection>;
+    return {
+      categoryId: typeof value.categoryId === 'string' ? value.categoryId : null,
+      subcategoryId: typeof value.subcategoryId === 'string' ? value.subcategoryId : null,
+      groupPath: Array.isArray(value.groupPath)
+        ? value.groupPath.filter((id): id is string => typeof id === 'string')
+        : [],
+      nodeId: typeof value.nodeId === 'string' ? value.nodeId : null,
+    };
+  } catch {
+    return null;
+  }
 }
 
 const EMPTY_STEP_SET: ReadonlySet<string> = new Set();
@@ -133,6 +162,11 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
   const [isSidebarPinned, setIsSidebarPinned] = useState(false);
   const [isDetailsSidebarOpen, setIsDetailsSidebarOpen] = useState(false);
   const [isMobileInfoOpen, setIsMobileInfoOpen] = useState(false);
+  // Words to mark in the card that was opened from search.
+  const [searchHighlight, setSearchHighlight] = useState<{
+    nodeId: string;
+    words: string[];
+  } | null>(null);
 
   const isMobile = useIsMobile();
   const prefersReducedMotion = useReducedMotion();
@@ -141,6 +175,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
   const logoutRef = useRef(logout);
   const isMobileRef = useRef(isMobile);
   const serviceParamRef = useRef(serviceParam);
+  const hasRestoredSelectionRef = useRef(false);
 
   useEffect(() => {
     tokenRef.current = token;
@@ -173,6 +208,21 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
         : EMPTY_STEP_SET,
     [token, progressState],
   );
+
+  useEffect(() => {
+    if (!hasRestoredSelectionRef.current) return;
+    try {
+      const selection: SavedSelection = {
+        categoryId: selectedCategoryId,
+        subcategoryId: selectedSubcategoryId,
+        groupPath: expandedGroupIds,
+        nodeId: selectedNodeId,
+      };
+      sessionStorage.setItem(SELECTION_STORAGE_KEY, JSON.stringify(selection));
+    } catch {
+      // storage can be unavailable (private mode); the map still works
+    }
+  }, [selectedCategoryId, selectedSubcategoryId, expandedGroupIds, selectedNodeId]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -216,7 +266,24 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
             },
             { replace: true },
           );
+        } else if (!hasRestoredSelectionRef.current) {
+          // Page was reloaded: bring back the branch the user had open.
+          const saved = readSavedSelection();
+          const savedCategory = saved
+            ? nextCategories.find((category) => category.id === saved.categoryId)
+            : undefined;
+          const savedSubcategory = savedCategory?.subcategories.find(
+            (subcategory) => subcategory.id === saved?.subcategoryId,
+          );
+
+          if (saved && savedCategory && savedSubcategory) {
+            setSelectedCategoryId(savedCategory.id);
+            setSelectedSubcategoryId(savedSubcategory.id);
+            setExpandedGroupIds(saved.groupPath);
+            setSelectedNodeId(saved.nodeId);
+          }
         }
+        hasRestoredSelectionRef.current = true;
       })
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === 'AbortError') return;
@@ -456,6 +523,11 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     setExpandedGroupIds([]);
     setSelectedNodeId(null);
     setIsMobileInfoOpen(false);
+    // Keep the category list visible, so the user can see other categories exist.
+    setIsSidebarPinned(true);
+    if (!isWideDesktop()) {
+      setIsDetailsSidebarOpen(false);
+    }
     if (isAuthenticated && token) {
       void saveNavigationSelection(token, categoryId, nextSubcategoryId).catch(
         (error: unknown) => {
@@ -497,6 +569,11 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
   };
 
   const isHomeView = selectedCategoryId === null;
+  // Marks are shown only while the card opened from search is still selected.
+  const highlightWords =
+    searchHighlight && searchHighlight.nodeId === resolvedSelectedNode?.id
+      ? searchHighlight.words
+      : undefined;
 
   const handleSelectNode = (nodeId: string) => {
     const node = selectedSubcategory?.nodes.find((item) => item.id === nodeId);
@@ -510,6 +587,21 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
       return;
     }
     setSelectedNodeId(nodeId);
+    if (!isMobile) {
+      openDetailsSidebar();
+    }
+  };
+
+  // Opens a service found via search: same steps as the ?service= deep link.
+  const handleSearchSelect = (serviceId: string, query: string) => {
+    const location = findServiceLocation(categories, serviceId);
+    if (!location) return;
+    setSelectedCategoryId(location.categoryId);
+    setSelectedSubcategoryId(location.subcategoryId);
+    setExpandedGroupIds(location.groupPath);
+    setSelectedNodeId(location.nodeId);
+    setSearchHighlight({ nodeId: location.nodeId, words: getSearchWords(query) });
+    setIsMobileInfoOpen(false);
     if (!isMobile) {
       openDetailsSidebar();
     }
@@ -696,10 +788,22 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
               JD
             </span>
             */}
+            {categories.length > 0 && (
+              <ServiceSearch
+                categories={categories}
+                onSelect={handleSearchSelect}
+                className="hidden lg:block lg:w-56 xl:w-80"
+              />
+            )}
             <LanguageSwitcher />
             <UserMenu />
           </div>
         </div>
+        {categories.length > 0 && (
+          <div className="px-4 pb-2 sm:px-6 lg:hidden">
+            <ServiceSearch categories={categories} onSelect={handleSearchSelect} />
+          </div>
+        )}
       </header>
 
       <TranslationNotice notice={graphNotice} lang={lang} />
@@ -830,7 +934,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
               >
                 {selectedSubcategory && treeLayout ? (
                   <div className="flex flex-col">
-                    <div className="relative rounded-3xl border border-teal-ink/15 bg-surface px-4 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] lg:px-6">
+                    <div className="relative overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)]">
                       <DesktopServiceTree
                         category={selectedSubcategory}
                         layout={treeLayout}
@@ -856,6 +960,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
               </section>
 
               <DesktopDetailsSidebar
+                highlightWords={highlightWords}
                 category={selectedCategory}
                 subcategory={selectedSubcategory}
                 pathwayStatusCounts={pathwayStatusCounts}
@@ -1124,6 +1229,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
 
       {isMobile && (
         <ServiceDetailsOverlay
+          highlightWords={highlightWords}
           categoryTitle={selectedSubcategory?.title ?? selectedCategory?.title ?? ''}
           categoryDocuments={selectedCategory?.documents}
           isMobile={isMobile}
