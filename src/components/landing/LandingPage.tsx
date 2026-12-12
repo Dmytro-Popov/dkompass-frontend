@@ -37,10 +37,20 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../auth/useAuth';
 import { BrandLogo } from '../BrandLogo';
 import { LanguageSwitcher } from '../LanguageSwitcher';
+import { UserMenu } from '../auth/UserMenu';
+import Grainient from './Grainient';
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const CTA_GRAINIENT_COLORS = [
+  'var(--emerald-ink)',
+  'var(--teal-ink)',
+  'var(--background)',
+  'var(--sky-pill)',
+  'var(--peach)',
+];
 
 interface FactItem {
   key: 'situations' | 'categories' | 'services' | 'languages';
@@ -563,6 +573,7 @@ function MobilePhonesShowcase() {
 
 export function LandingPage() {
   const { t } = useTranslation();
+  const { isAuthenticated } = useAuth();
   const shouldReduceMotion = useReducedMotion();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeExampleIndex, setActiveExampleIndex] = useState(0);
@@ -662,33 +673,49 @@ export function LandingPage() {
           <div className="hidden items-center gap-2.5 lg:flex">
             <LanguageSwitcher />
 
-            <Link
-              to="/login"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-3.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] transition-colors duration-150 hover:bg-background-soft focus-ink"
-            >
-              <LogIn size={14} aria-hidden="true" className="shrink-0 text-teal-ink" />
-              <span>{t('landing.nav.login')}</span>
-            </Link>
+            {!isAuthenticated ? (
+              <>
+                <Link
+                  to="/login"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-3.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] transition-colors duration-150 hover:bg-background-soft focus-ink"
+                >
+                  <LogIn size={14} aria-hidden="true" className="shrink-0 text-teal-ink" />
+                  <span>{t('landing.nav.login')}</span>
+                </Link>
 
-            <Link
-              to="/register"
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-3.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] transition-colors duration-150 hover:bg-background-soft focus-ink"
-            >
-              <UserPlus size={14} aria-hidden="true" className="shrink-0 text-teal-ink" />
-              <span>{t('landing.nav.register')}</span>
-            </Link>
+                <Link
+                  to="/register"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-3.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] transition-colors duration-150 hover:bg-background-soft focus-ink"
+                >
+                  <UserPlus size={14} aria-hidden="true" className="shrink-0 text-teal-ink" />
+                  <span>{t('landing.nav.register')}</span>
+                </Link>
 
-            <Link
-              to="/map"
-              className="press-ink-sm inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-4 text-xs font-semibold text-surface hover:bg-emerald-ink focus-ink"
-            >
-              <span>{t('landing.nav.startFree')}</span>
-              <ArrowRight size={14} aria-hidden="true" />
-            </Link>
+                <Link
+                  to="/map"
+                  className="press-ink-sm inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-4 text-xs font-semibold text-surface hover:bg-emerald-ink focus-ink"
+                >
+                  <span>{t('landing.nav.startFree')}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/map"
+                  className="press-ink-sm inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-4 text-xs font-semibold text-surface hover:bg-emerald-ink focus-ink"
+                >
+                  <span>{t('landing.nav.startFree')}</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+                <UserMenu />
+              </>
+            )}
           </div>
 
           <div className="flex items-center gap-2 lg:hidden">
             <LanguageSwitcher />
+            {isAuthenticated && <UserMenu />}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
@@ -721,24 +748,26 @@ export function LandingPage() {
                   {t('landing.nav.about')}
                 </a>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    to="/login"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-teal-ink/15 bg-background-soft px-4 text-xs font-semibold text-emerald-ink transition-colors hover:bg-mint-soft/40 focus-ink"
-                  >
-                    <LogIn size={14} aria-hidden="true" className="text-teal-ink" />
-                    <span>{t('landing.nav.login')}</span>
-                  </Link>
-                  <Link
-                    to="/register"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-teal-ink/15 bg-background-soft px-4 text-xs font-semibold text-emerald-ink transition-colors hover:bg-mint-soft/40 focus-ink"
-                  >
-                    <UserPlus size={14} aria-hidden="true" className="text-teal-ink" />
-                    <span>{t('landing.nav.register')}</span>
-                  </Link>
-                </div>
+                {!isAuthenticated && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link
+                      to="/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-teal-ink/15 bg-background-soft px-4 text-xs font-semibold text-emerald-ink transition-colors hover:bg-mint-soft/40 focus-ink"
+                    >
+                      <LogIn size={14} aria-hidden="true" className="text-teal-ink" />
+                      <span>{t('landing.nav.login')}</span>
+                    </Link>
+                    <Link
+                      to="/register"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-teal-ink/15 bg-background-soft px-4 text-xs font-semibold text-emerald-ink transition-colors hover:bg-mint-soft/40 focus-ink"
+                    >
+                      <UserPlus size={14} aria-hidden="true" className="text-teal-ink" />
+                      <span>{t('landing.nav.register')}</span>
+                    </Link>
+                  </div>
+                )}
 
                 <Link
                   to="/map"
@@ -1208,26 +1237,46 @@ export function LandingPage() {
         {/* ───────────── Block 7: Final CTA ───────────── */}
         <section
           id="get-started"
-          className="bg-background-soft px-4 py-16 sm:px-6 sm:py-20 lg:px-8"
+          className="bg-background-soft px-3 py-12 sm:px-5 sm:py-16 lg:px-8 lg:py-20"
         >
           <motion.div
             {...revealMotion}
-            className="relative mx-auto max-w-5xl overflow-hidden rounded-[2rem] bg-teal-ink px-6 py-14 text-center text-surface shadow-[0_20px_50px_color-mix(in_srgb,var(--emerald-ink)_18%,transparent)] sm:px-12 sm:py-20"
+            className="relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[2rem] bg-teal-ink px-6 py-16 text-center text-surface shadow-[0_24px_60px_color-mix(in_srgb,var(--emerald-ink)_20%,transparent)] sm:min-h-[440px] sm:px-12 sm:py-24 lg:min-h-[clamp(520px,70vh,780px)] lg:rounded-[2.75rem]"
           >
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+              <Grainient
+                colors={CTA_GRAINIENT_COLORS}
+                angle={55}
+                flow={0.25}
+                silk={0.16}
+                grainAmount={0.06}
+                type="linear"
+                bands={1}
+                softness={1}
+                scale={1}
+                speed={1}
+                grainSize={1.2}
+                grainAnimated
+                contrast={0.68}
+                saturation={0.72}
+                variation={0}
+                interactive
+                stir={0.65}
+                clickSwirl
+                intro
+                lightMode={false}
+              />
+            </div>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-20 -left-16 h-64 w-64 rounded-full bg-background/20 blur-3xl"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-16 -bottom-20 h-64 w-64 rounded-full bg-sky-pill/15 blur-3xl"
+              className="pointer-events-none absolute inset-0 bg-emerald-ink/25"
             />
 
-            <div className="relative mx-auto max-w-2xl">
+            <div className="relative z-10 mx-auto max-w-2xl">
               <h2 className="text-3xl font-extrabold tracking-tight text-surface sm:text-4xl lg:text-5xl">
                 {t('landing.cta.title')}
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-surface/85 sm:text-lg">
+              <p className="mt-4 text-base leading-relaxed text-surface/90 sm:text-lg">
                 {t('landing.cta.description')}
               </p>
               <div className="mt-8 flex justify-center">
