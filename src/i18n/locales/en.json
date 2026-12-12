@@ -416,6 +416,7 @@
       "windowLabel": "dkompass · Service graph",
       "appPlaceholderTitle": "[PLACEHOLDER: React app screenshot with service graph]",
       "appPlaceholderNote": "The real screenshot of the DKompass React app and service graph will go here.",
+      "scrollHint": "Scroll to expand",
       "kompiBadge": "Kompi",
       "kompiPlaceholderTitle": "[PLACEHOLDER: Kompi illustration]",
       "kompiPlaceholderNote": "Kompi points toward the service graph to highlight the app."

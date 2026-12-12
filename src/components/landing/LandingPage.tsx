@@ -42,6 +42,7 @@ import { BrandLogo } from '../BrandLogo';
 import { LanguageSwitcher } from '../LanguageSwitcher';
 import { UserMenu } from '../auth/UserMenu';
 import Grainient from './Grainient';
+import ScrollExpand from './ScrollExpand';
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const CTA_GRAINIENT_COLORS = [
@@ -571,6 +572,50 @@ function MobilePhonesShowcase() {
   );
 }
 
+function ShowcaseWindowPlaceholder({ fill = false }: { fill?: boolean }) {
+  const { t } = useTranslation();
+
+  return (
+    <div
+      className={`flex flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_20px_50px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)] ${
+        fill ? 'h-full w-full' : ''
+      }`}
+    >
+      {/* Subtle browser/app frame bar */}
+      <div className="flex shrink-0 items-center justify-between border-b border-teal-ink/10 bg-background-soft px-4 py-3 sm:px-6">
+        <div className="flex items-center gap-1.5" aria-hidden="true">
+          <span className="h-2.5 w-2.5 rounded-full bg-peach" />
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-pill" />
+          <span className="h-2.5 w-2.5 rounded-full bg-background" />
+        </div>
+        <span className="text-xs font-semibold text-foreground/65">
+          {t('landing.showcase.windowLabel')}
+        </span>
+        <span className="w-10" aria-hidden="true" />
+      </div>
+
+      {/* Screenshot placeholder slot */}
+      <div className={fill ? 'flex flex-1 p-4 sm:p-6' : 'p-3 sm:p-5'}>
+        <div
+          className={`flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-teal-ink/25 bg-mint-soft/35 p-6 text-center ${
+            fill ? 'h-full flex-1' : 'aspect-[16/10]'
+          }`}
+        >
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-teal-ink/15 bg-surface text-teal-ink shadow-sm">
+            <ImageIcon size={26} aria-hidden="true" />
+          </div>
+          <p className="mt-4 max-w-md text-sm font-bold text-emerald-ink sm:text-base">
+            {t('landing.showcase.appPlaceholderTitle')}
+          </p>
+          <p className="mt-1.5 max-w-md text-xs text-foreground/70 sm:text-sm">
+            {t('landing.showcase.appPlaceholderNote')}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function LandingPage() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
@@ -858,88 +903,48 @@ export function LandingPage() {
         {/* ───────────── Block 2.5: Mobile Phones Fan-Out Showcase ───────────── */}
         <MobilePhonesShowcase />
 
-        {/* ───────────── Block 3: Product Showcase & Kompi ───────────── */}
+        {/* ───────────── Block 3: Product Showcase ───────────── */}
         <section
           id="product-showcase"
-          className="relative px-4 pt-4 pb-16 sm:px-6 sm:pb-24 lg:px-8"
+          className="relative pt-4 pb-16 sm:pb-24"
         >
-          <motion.div {...revealMotion} className="mx-auto max-w-5xl">
-            <div className="mb-8 text-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-ink/15 bg-mint-soft/75 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-teal-ink">
-                {t('landing.showcase.eyebrow')}
-              </span>
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-3xl">
-                {t('landing.showcase.title')}
-              </h2>
-              <p className="mx-auto mt-2 max-w-2xl text-sm text-foreground/75 sm:text-base">
-                {t('landing.showcase.subtitle')}
-              </p>
-            </div>
-
-            <div className="relative">
-              <div className="overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_20px_50px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)]">
-                {/* Subtle browser/app frame bar */}
-                <div className="flex items-center justify-between border-b border-teal-ink/10 bg-background-soft px-4 py-3 sm:px-6">
-                  <div className="flex items-center gap-1.5" aria-hidden="true">
-                    <span className="h-2.5 w-2.5 rounded-full bg-peach" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-amber-pill" />
-                    <span className="h-2.5 w-2.5 rounded-full bg-background" />
-                  </div>
-                  <span className="text-xs font-semibold text-foreground/65">
-                    {t('landing.showcase.windowLabel')}
-                  </span>
-                  <span className="w-10" aria-hidden="true" />
-                </div>
-
-                {/* Screenshot placeholder slot */}
-                <div className="p-3 sm:p-5">
-                  <div className="flex aspect-[16/10] w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-teal-ink/25 bg-mint-soft/35 p-6 text-center">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-teal-ink/15 bg-surface text-teal-ink shadow-sm">
-                      <ImageIcon size={26} aria-hidden="true" />
-                    </div>
-                    <p className="mt-4 max-w-md text-sm font-bold text-emerald-ink sm:text-base">
-                      {t('landing.showcase.appPlaceholderTitle')}
-                    </p>
-                    <p className="mt-1.5 max-w-md text-xs text-foreground/70 sm:text-sm">
-                      {t('landing.showcase.appPlaceholderNote')}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Kompi placeholder slot: stacks cleanly below on mobile/tablet, overlaps bottom-right on desktop */}
-              <motion.div
-                animate={
-                  shouldReduceMotion
-                    ? undefined
-                    : { y: [0, -6, 0] }
-                }
-                transition={
-                  shouldReduceMotion
-                    ? undefined
-                    : { duration: 4, repeat: Infinity, ease: 'easeInOut' }
-                }
-                className="mt-4 lg:absolute lg:-right-6 lg:-bottom-6 lg:mt-0 lg:w-64"
-              >
-                <div className="shadow-ink-sm rounded-3xl border-2 border-dashed border-teal-ink/30 bg-butter/85 p-4 backdrop-blur-sm">
-                  <div className="flex items-center gap-3 lg:flex-col lg:items-start lg:gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-ink/20 bg-surface px-3 py-1 text-xs font-bold text-emerald-ink">
-                      <Sparkles size={13} aria-hidden="true" className="text-teal-ink" />
-                      {t('landing.showcase.kompiBadge')}
-                    </span>
-                    <div>
-                      <p className="text-xs font-bold text-emerald-ink sm:text-sm">
-                        {t('landing.showcase.kompiPlaceholderTitle')}
-                      </p>
-                      <p className="mt-1 text-xs leading-snug text-foreground/75">
-                        {t('landing.showcase.kompiPlaceholderNote')}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
+          <motion.div {...revealMotion} className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-ink/15 bg-mint-soft/75 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-teal-ink">
+              {t('landing.showcase.eyebrow')}
+            </span>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-3xl lg:text-4xl">
+              {t('landing.showcase.title')}
+            </h2>
+            <p className="mx-auto mt-2 max-w-2xl text-sm text-foreground/75 sm:text-base">
+              {t('landing.showcase.subtitle')}
+            </p>
           </motion.div>
+
+          {/* Mobile & Tablet: clean static card */}
+          <motion.div {...revealMotion} className="mx-auto mt-8 max-w-5xl px-4 sm:px-6 lg:hidden">
+            <ShowcaseWindowPlaceholder />
+          </motion.div>
+
+          {/* Desktop (lg+): ScrollExpand stage */}
+          <div className="mt-6 hidden lg:block">
+            <ScrollExpand
+              useWindowScroll
+              topOffset={64}
+              startWidth={56}
+              startHeight={64}
+              endWidth={94}
+              endHeight={90}
+              startRadius={28}
+              endRadius={24}
+              mediaZoom={1.12}
+              scrollDistance={0.75}
+              holdDistance={0.18}
+              smoothing={0.12}
+              overlayScrim={0}
+              scrollHint={t('landing.showcase.scrollHint')}
+              mediaFallback={<ShowcaseWindowPlaceholder fill />}
+            />
+          </div>
         </section>
 
         {/* ───────────── Block 4: Facts & Numbers ───────────── */}

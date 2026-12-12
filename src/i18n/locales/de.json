@@ -416,6 +416,7 @@
       "windowLabel": "dkompass · Dienstegraf",
       "appPlaceholderTitle": "[PLACEHOLDER: Screenshot der React-App mit Dienstegraf]",
       "appPlaceholderNote": "Hier erscheint der echte Screenshot der DKompass-App mit Dienstegraf und Oberfläche.",
+      "scrollHint": "Scrolle weiter zum Vergrößern",
       "kompiBadge": "Kompi",
       "kompiPlaceholderTitle": "[PLACEHOLDER: Kompi-Illustration]",
       "kompiPlaceholderNote": "Kompi zeigt auf den Dienstegraf und lenkt den Blick auf die App."

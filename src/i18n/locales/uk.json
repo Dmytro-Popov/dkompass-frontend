@@ -416,6 +416,7 @@
       "windowLabel": "dkompass · Граф послуг",
       "appPlaceholderTitle": "[PLACEHOLDER: Скриншот React-застосунку з графом послуг]",
       "appPlaceholderNote": "Тут з'явиться реальний скриншот DKompass з графом послуг та інтерфейсом.",
+      "scrollHint": "Прокрути, щоб розгорнути",
       "kompiBadge": "Компі",
       "kompiPlaceholderTitle": "[PLACEHOLDER: Ілюстрація Компі]",
       "kompiPlaceholderNote": "Компі вказує на граф послуг і привертає увагу до застосунку."
