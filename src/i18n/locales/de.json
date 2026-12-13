@@ -446,6 +446,35 @@
         "languages": "Sprachen"
       }
     },
+    "howItWorks": {
+      "eyebrow": "So funktioniert’s",
+      "title": "In 4 Schritten zu deinem persönlichen Überblick",
+      "description": "Von der ersten Orientierung auf der Karte bis zu deinem eigenen Fortschrittspfad – alles greift nahtlos ineinander.",
+      "stepLabel": "Schritt {{number}}",
+      "cta": "Mit der Dienstekarte starten",
+      "steps": {
+        "explore": {
+          "title": "Situation auf der Karte wählen",
+          "description": "Öffne die Dienstekarte, wähle deine Lebenssituation und Kategorie oder nutze die Suche, um verknüpfte Leistungen im Überblick zu sehen.",
+          "pill": "Dienstekarte (/map)"
+        },
+        "start": {
+          "title": "Leistung in Bearbeitung nehmen",
+          "description": "Klicke auf eine passende Leistung, lies die Details und tippe auf „In Bearbeitung nehmen“ – sie landet direkt in deinem Bereich.",
+          "pill": "In Bearbeitung nehmen"
+        },
+        "complete": {
+          "title": "Schritt bearbeiten & abhaken",
+          "description": "In Mein Bereich hast du Beschreibung, Unterlagen und offizielle Links griffbereit. Ist alles erledigt, markierst du den Schritt als abgeschlossen.",
+          "pill": "Als erledigt markieren"
+        },
+        "track": {
+          "title": "Deinen Fortschrittspfad verfolgen",
+          "description": "Alle aktiven und abgeschlossenen Leistungen bilden automatisch deinen persönlichen Fortschrittspfad nach Kategorien – ohne unnötigen Ballast.",
+          "pill": "Dein Fortschrittspfad"
+        }
+      }
+    },
     "examples": {
       "eyebrow": "Konkrete Beispiele",
       "title": "Schau dir an, wie Leistungen zusammenhängen",

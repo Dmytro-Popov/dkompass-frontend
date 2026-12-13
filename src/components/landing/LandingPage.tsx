@@ -24,6 +24,7 @@ import {
   LogIn,
   Menu,
   Newspaper,
+  Play,
   Sparkles,
   UserPlus,
   X,
@@ -84,6 +85,50 @@ const FACT_ITEMS: readonly FactItem[] = [
     value: 4,
     icon: Globe,
     badgeClass: 'bg-peach/55 text-emerald-ink',
+  },
+];
+
+interface HowItWorksStepItem {
+  key: 'explore' | 'start' | 'complete' | 'track';
+  number: 1 | 2 | 3 | 4;
+  icon: typeof Compass;
+  badgeClass: string;
+  angle: number;
+  variation: number;
+}
+
+const HOW_IT_WORKS_STEPS: readonly HowItWorksStepItem[] = [
+  {
+    key: 'explore',
+    number: 1,
+    icon: Compass,
+    badgeClass: 'bg-mint-soft text-teal-ink',
+    angle: 45,
+    variation: 0,
+  },
+  {
+    key: 'start',
+    number: 2,
+    icon: Play,
+    badgeClass: 'bg-sky-pill/65 text-emerald-ink',
+    angle: 65,
+    variation: 1.4,
+  },
+  {
+    key: 'complete',
+    number: 3,
+    icon: Check,
+    badgeClass: 'bg-amber-soft/80 text-emerald-ink',
+    angle: 120,
+    variation: 2.8,
+  },
+  {
+    key: 'track',
+    number: 4,
+    icon: GitBranch,
+    badgeClass: 'bg-peach/70 text-emerald-ink',
+    angle: 145,
+    variation: 4.2,
   },
 ];
 
@@ -572,6 +617,310 @@ function MobilePhonesShowcase() {
   );
 }
 
+function StepNumberCircle({
+  number,
+  isHovered,
+  isPassed,
+  sizeClass,
+}: {
+  number: 1 | 2 | 3 | 4;
+  isHovered: boolean;
+  isPassed: boolean;
+  sizeClass: string;
+}) {
+  return (
+    <span
+      className={`relative flex items-center justify-center rounded-full border-2 text-base font-extrabold tabular-nums transition-all duration-300 ${sizeClass} ${
+        isHovered
+          ? 'scale-110 border-teal-ink bg-teal-ink text-surface shadow-[0_8px_22px_color-mix(in_srgb,var(--teal-ink)_32%,transparent)] ring-4 ring-mint-soft'
+          : isPassed
+            ? 'border-teal-ink/40 bg-mint-soft text-teal-ink'
+            : 'border-teal-ink/25 bg-surface text-teal-ink'
+      }`}
+    >
+      {number}
+    </span>
+  );
+}
+
+function CardHoverGrainient({
+  step,
+  isHovered,
+  shouldReduceMotion,
+}: {
+  step: HowItWorksStepItem;
+  isHovered: boolean;
+  shouldReduceMotion: boolean;
+}) {
+  return (
+    <AnimatePresence>
+      {isHovered && (
+        <motion.div
+          key={`grainient-${step.key}`}
+          aria-hidden="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.25, ease: EASE_OUT }}
+          className="pointer-events-none absolute inset-0"
+        >
+          <Grainient
+            colors={CTA_GRAINIENT_COLORS}
+            angle={step.angle}
+            flow={0.25}
+            silk={0.18}
+            grainAmount={0.05}
+            type="linear"
+            bands={1}
+            softness={1}
+            scale={1}
+            speed={shouldReduceMotion ? 0 : 1}
+            grainSize={1.2}
+            grainAnimated={!shouldReduceMotion}
+            contrast={0.68}
+            saturation={0.72}
+            variation={step.variation}
+            interactive={!shouldReduceMotion}
+            stir={0.55}
+            clickSwirl={!shouldReduceMotion}
+            intro={false}
+            lightMode={false}
+          />
+          <div className="absolute inset-0 bg-emerald-ink/28" />
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function HowItWorksStepCardBody({
+  step,
+  isHovered,
+}: {
+  step: HowItWorksStepItem;
+  isHovered: boolean;
+}) {
+  const { t } = useTranslation();
+  const Icon = step.icon;
+
+  return (
+    <div className="relative z-10 flex h-full flex-col">
+      <div className="flex items-center justify-between gap-3">
+        <span
+          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition-colors duration-300 ${
+            isHovered
+              ? 'border border-surface/20 bg-surface/18 text-surface backdrop-blur-sm'
+              : step.badgeClass
+          }`}
+        >
+          <Icon size={18} aria-hidden="true" />
+        </span>
+        <span
+          className={`text-[11px] font-bold tracking-wider uppercase tabular-nums transition-colors duration-300 ${
+            isHovered ? 'text-surface/80' : 'text-foreground/55'
+          }`}
+        >
+          {t('landing.howItWorks.stepLabel', { number: step.number })}
+        </span>
+      </div>
+
+      <h3
+        className={`mt-4 text-lg font-extrabold tracking-tight transition-colors duration-300 ${
+          isHovered ? 'text-surface' : 'text-emerald-ink'
+        }`}
+      >
+        {t(`landing.howItWorks.steps.${step.key}.title`)}
+      </h3>
+
+      <p
+        className={`mt-2 text-sm leading-relaxed transition-colors duration-300 ${
+          isHovered ? 'text-surface/90' : 'text-foreground/75'
+        }`}
+      >
+        {t(`landing.howItWorks.steps.${step.key}.description`)}
+      </p>
+
+      <div className="mt-auto pt-5">
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-300 ${
+            isHovered
+              ? 'border-surface/30 bg-surface/92 text-emerald-ink shadow-[0_4px_14px_color-mix(in_srgb,var(--emerald-ink)_18%,transparent)]'
+              : 'border-teal-ink/15 bg-surface text-teal-ink'
+          }`}
+        >
+          <Icon size={12} aria-hidden="true" />
+          <span>{t(`landing.howItWorks.steps.${step.key}.pill`)}</span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function HowItWorksSection() {
+  const { t } = useTranslation();
+  const shouldReduceMotion = Boolean(useReducedMotion());
+  const [hoveredStep, setHoveredStep] = useState<number | null>(null);
+
+  const lineFill =
+    hoveredStep === null ? 0 : hoveredStep / (HOW_IT_WORKS_STEPS.length - 1);
+
+  const getStepHandlers = (index: number) => ({
+    onMouseEnter: () => setHoveredStep(index),
+    onMouseLeave: () =>
+      setHoveredStep((prev) => (prev === index ? null : prev)),
+    onFocus: () => setHoveredStep(index),
+    onBlur: () => setHoveredStep((prev) => (prev === index ? null : prev)),
+  });
+
+  const getStepCardClass = (isHovered: boolean) =>
+    isHovered
+      ? '-translate-y-1.5 border-teal-ink/40 bg-teal-ink shadow-[0_20px_44px_color-mix(in_srgb,var(--emerald-ink)_22%,transparent)]'
+      : 'border-teal-ink/15 bg-background-soft/80 shadow-[0_4px_18px_color-mix(in_srgb,var(--emerald-ink)_5%,transparent)]';
+
+  return (
+    <section
+      id="how-it-works"
+      className="scroll-mt-24 border-b border-teal-ink/10 bg-surface py-16 sm:py-24"
+    >
+      <div className="mx-auto max-w-[92rem] px-4 sm:px-6 lg:px-10 xl:px-14">
+        <div className="mx-auto max-w-3xl text-center">
+          <span className="inline-flex items-center rounded-full border border-teal-ink/15 bg-mint-soft/75 px-3.5 py-1 text-xs font-bold tracking-wider text-teal-ink uppercase">
+            {t('landing.howItWorks.eyebrow')}
+          </span>
+          <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-4xl">
+            {t('landing.howItWorks.title')}
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
+            {t('landing.howItWorks.description')}
+          </p>
+        </div>
+
+        <div className="mt-12 sm:mt-14">
+          {/* Desktop (lg+): horizontal line + 4 equal-height interactive cards */}
+          <div className="hidden lg:block">
+            <div className="relative mb-7">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 right-[12.5%] left-[12.5%] h-[3px] -translate-y-1/2 rounded-full bg-teal-ink/15"
+              />
+              <div
+                aria-hidden="true"
+                style={{ transform: `scaleX(${lineFill})` }}
+                className="pointer-events-none absolute top-1/2 right-[12.5%] left-[12.5%] h-[3px] origin-left -translate-y-1/2 rounded-full bg-teal-ink transition-transform duration-300 ease-out"
+              />
+              <div className="relative z-10 grid grid-cols-4 gap-6 xl:gap-8">
+                {HOW_IT_WORKS_STEPS.map((step, index) => (
+                  <div
+                    key={step.key}
+                    onMouseEnter={() => setHoveredStep(index)}
+                    onMouseLeave={() =>
+                      setHoveredStep((prev) => (prev === index ? null : prev))
+                    }
+                    className="flex justify-center"
+                  >
+                    <StepNumberCircle
+                      number={step.number}
+                      isHovered={hoveredStep === index}
+                      isPassed={hoveredStep !== null && index < hoveredStep}
+                      sizeClass="h-12 w-12"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-4 items-stretch gap-6 xl:gap-8">
+              {HOW_IT_WORKS_STEPS.map((step, index) => {
+                const isHovered = hoveredStep === index;
+                return (
+                  <article
+                    key={step.key}
+                    tabIndex={0}
+                    {...getStepHandlers(index)}
+                    className={`relative flex flex-col overflow-hidden rounded-3xl border p-6 transition-all duration-300 focus-ink xl:p-7 ${getStepCardClass(
+                      isHovered,
+                    )}`}
+                  >
+                    <CardHoverGrainient
+                      step={step}
+                      isHovered={isHovered}
+                      shouldReduceMotion={shouldReduceMotion}
+                    />
+                    <HowItWorksStepCardBody step={step} isHovered={isHovered} />
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Mobile & Tablet (< lg): vertical line + interactive cards */}
+          <div className="relative lg:hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-6 bottom-6 left-5 w-[3px] -translate-x-1/2 rounded-full bg-teal-ink/15"
+            />
+            <div
+              aria-hidden="true"
+              style={{ transform: `scaleY(${lineFill})` }}
+              className="pointer-events-none absolute top-6 bottom-6 left-5 w-[3px] origin-top -translate-x-1/2 rounded-full bg-teal-ink transition-transform duration-300 ease-out"
+            />
+            <ol className="relative space-y-5">
+              {HOW_IT_WORKS_STEPS.map((step, index) => {
+                const isHovered = hoveredStep === index;
+                return (
+                  <li key={step.key} className="flex items-start gap-4">
+                    <div
+                      onMouseEnter={() => setHoveredStep(index)}
+                      onMouseLeave={() =>
+                        setHoveredStep((prev) => (prev === index ? null : prev))
+                      }
+                      className="relative z-10 mt-1 shrink-0"
+                    >
+                      <StepNumberCircle
+                        number={step.number}
+                        isHovered={isHovered}
+                        isPassed={hoveredStep !== null && index < hoveredStep}
+                        sizeClass="h-10 w-10"
+                      />
+                    </div>
+                    <article
+                      tabIndex={0}
+                      {...getStepHandlers(index)}
+                      onClick={() =>
+                        setHoveredStep((prev) => (prev === index ? null : index))
+                      }
+                      className={`relative flex flex-1 flex-col overflow-hidden rounded-3xl border p-5 transition-all duration-300 focus-ink ${getStepCardClass(
+                        isHovered,
+                      )}`}
+                    >
+                      <CardHoverGrainient
+                        step={step}
+                        isHovered={isHovered}
+                        shouldReduceMotion={shouldReduceMotion}
+                      />
+                      <HowItWorksStepCardBody step={step} isHovered={isHovered} />
+                    </article>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        </div>
+
+        <div className="mt-10 flex justify-center sm:mt-12">
+          <Link
+            to="/map"
+            className="press-ink-sm inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-6 text-sm font-semibold text-surface hover:bg-emerald-ink focus-ink"
+          >
+            <span>{t('landing.howItWorks.cta')}</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function LandingPage() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
@@ -833,7 +1182,7 @@ export function LandingPage() {
                 </Link>
 
                 <a
-                  href="#product-showcase"
+                  href="#how-it-works"
                   className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-7 text-sm font-semibold text-emerald-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--emerald-ink)_5%,transparent)] transition-colors duration-150 hover:bg-mint-soft/50 focus-ink sm:w-auto 2xl:min-h-13 2xl:px-8 2xl:text-base"
                 >
                   <span>{t('landing.hero.secondaryCta')}</span>
@@ -980,6 +1329,9 @@ export function LandingPage() {
             </div>
           </motion.div>
         </section>
+
+        {/* ───────────── Block 4.5: How It Works (4-step scroll progression) ───────────── */}
+        <HowItWorksSection />
 
         {/* ───────────── Block 5: Service Graph Examples (Peek Carousel) ───────────── */}
         <section

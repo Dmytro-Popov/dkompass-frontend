@@ -446,6 +446,35 @@
         "languages": "Languages"
       }
     },
+    "howItWorks": {
+      "eyebrow": "How it works",
+      "title": "Your personal overview in 4 simple steps",
+      "description": "From your first look at the service map to your personal progress path – every step connects smoothly.",
+      "stepLabel": "Step {{number}}",
+      "cta": "Start on the service map",
+      "steps": {
+        "explore": {
+          "title": "Pick your situation on the map",
+          "description": "Open the service map, choose your life situation and category—or use search—to see connected public services at a glance.",
+          "pill": "Service map (/map)"
+        },
+        "start": {
+          "title": "Add a service to your workspace",
+          "description": "Open any relevant service to review its details and click “Start working”—it is saved right into your personal workspace.",
+          "pill": "Start working"
+        },
+        "complete": {
+          "title": "Work through & mark as done",
+          "description": "In My workspace you have the summary, required documents, and official links in one place. Once finished, mark the step as completed.",
+          "pill": "Mark as completed"
+        },
+        "track": {
+          "title": "Follow your progress path",
+          "description": "All your active and completed services automatically form your personal progress tree by category—only the steps that matter to you.",
+          "pill": "Your progress path"
+        }
+      }
+    },
     "examples": {
       "eyebrow": "Real examples",
       "title": "See how services connect with each other",
