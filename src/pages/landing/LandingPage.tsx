@@ -39,11 +39,11 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
-import { BrandLogo } from '../BrandLogo';
-import { LanguageSwitcher } from '../LanguageSwitcher';
-import { UserMenu } from '../auth/UserMenu';
-import Grainient from './Grainient';
-import ScrollExpand from './ScrollExpand';
+import { BrandLogo } from '../../components/BrandLogo';
+import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { UserMenu } from '../../components/auth/UserMenu';
+import Grainient from '../../components/landing/Grainient';
+import ScrollExpand from '../../components/landing/ScrollExpand';
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const CTA_GRAINIENT_COLORS = [
