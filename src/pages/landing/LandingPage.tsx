@@ -1480,7 +1480,7 @@ export function LandingPage() {
 
       <main>
         {/* ───────────── Block 2: Hero ───────────── */}
-        <section className="relative overflow-hidden bg-background-soft pt-10 pb-12 sm:pt-14 sm:pb-16 lg:flex lg:min-h-[clamp(600px,86svh,880px)] lg:items-center lg:py-12">
+        <section className="relative overflow-hidden bg-background-soft px-4 pt-10 pb-12 sm:px-6 sm:pt-14 sm:pb-16 lg:flex lg:min-h-[clamp(600px,86svh,880px)] lg:items-center lg:px-10 lg:py-12 xl:px-14">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -top-24 left-1/2 h-80 w-80 -translate-x-[120%] rounded-full bg-mint-soft/80 blur-3xl"
@@ -1494,7 +1494,7 @@ export function LandingPage() {
             className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-peach/25 blur-3xl"
           />
 
-          <div className="relative mx-auto grid w-full max-w-[92rem] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-10 xl:px-14">
+          <div className="relative mx-auto grid w-full max-w-[92rem] grid-cols-1 items-center gap-10 px-2.5 sm:px-3.5 lg:grid-cols-12 lg:gap-12">
             <div className="text-center lg:col-span-6 lg:text-left">
               <motion.div
                 {...heroMotion(0)}
@@ -1537,7 +1537,7 @@ export function LandingPage() {
               </motion.div>
             </div>
 
-            <div className="flex justify-center lg:col-span-6">
+            <div className="flex justify-center lg:col-span-6 lg:justify-end">
               <HeroKompiStage />
             </div>
           </div>
