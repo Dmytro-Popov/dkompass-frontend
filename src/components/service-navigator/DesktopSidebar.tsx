@@ -338,9 +338,6 @@ export function DesktopSidebar({
   const handleCategoryClick = (categoryId: string) => {
     setHoveredTooltip(null);
     onSelectCategory(categoryId);
-    if (!isExpanded) {
-      onTogglePin();
-    }
   };
 
   return (

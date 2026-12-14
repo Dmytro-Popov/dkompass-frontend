@@ -540,6 +540,17 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     }
   };
 
+  const handleDesktopSelectCategory = (categoryId: string) => {
+    if (categoryId === selectedCategoryId && selectedSubcategoryId !== null) {
+      setIsSidebarPinned(true);
+      if (!isWideDesktop()) {
+        setIsDetailsSidebarOpen(false);
+      }
+      return;
+    }
+    selectCategory(categoryId);
+  };
+
   const selectSubcategory = (subcategoryId: string) => {
     setSelectedSubcategoryId(subcategoryId);
     setExpandedGroupIds([]);
@@ -920,7 +931,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                 isPinned={isSidebarPinned}
                 onTogglePin={handleToggleLeftSidebar}
                 onSelectHome={selectHome}
-                onSelectCategory={selectCategory}
+                onSelectCategory={handleDesktopSelectCategory}
                 onSelectSubcategory={selectSubcategory}
                 getCategoryCompleteCount={categoryCompleteCount}
                 getSubcategoryCompleteCount={subcategoryCompleteCount}
