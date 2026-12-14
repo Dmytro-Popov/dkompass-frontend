@@ -427,6 +427,11 @@
       "windowLabel": "dkompass · Dienstegraf",
       "appPlaceholderTitle": "[PLACEHOLDER: Screenshot der React-App mit Dienstegraf]",
       "appPlaceholderNote": "Hier erscheint der echte Screenshot der DKompass-App mit Dienstegraf und Oberfläche.",
+      "scrollHint": "Scrolle weiter zum Vergrößern",
+      "expandTitle": "Klarheit statt Chaos",
+      "revealTitle": "Jeder Schritt im Überblick",
+      "revealDescription": "Wähle deine Lebenssituation und sieh sofort, welche Leistungen zusammenhängen.",
+      "revealCta": "Dienstekarte öffnen",
       "kompiBadge": "Kompi",
       "kompiPlaceholderTitle": "[PLACEHOLDER: Kompi-Illustration]",
       "kompiPlaceholderNote": "Kompi zeigt auf den Dienstegraf und lenkt den Blick auf die App."
@@ -439,6 +444,35 @@
         "categories": "Kategorien",
         "services": "Leistungen",
         "languages": "Sprachen"
+      }
+    },
+    "howItWorks": {
+      "eyebrow": "So funktioniert’s",
+      "title": "In 4 Schritten zu deinem persönlichen Überblick",
+      "description": "Von der ersten Orientierung auf der Karte bis zu deinem eigenen Fortschrittspfad – alles greift nahtlos ineinander.",
+      "stepLabel": "Schritt {{number}}",
+      "cta": "Mit der Dienstekarte starten",
+      "steps": {
+        "explore": {
+          "title": "Situation auf der Karte wählen",
+          "description": "Öffne die Dienstekarte, wähle deine Lebenssituation und Kategorie oder nutze die Suche, um verknüpfte Leistungen im Überblick zu sehen.",
+          "pill": "Dienstekarte (/map)"
+        },
+        "start": {
+          "title": "Leistung in Bearbeitung nehmen",
+          "description": "Klicke auf eine passende Leistung, lies die Details und tippe auf „In Bearbeitung nehmen“ – sie landet direkt in deinem Bereich.",
+          "pill": "In Bearbeitung nehmen"
+        },
+        "complete": {
+          "title": "Schritt bearbeiten & abhaken",
+          "description": "In Mein Bereich hast du Beschreibung, Unterlagen und offizielle Links griffbereit. Ist alles erledigt, markierst du den Schritt als abgeschlossen.",
+          "pill": "Als erledigt markieren"
+        },
+        "track": {
+          "title": "Deinen Fortschrittspfad verfolgen",
+          "description": "Alle aktiven und abgeschlossenen Leistungen bilden automatisch deinen persönlichen Fortschrittspfad nach Kategorien – ohne unnötigen Ballast.",
+          "pill": "Dein Fortschrittspfad"
+        }
       }
     },
     "examples": {
@@ -479,8 +513,10 @@
       "title": "Warum DKompass?",
       "description": "Statt dich selbst durch Dutzende Websites zu kämpfen und deutsche Verwaltungssprache zu entschlüsseln, bekommst du einen persönlichen Begleiter, der Ordnung in deine Aufgaben bringt.",
       "visualSlotLabel": "[PLACEHOLDER: Illustration / UI-Ausschnitt]",
+      "cta": "Dienstekarte entdecken",
       "cards": {
         "graph": {
+          "tabLabel": "Dienstegraf",
           "title": "Persönlicher Dienstegraf",
           "tagline": "Du siehst nicht nur eine Liste, sondern Zusammenhänge.",
           "description": "DKompass verbindet deine Lebenssituation mit passenden Leistungen und zeigt, welche Themen zusammenhängen können. So bewegst du dich vom großen Überblick zu konkreten Leistungen, ohne dein Ziel aus den Augen zu verlieren.",
@@ -492,6 +528,7 @@
           ]
         },
         "ai": {
+          "tabLabel": "KI-Assistent",
           "title": "Persönlicher KI-Assistent",
           "tagline": "Du musst nicht jedes Mal alles von vorn erklären.",
           "description": "Der KI-Assistent hilft dir, Verwaltungsfragen einzuordnen, und erklärt Leistungen in einfacher Sprache. Er nutzt den Kontext deiner gewählten Lebenssituation und verknüpfter Leistungen – als Orientierungshilfe, ohne eine behördliche Beratung zu ersetzen.",
@@ -503,6 +540,7 @@
           ]
         },
         "favorites": {
+          "tabLabel": "Favoriten",
           "title": "Alles Wichtige griffbereit",
           "tagline": "Speichere Leistungen, zu denen du zurückkehren möchtest.",
           "description": "Eine hilfreiche Leistung gefunden? Füge sie zu deinen Favoriten hinzu, um später schnell wieder darauf zuzugreifen. Stelle dir deine eigene Sammlung an Informationen zusammen, die für dich wirklich zählen.",
@@ -513,6 +551,7 @@
           ]
         },
         "language": {
+          "tabLabel": "Sprache",
           "title": "In deiner Sprache",
           "tagline": "Deutsche Bürokratie. Verständlich erklärt.",
           "description": "Du musst nicht jedes Mal einen Übersetzer öffnen, um Wörter wie „Weiterbewilligungsantrag“ zu entschlüsseln. DKompass hilft dir zu verstehen, worum es geht und was als Nächstes wichtig sein kann.",

@@ -427,6 +427,11 @@
       "windowLabel": "dkompass · Service graph",
       "appPlaceholderTitle": "[PLACEHOLDER: React app screenshot with service graph]",
       "appPlaceholderNote": "The real screenshot of the DKompass React app and service graph will go here.",
+      "scrollHint": "Scroll to expand",
+      "expandTitle": "Clarity over chaos",
+      "revealTitle": "Every step at a glance",
+      "revealDescription": "Pick your life situation and see right away how services connect.",
+      "revealCta": "Open service map",
       "kompiBadge": "Kompi",
       "kompiPlaceholderTitle": "[PLACEHOLDER: Kompi illustration]",
       "kompiPlaceholderNote": "Kompi points toward the service graph to highlight the app."
@@ -439,6 +444,35 @@
         "categories": "Categories",
         "services": "Services",
         "languages": "Languages"
+      }
+    },
+    "howItWorks": {
+      "eyebrow": "How it works",
+      "title": "Your personal overview in 4 simple steps",
+      "description": "From your first look at the service map to your personal progress path – every step connects smoothly.",
+      "stepLabel": "Step {{number}}",
+      "cta": "Start on the service map",
+      "steps": {
+        "explore": {
+          "title": "Pick your situation on the map",
+          "description": "Open the service map, choose your life situation and category—or use search—to see connected public services at a glance.",
+          "pill": "Service map (/map)"
+        },
+        "start": {
+          "title": "Add a service to your workspace",
+          "description": "Open any relevant service to review its details and click “Start working”—it is saved right into your personal workspace.",
+          "pill": "Start working"
+        },
+        "complete": {
+          "title": "Work through & mark as done",
+          "description": "In My workspace you have the summary, required documents, and official links in one place. Once finished, mark the step as completed.",
+          "pill": "Mark as completed"
+        },
+        "track": {
+          "title": "Follow your progress path",
+          "description": "All your active and completed services automatically form your personal progress tree by category—only the steps that matter to you.",
+          "pill": "Your progress path"
+        }
       }
     },
     "examples": {
@@ -479,8 +513,10 @@
       "title": "Why DKompass?",
       "description": "Instead of digging through dozens of websites and decoding German administrative jargon on your own, you get a personal companion that brings structure to your tasks.",
       "visualSlotLabel": "[PLACEHOLDER: Illustration / UI preview]",
+      "cta": "Explore service map",
       "cards": {
         "graph": {
+          "tabLabel": "Service graph",
           "title": "Personal service graph",
           "tagline": "You don't just see a list – you see how things connect.",
           "description": "DKompass links your life situation to suitable services and shows which topics may relate to one another. Move from the big picture to specific services without losing sight of your goal.",
@@ -492,6 +528,7 @@
           ]
         },
         "ai": {
+          "tabLabel": "AI assistant",
           "title": "Personal AI assistant",
           "tagline": "No need to explain everything from scratch every time.",
           "description": "The AI assistant helps you make sense of administrative topics and explains services in plain language. It uses the context of your chosen life situation and connected services as orientation, without replacing official advice.",
@@ -503,6 +540,7 @@
           ]
         },
         "favorites": {
+          "tabLabel": "Favorites",
           "title": "Everything important at hand",
           "tagline": "Save services you want to come back to.",
           "description": "Found a useful service? Save it to your favorites so you can return to it later. Build your own collection of information that actually matters to you.",
@@ -513,6 +551,7 @@
           ]
         },
         "language": {
+          "tabLabel": "Language",
           "title": "In your language",
           "tagline": "German bureaucracy. Explained clearly.",
           "description": "No need to open a translator every time you run into words like “Weiterbewilligungsantrag”. DKompass helps you understand what a term means and what might matter next.",
