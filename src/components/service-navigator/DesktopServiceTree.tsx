@@ -218,10 +218,37 @@ export function DesktopServiceTree({
           didPanRef.current = true;
         }
       }}
-      className={`relative h-[calc(100vh-17rem)] min-h-[480px] w-full overflow-hidden ${
+      className={`relative h-[calc(100vh-17rem)] min-h-[480px] w-full overflow-hidden bg-[color-mix(in_srgb,var(--background-soft)_72%,var(--surface))] ${
         isPanning ? 'cursor-grabbing select-none' : 'cursor-grab'
       }`}
     >
+      {/* Workbench surface: soft mint ambient glow, static dot grid, recessed inner shadow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 68% 56% at 50% 28%, color-mix(in srgb, var(--mint-soft) 45%, transparent) 0%, transparent 72%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle, color-mix(in srgb, var(--teal-ink) 16%, transparent) 1px, transparent 1.35px)',
+          backgroundSize: '24px 24px',
+          maskImage:
+            'radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 shadow-[inset_0_2px_12px_color-mix(in_srgb,var(--emerald-ink)_6%,transparent),inset_0_0_0_1px_color-mix(in_srgb,var(--teal-ink)_4%,transparent)]"
+      />
+
       <TransformWrapper
         ref={transformRef}
         key={category.id}
@@ -246,7 +273,11 @@ export function DesktopServiceTree({
         onPanningStart={() => setIsPanning(true)}
         onPanningStop={() => setIsPanning(false)}
         onTransform={(_, state) => {
-          setZoomState({ key: fitKey, scale: state.scale });
+          setZoomState((prev) =>
+            prev?.key === fitKey && Math.abs(prev.scale - state.scale) < 0.001
+              ? prev
+              : { key: fitKey, scale: state.scale },
+          );
         }}
       >
         {({ zoomIn, zoomOut, setTransform }) => (
@@ -255,7 +286,7 @@ export function DesktopServiceTree({
               <div
                 role="group"
                 aria-label={t('map.tree.treeZoomControls')}
-                className="pointer-events-auto flex h-9 items-center gap-0.5 rounded-full border border-teal-ink/15 bg-surface/90 p-1 text-emerald-ink shadow-[0_2px_10px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)]"
+                className="pointer-events-auto flex h-9 items-center gap-0.5 rounded-full border border-teal-ink/15 bg-surface/90 p-1 text-emerald-ink shadow-[0_2px_10px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] backdrop-blur-md"
               >
                 <button
                   type="button"
@@ -320,6 +351,7 @@ export function DesktopServiceTree({
             </div>
 
             <TransformComponent
+              wrapperClass="relative z-10"
               wrapperStyle={{ width: '100%', height: '100%' }}
               contentStyle={{ width: graphWidth, height: graphHeight }}
             >
@@ -445,7 +477,7 @@ export function DesktopServiceTree({
                           }
                           className={`group relative flex h-full w-full cursor-pointer flex-col rounded-2xl border text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${statusStyle.card} ${
                             isGroupExpanded
-                              ? 'border-teal-ink/30! bg-background/30! text-emerald-ink'
+                              ? 'border-teal-ink/30! bg-[color-mix(in_srgb,var(--background)_30%,var(--surface))]! text-emerald-ink'
                               : ''
                           } ${
                             isSelected
