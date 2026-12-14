@@ -324,7 +324,7 @@ function HeroKompiStage() {
       <motion.div
         aria-hidden="true"
         style={shouldReduceMotion ? undefined : { x: chipBackX, y: chipBackY }}
-        className="shadow-ink-sm pointer-events-none absolute top-4 left-0 z-20 inline-flex -rotate-3 items-center gap-1.5 rounded-full border border-teal-ink/20 bg-surface px-3.5 py-1.5 text-xs font-bold text-emerald-ink select-none sm:top-6 sm:left-2 sm:text-sm lg:top-8 lg:left-3"
+        className="pointer-events-none absolute top-4 left-0 z-20 inline-flex -rotate-3 items-center gap-1.5 rounded-full border border-teal-ink/20 bg-surface px-3.5 py-1.5 text-xs font-bold text-emerald-ink shadow-[0_6px_18px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] select-none sm:top-6 sm:left-2 sm:text-sm lg:top-8 lg:left-3"
       >
         <GitBranch size={14} className="text-teal-ink" />
         <span>{t('landing.hero.chips.graph')}</span>
@@ -334,7 +334,7 @@ function HeroKompiStage() {
       <motion.div
         aria-hidden="true"
         style={shouldReduceMotion ? undefined : { x: chipFrontX, y: chipBackY }}
-        className="shadow-ink-sm pointer-events-none absolute top-14 right-0 z-20 inline-flex rotate-3 items-center gap-1.5 rounded-full border border-teal-ink/20 bg-acid-yellow/90 px-3.5 py-1.5 text-xs font-bold text-emerald-ink select-none sm:top-16 sm:right-1 sm:text-sm lg:top-20 lg:right-2"
+        className="pointer-events-none absolute top-14 right-0 z-20 inline-flex rotate-3 items-center gap-1.5 rounded-full border border-teal-ink/20 bg-acid-yellow/90 px-3.5 py-1.5 text-xs font-bold text-emerald-ink shadow-[0_6px_18px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] select-none sm:top-16 sm:right-1 sm:text-sm lg:top-20 lg:right-2"
       >
         <FileText size={14} className="text-teal-ink" />
         <span>{t('landing.hero.chips.services')}</span>
@@ -344,7 +344,7 @@ function HeroKompiStage() {
       <motion.div
         aria-hidden="true"
         style={shouldReduceMotion ? undefined : { x: chipFrontX, y: chipFrontY }}
-        className="shadow-ink-sm pointer-events-none absolute bottom-5 left-2 z-20 inline-flex rotate-2 items-center gap-1.5 rounded-full border border-teal-ink/20 bg-sky-pill/85 px-3.5 py-1.5 text-xs font-bold text-emerald-ink select-none sm:bottom-6 sm:left-4 sm:text-sm lg:bottom-8 lg:left-6"
+        className="pointer-events-none absolute bottom-5 left-2 z-20 inline-flex rotate-2 items-center gap-1.5 rounded-full border border-teal-ink/20 bg-sky-pill/85 px-3.5 py-1.5 text-xs font-bold text-emerald-ink shadow-[0_6px_18px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] select-none sm:bottom-6 sm:left-4 sm:text-sm lg:bottom-8 lg:left-6"
       >
         <Globe size={14} className="text-teal-ink" />
         <span>{t('landing.hero.chips.languages')}</span>
@@ -931,7 +931,7 @@ function HowItWorksSection() {
         <div className="mt-10 flex justify-center sm:mt-12">
           <Link
             to="/map"
-            className="press-ink-sm inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-6 text-sm font-semibold text-surface hover:bg-emerald-ink focus-ink"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-6 text-sm font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-ink"
           >
             <span>{t('landing.howItWorks.cta')}</span>
             <ArrowRight size={16} aria-hidden="true" />
@@ -972,7 +972,7 @@ function WhyFolderPanelContent({
   const bulletTextClass = card.isDark ? 'text-surface/90' : 'text-emerald-ink';
   const ctaClass = card.isDark
     ? 'bg-surface text-emerald-ink hover:bg-mint-soft'
-    : 'bg-emerald-ink text-surface hover:bg-teal-ink';
+    : 'bg-teal-ink text-surface hover:bg-emerald-ink';
 
   return (
     <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
@@ -1394,7 +1394,7 @@ export function LandingPage() {
 
                   <Link
                     to="/map"
-                    className="press-ink-sm inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-4 text-xs font-semibold text-surface hover:bg-emerald-ink focus-ink"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-4 text-xs font-semibold text-surface shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] transition-colors duration-150 hover:bg-emerald-ink focus-ink"
                   >
                     <span>{t('landing.nav.startFree')}</span>
                     <ArrowRight size={14} aria-hidden="true" />
@@ -1404,7 +1404,7 @@ export function LandingPage() {
                 <>
                   <Link
                     to="/map"
-                    className="press-ink-sm inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-4 text-xs font-semibold text-surface hover:bg-emerald-ink focus-ink"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-4 text-xs font-semibold text-surface shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] transition-colors duration-150 hover:bg-emerald-ink focus-ink"
                   >
                     <span>{t('landing.nav.startFree')}</span>
                     <ArrowRight size={14} aria-hidden="true" />
@@ -1466,7 +1466,7 @@ export function LandingPage() {
                   <Link
                     to="/map"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="press-ink-sm inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-5 text-sm font-semibold text-surface hover:bg-emerald-ink focus-ink"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-5 text-sm font-semibold text-surface shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] transition-colors duration-150 hover:bg-emerald-ink focus-ink"
                   >
                     <span>{t('landing.nav.startFree')}</span>
                     <ArrowRight size={16} aria-hidden="true" />
@@ -1503,7 +1503,7 @@ export function LandingPage() {
                 <span className="font-script-brutal -rotate-2 text-2xl font-bold text-teal-ink sm:text-3xl">
                   {t('landing.hero.eyebrow')}
                 </span>
-                <span className="shadow-ink-sm inline-flex items-center gap-1.5 rounded-full border border-teal-ink/20 bg-acid-yellow/80 px-3.5 py-1 text-xs font-bold text-emerald-ink">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-ink/20 bg-acid-yellow/80 px-3.5 py-1 text-xs font-bold text-emerald-ink">
                   <Compass size={14} aria-hidden="true" className="text-teal-ink" />
                   {t('landing.hero.badge')}
                 </span>
@@ -1529,18 +1529,11 @@ export function LandingPage() {
               >
                 <Link
                   to="/map"
-                  className="press-ink-sm inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-7 text-sm font-semibold text-surface hover:bg-emerald-ink focus-ink sm:w-auto 2xl:min-h-13 2xl:px-8 2xl:text-base"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-7 text-sm font-semibold text-surface shadow-[0_6px_18px_color-mix(in_srgb,var(--shadow-ink)_12%,transparent)] transition-colors duration-150 hover:bg-emerald-ink focus-ink sm:w-auto 2xl:min-h-13 2xl:px-8 2xl:text-base"
                 >
                   <span>{t('landing.hero.primaryCta')}</span>
                   <ArrowRight size={16} aria-hidden="true" />
                 </Link>
-
-                <a
-                  href="#how-it-works"
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-7 text-sm font-semibold text-emerald-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent)] transition-colors duration-150 hover:bg-mint-soft/50 focus-ink sm:w-auto 2xl:min-h-13 2xl:px-8 2xl:text-base"
-                >
-                  <span>{t('landing.hero.secondaryCta')}</span>
-                </a>
               </motion.div>
             </div>
 
@@ -1632,8 +1625,7 @@ export function LandingPage() {
 
                 <Link
                   to="/map"
-                  className="press-ink-sm inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-emerald-ink bg-background px-5 text-xs font-bold text-emerald-ink hover:bg-acid-yellow focus-ink"
-                  style={{ ['--ink-shadow' as string]: 'var(--shadow-ink)' }}
+                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-teal-ink/25 bg-background px-5 text-xs font-bold text-emerald-ink transition-colors duration-150 hover:bg-mint-soft focus-ink"
                 >
                   <span>{t('landing.showcase.revealCta')}</span>
                   <ArrowRight size={14} aria-hidden="true" />
@@ -1741,7 +1733,7 @@ export function LandingPage() {
                 type="button"
                 onClick={goPrev}
                 aria-label={t('landing.examples.prevSlide')}
-                className="press-ink-sm absolute top-1/2 left-3 z-20 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-teal-ink/25 bg-surface text-emerald-ink hover:bg-acid-yellow/85 focus-ink md:inline-flex lg:left-6 lg:h-12 lg:w-12"
+                className="absolute top-1/2 left-3 z-20 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-teal-ink/25 bg-surface text-emerald-ink transition-colors duration-150 hover:bg-mint-soft focus-ink md:inline-flex lg:left-6 lg:h-12 lg:w-12"
               >
                 <ArrowLeft size={18} aria-hidden="true" />
               </button>
@@ -1750,7 +1742,7 @@ export function LandingPage() {
                 type="button"
                 onClick={goNext}
                 aria-label={t('landing.examples.nextSlide')}
-                className="press-ink-sm absolute top-1/2 right-3 z-20 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-teal-ink/25 bg-surface text-emerald-ink hover:bg-acid-yellow/85 focus-ink md:inline-flex lg:right-6 lg:h-12 lg:w-12"
+                className="absolute top-1/2 right-3 z-20 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-teal-ink/25 bg-surface text-emerald-ink transition-colors duration-150 hover:bg-mint-soft focus-ink md:inline-flex lg:right-6 lg:h-12 lg:w-12"
               >
                 <ArrowRight size={18} aria-hidden="true" />
               </button>
@@ -1809,7 +1801,7 @@ export function LandingPage() {
                 type="button"
                 onClick={goPrev}
                 aria-label={t('landing.examples.prevSlide')}
-                className="press-ink-sm inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-teal-ink/25 bg-surface text-emerald-ink hover:bg-acid-yellow/85 focus-ink md:hidden"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-teal-ink/25 bg-surface text-emerald-ink transition-colors duration-150 hover:bg-mint-soft focus-ink md:hidden"
               >
                 <ArrowLeft size={16} aria-hidden="true" />
               </button>
@@ -1846,7 +1838,7 @@ export function LandingPage() {
                 type="button"
                 onClick={goNext}
                 aria-label={t('landing.examples.nextSlide')}
-                className="press-ink-sm inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-teal-ink/25 bg-surface text-emerald-ink hover:bg-acid-yellow/85 focus-ink md:hidden"
+                className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-teal-ink/25 bg-surface text-emerald-ink transition-colors duration-150 hover:bg-mint-soft focus-ink md:hidden"
               >
                 <ArrowRight size={16} aria-hidden="true" />
               </button>
@@ -1905,8 +1897,7 @@ export function LandingPage() {
               <div className="mt-8 flex justify-center">
                 <Link
                   to="/map"
-                  className="press-ink-sm inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-emerald-ink bg-background px-8 text-sm font-bold text-emerald-ink hover:bg-acid-yellow focus-ink"
-                  style={{ ['--ink-shadow' as string]: 'var(--shadow-ink)' }}
+                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-teal-ink/25 bg-background px-8 text-sm font-bold text-emerald-ink transition-colors duration-150 hover:bg-mint-soft focus-ink"
                 >
                   <span>{t('landing.cta.button')}</span>
                   <ArrowRight size={16} aria-hidden="true" />
