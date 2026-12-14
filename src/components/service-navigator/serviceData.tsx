@@ -78,6 +78,7 @@ export interface ServiceCategory {
   title: string;
   subtitle: string;
   description: string;
+  intentExamples?: readonly string[];
   icon: LucideIcon;
   accent: string;
   documents: readonly string[];
@@ -370,6 +371,7 @@ export function buildServiceCategoriesFromGraph(
             })
           : i18n.t('map.navigator.situationFallback'),
       description: situation.description ?? '',
+      intentExamples: situation.intentExamples,
       icon: meta.icon,
       accent: meta.accent,
       documents: [],

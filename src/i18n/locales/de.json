@@ -204,6 +204,7 @@
       "loading": "Details & Unterlagen werden geladen…",
       "loadError": "Vollständige Details konnten nicht geladen werden.",
       "retry": "Erneut laden",
+      "description": "Beschreibung",
       "documents": "Erforderliche Unterlagen",
       "questions": "Typische Fragen",
       "dataAsOf": "Datenstand: {{date}}",
