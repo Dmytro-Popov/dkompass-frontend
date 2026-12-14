@@ -386,7 +386,7 @@ export function DesktopServiceTree({
       />
       {/* <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 shadow-[inset_0_2px_12px_color-mix(in_srgb,var(--emerald-ink)_6%,transparent),inset_0_0_0_1px_color-mix(in_srgb,var(--teal-ink)_4%,transparent)]"
+        className="pointer-events-none absolute inset-0 z-0 shadow-[inset_0_2px_12px_color-mix(in_srgb,var(--shadow-ink)_6%,transparent),inset_0_0_0_1px_color-mix(in_srgb,var(--teal-ink)_4%,transparent)]"
       /> */}
 
       <TransformWrapper
@@ -429,7 +429,7 @@ export function DesktopServiceTree({
               <div
                 role="group"
                 aria-label={t("map.tree.treeZoomControls")}
-                className="pointer-events-auto flex h-9 items-center gap-0.5 rounded-full border border-teal-ink/15 bg-surface/90 p-1 text-emerald-ink shadow-[0_2px_10px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] backdrop-blur-md"
+                className="pointer-events-auto flex h-9 items-center gap-0.5 rounded-full border border-teal-ink/15 bg-surface/90 p-1 text-emerald-ink shadow-[0_2px_10px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] backdrop-blur-md"
               >
                 <button
                   type="button"
@@ -635,7 +635,7 @@ export function DesktopServiceTree({
                               : ""
                           } ${
                             isSelected
-                              ? "border-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))]! ring-1 ring-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))]"
+                              ? "border-[var(--edge-active)]! ring-1 ring-[var(--edge-active)]"
                               : ""
                           } ${isDenseTree ? "p-3" : "p-4"}`}
                         >
@@ -742,7 +742,7 @@ export function DesktopServiceTree({
                           {isGroup && (
                             <span
                               aria-hidden="true"
-                              className="absolute -bottom-3.5 left-1/2 z-30 flex h-7 w-7 -translate-x-1/2 items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-teal-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)] transition-all duration-150 group-hover:border-teal-ink/35 group-hover:bg-background-soft group-hover:text-emerald-ink"
+                              className="absolute -bottom-3.5 left-1/2 z-30 flex h-7 w-7 -translate-x-1/2 items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-teal-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] transition-all duration-150 group-hover:border-teal-ink/35 group-hover:bg-background-soft group-hover:text-emerald-ink"
                             >
                               <ChevronDown
                                 size={15}

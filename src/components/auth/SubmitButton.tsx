@@ -17,7 +17,7 @@ export function SubmitButton({
 }: SubmitButtonProps) {
   const color =
     variant === 'primary'
-      ? 'bg-teal-ink text-white hover:bg-emerald-ink'
+      ? 'bg-teal-ink text-surface hover:bg-emerald-ink'
       : 'border border-teal-ink/20 bg-surface text-emerald-ink hover:bg-background-soft';
 
   return (

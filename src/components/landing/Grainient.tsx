@@ -462,6 +462,7 @@ const Grainient = ({
       fresh: true,
     };
     let paletteKey = '';
+    let lastThemeKey = '';
     let time = 0;
     let introClock = settingsRef.current.intro && !reduce ? 0 : 1;
     let frameSeed = 0;
@@ -472,7 +473,12 @@ const Grainient = ({
 
     const syncPalette = () => {
       const s = settingsRef.current;
-      const key = `${s.colors.join(',')}|${s.lightMode}`;
+      const themeKey = document.documentElement.dataset.theme ?? '';
+      if (themeKey !== lastThemeKey) {
+        colorCache.clear();
+        lastThemeKey = themeKey;
+      }
+      const key = `${s.colors.join(',')}|${s.lightMode}|${themeKey}`;
       if (key === paletteKey) return;
       paletteKey = key;
       const labs = s.colors.map((color) => toLab(parse(color)));
@@ -703,6 +709,13 @@ const Grainient = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
+    const themeObserver = new MutationObserver(() => {
+      draw();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'class'],
+    });
     const intersection = new IntersectionObserver((entries) => {
       visible = entries.some((entry) => entry.isIntersecting);
       if (visible) {
@@ -722,6 +735,7 @@ const Grainient = ({
       cancelAnimationFrame(raf);
       wakeRef.current = null;
       resizeObserver.disconnect();
+      themeObserver.disconnect();
       intersection.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);

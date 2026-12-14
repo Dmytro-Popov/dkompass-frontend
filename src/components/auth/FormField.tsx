@@ -71,7 +71,7 @@ export function FormField({
         <p
           id={`${id}-error`}
           role="alert"
-          className="px-2 text-xs font-semibold text-red-700"
+          className="px-2 text-xs font-semibold text-danger-ink"
         >
           {error}
         </p>

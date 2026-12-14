@@ -48,7 +48,7 @@ export function LanguageSwitcher() {
         aria-label={t('common.languageSwitcher')}
         aria-haspopup="true"
         aria-expanded={isOpen}
-        className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-2.5 text-xs font-semibold uppercase text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] transition-colors duration-150 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:min-h-9 sm:px-3"
+        className="inline-flex min-h-8 cursor-pointer items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-2.5 text-xs font-semibold uppercase text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors duration-150 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:min-h-9 sm:px-3"
       >
         <Globe size={14} aria-hidden="true" className="shrink-0 text-teal-ink" />
         <span>{i18n.language}</span>
@@ -62,7 +62,7 @@ export function LanguageSwitcher() {
       </button>
 
       {isOpen && (
-        <ul className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl border border-teal-ink/15 bg-surface p-1 shadow-[0_8px_24px_color-mix(in_srgb,var(--emerald-ink)_14%,transparent)]">
+        <ul className="absolute right-0 top-full z-50 mt-2 w-44 overflow-hidden rounded-2xl border border-teal-ink/15 bg-surface p-1 shadow-[0_8px_24px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)]">
           {LANGUAGES.map((language) => {
             const isCurrent = language === i18n.language;
             return (

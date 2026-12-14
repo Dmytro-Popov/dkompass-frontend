@@ -41,17 +41,18 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
 import { BrandLogo } from '../../components/BrandLogo';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
+import { ThemeSwitcher } from '../../components/ThemeSwitcher';
 import { UserMenu } from '../../components/auth/UserMenu';
 import Grainient from '../../components/landing/Grainient';
 import ScrollExpand from '../../components/landing/ScrollExpand';
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const CTA_GRAINIENT_COLORS = [
-  'var(--emerald-ink)',
-  'var(--teal-ink)',
-  'var(--background)',
-  'var(--sky-pill)',
-  'var(--peach)',
+  'var(--grainient-1)',
+  'var(--grainient-2)',
+  'var(--grainient-3)',
+  'var(--grainient-4)',
+  'var(--grainient-5)',
 ];
 
 interface FactItem {
@@ -392,7 +393,7 @@ function HeroKompiStage() {
               }
               whileHover={shouldReduceMotion ? undefined : { scale: 1.06, rotate: -3 }}
               whileTap={shouldReduceMotion ? undefined : { scale: 0.96, rotate: 2 }}
-              className="w-64 cursor-pointer object-contain drop-shadow-[0_18px_28px_color-mix(in_srgb,var(--emerald-ink)_16%,transparent)] select-none sm:w-80 lg:w-[clamp(24rem,31vw,34rem)]"
+              className="w-64 cursor-pointer object-contain drop-shadow-[0_18px_28px_color-mix(in_srgb,var(--shadow-ink)_16%,transparent)] select-none sm:w-80 lg:w-[clamp(24rem,31vw,34rem)]"
             />
           </motion.div>
         </motion.div>
@@ -706,7 +707,7 @@ function CardHoverGrainient({
             intro={false}
             lightMode={false}
           />
-          <div className="absolute inset-0 bg-emerald-ink/28" />
+          <div className="absolute inset-0 bg-media-scrim" />
         </motion.div>
       )}
     </AnimatePresence>
@@ -729,7 +730,7 @@ function HowItWorksStepCardBody({
         <span
           className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl transition-colors duration-300 ${
             isHovered
-              ? 'border border-surface/20 bg-surface/18 text-surface backdrop-blur-sm'
+              ? 'border border-on-media/20 bg-on-media/18 text-on-media backdrop-blur-sm'
               : step.badgeClass
           }`}
         >
@@ -737,7 +738,7 @@ function HowItWorksStepCardBody({
         </span>
         <span
           className={`text-[11px] font-bold tracking-wider uppercase tabular-nums transition-colors duration-300 ${
-            isHovered ? 'text-surface/80' : 'text-foreground/55'
+            isHovered ? 'text-on-media/80' : 'text-foreground/55'
           }`}
         >
           {t('landing.howItWorks.stepLabel', { number: step.number })}
@@ -746,7 +747,7 @@ function HowItWorksStepCardBody({
 
       <h3
         className={`mt-4 text-lg font-extrabold tracking-tight transition-colors duration-300 ${
-          isHovered ? 'text-surface' : 'text-emerald-ink'
+          isHovered ? 'text-on-media' : 'text-emerald-ink'
         }`}
       >
         {t(`landing.howItWorks.steps.${step.key}.title`)}
@@ -754,7 +755,7 @@ function HowItWorksStepCardBody({
 
       <p
         className={`mt-2 text-sm leading-relaxed transition-colors duration-300 ${
-          isHovered ? 'text-surface/90' : 'text-foreground/75'
+          isHovered ? 'text-on-media/90' : 'text-foreground/75'
         }`}
       >
         {t(`landing.howItWorks.steps.${step.key}.description`)}
@@ -764,7 +765,7 @@ function HowItWorksStepCardBody({
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors duration-300 ${
             isHovered
-              ? 'border-surface/30 bg-surface/92 text-emerald-ink shadow-[0_4px_14px_color-mix(in_srgb,var(--emerald-ink)_18%,transparent)]'
+              ? 'border-on-media/30 bg-surface/92 text-emerald-ink shadow-[0_4px_14px_color-mix(in_srgb,var(--shadow-ink)_18%,transparent)]'
               : 'border-teal-ink/15 bg-surface text-teal-ink'
           }`}
         >
@@ -794,8 +795,8 @@ function HowItWorksSection() {
 
   const getStepCardClass = (isHovered: boolean) =>
     isHovered
-      ? '-translate-y-1.5 border-teal-ink/40 bg-teal-ink shadow-[0_20px_44px_color-mix(in_srgb,var(--emerald-ink)_22%,transparent)]'
-      : 'border-teal-ink/15 bg-background-soft/80 shadow-[0_4px_18px_color-mix(in_srgb,var(--emerald-ink)_5%,transparent)]';
+      ? '-translate-y-1.5 border-teal-ink/40 bg-teal-ink shadow-[0_20px_44px_color-mix(in_srgb,var(--shadow-ink)_22%,transparent)]'
+      : 'border-teal-ink/15 bg-background-soft/80 shadow-[0_4px_18px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent)]';
 
   return (
     <section
@@ -1023,7 +1024,7 @@ function WhyFolderPanelContent({
           ) : (
             <Link
               to="/map"
-              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold shadow-[0_8px_20px_color-mix(in_srgb,var(--emerald-ink)_18%,transparent)] transition-all duration-150 focus-ink ${ctaClass}`}
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold shadow-[0_8px_20px_color-mix(in_srgb,var(--shadow-ink)_18%,transparent)] transition-all duration-150 focus-ink ${ctaClass}`}
             >
               <span>{t('landing.why.cta')}</span>
               <ArrowRight size={15} aria-hidden="true" />
@@ -1035,7 +1036,7 @@ function WhyFolderPanelContent({
       {/* Right column: contrasting rounded visual preview frame */}
       <div className="lg:col-span-5">
         <div
-          className={`relative flex aspect-[4/3.6] w-full flex-col items-center justify-center overflow-hidden rounded-[1.5rem] p-6 text-center shadow-[0_14px_34px_color-mix(in_srgb,var(--emerald-ink)_16%,transparent)] sm:aspect-[4/4.1] sm:p-8 ${card.visualCardClass}`}
+          className={`relative flex aspect-[4/3.6] w-full flex-col items-center justify-center overflow-hidden rounded-[1.5rem] p-6 text-center shadow-[0_14px_34px_color-mix(in_srgb,var(--shadow-ink)_16%,transparent)] sm:aspect-[4/4.1] sm:p-8 ${card.visualCardClass}`}
         >
           {/* Decorative brand-token geometric accents */}
           <div
@@ -1187,7 +1188,7 @@ function WhyFoldersSection() {
                   } ${card.tabTextClass} ${
                     isActive
                       ? 'z-20 -mb-[1px] pt-2.5 pb-2.5 sm:pt-3 sm:pb-3'
-                      : 'z-0 -mb-2.5 pt-2 pb-4 opacity-90 shadow-[inset_0_-8px_14px_color-mix(in_srgb,var(--emerald-ink)_14%,transparent)] hover:-translate-y-1.5 hover:opacity-100 sm:pt-2.5 sm:pb-5'
+                      : 'z-0 -mb-2.5 pt-2 pb-4 opacity-90 shadow-[inset_0_-8px_14px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)] hover:-translate-y-1.5 hover:opacity-100 sm:pt-2.5 sm:pb-5'
                   }`}
                 >
                   {isActive && (
@@ -1230,7 +1231,7 @@ function WhyFoldersSection() {
             role="tabpanel"
             id={`why-folder-panel-${activeCard.key}`}
             aria-labelledby={`why-folder-tab-${activeCard.key}`}
-            className={`relative z-10 overflow-hidden rounded-xl p-6 shadow-[0_24px_60px_color-mix(in_srgb,var(--emerald-ink)_14%,transparent)] transition-colors duration-200 sm:rounded-[1.25rem] sm:p-10 lg:p-12 ${activeCard.surfaceClass}`}
+            className={`relative z-10 overflow-hidden rounded-xl p-6 shadow-[0_24px_60px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)] transition-colors duration-200 sm:rounded-[1.25rem] sm:p-10 lg:p-12 ${activeCard.surfaceClass}`}
           >
             <div className="grid">
               {WHY_CARDS.map((card) => (
@@ -1349,7 +1350,7 @@ export function LandingPage() {
         <div className="mx-auto max-w-[92rem]">
           <nav
             aria-label={t('landing.nav.primaryAria')}
-            className="pointer-events-auto flex h-14 items-center justify-between gap-3 rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface/15 px-2.5 shadow-[0_8px_28px_-10px_color-mix(in_srgb,var(--emerald-ink)_12%,transparent)] backdrop-blur-md sm:px-3.5 md:h-16"
+            className="pointer-events-auto flex h-14 items-center justify-between gap-3 rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface/15 px-2.5 shadow-[0_8px_28px_-10px_color-mix(in_srgb,var(--shadow-ink)_12%,transparent)] backdrop-blur-md sm:px-3.5 md:h-16"
           >
             <div className="flex items-center gap-3">
               <Link
@@ -1370,13 +1371,14 @@ export function LandingPage() {
             </div>
 
             <div className="hidden items-center gap-2.5 lg:flex">
+              <ThemeSwitcher />
               <LanguageSwitcher />
 
               {!isAuthenticated ? (
                 <>
                   <Link
                     to="/login"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-3.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] transition-colors duration-150 hover:bg-background-soft focus-ink"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-3.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors duration-150 hover:bg-background-soft focus-ink"
                   >
                     <LogIn size={14} aria-hidden="true" className="shrink-0 text-teal-ink" />
                     <span>{t('landing.nav.login')}</span>
@@ -1384,7 +1386,7 @@ export function LandingPage() {
 
                   <Link
                     to="/register"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-3.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] transition-colors duration-150 hover:bg-background-soft focus-ink"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-3.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors duration-150 hover:bg-background-soft focus-ink"
                   >
                     <UserPlus size={14} aria-hidden="true" className="shrink-0 text-teal-ink" />
                     <span>{t('landing.nav.register')}</span>
@@ -1413,6 +1415,7 @@ export function LandingPage() {
             </div>
 
             <div className="flex items-center gap-2 lg:hidden">
+              <ThemeSwitcher />
               <LanguageSwitcher />
               {isAuthenticated && <UserMenu />}
               <button
@@ -1422,7 +1425,7 @@ export function LandingPage() {
                 aria-label={
                   mobileMenuOpen ? t('landing.nav.closeMenu') : t('landing.nav.openMenu')
                 }
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] transition-colors hover:bg-mint-soft/40 focus-ink"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors hover:bg-mint-soft/40 focus-ink"
               >
                 {mobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
               </button>
@@ -1436,7 +1439,7 @@ export function LandingPage() {
                 animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
                 exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
                 transition={{ duration: 0.2, ease: EASE_OUT }}
-                className="pointer-events-auto mt-2 overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface/92 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)] backdrop-blur-md lg:hidden"
+                className="pointer-events-auto mt-2 overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface/92 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] backdrop-blur-md lg:hidden"
               >
                 <div className="flex flex-col gap-2.5 px-4 py-4 sm:px-5">
                   {!isAuthenticated && (
@@ -1534,7 +1537,7 @@ export function LandingPage() {
 
                 <a
                   href="#how-it-works"
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-7 text-sm font-semibold text-emerald-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--emerald-ink)_5%,transparent)] transition-colors duration-150 hover:bg-mint-soft/50 focus-ink sm:w-auto 2xl:min-h-13 2xl:px-8 2xl:text-base"
+                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-7 text-sm font-semibold text-emerald-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent)] transition-colors duration-150 hover:bg-mint-soft/50 focus-ink sm:w-auto 2xl:min-h-13 2xl:px-8 2xl:text-base"
                 >
                   <span>{t('landing.hero.secondaryCta')}</span>
                 </a>
@@ -1569,7 +1572,7 @@ export function LandingPage() {
 
           {/* Mobile & Tablet: clean static card */}
           <motion.div {...revealMotion} className="mx-auto mt-8 max-w-5xl px-4 sm:px-6 lg:hidden">
-            <div className="overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_20px_50px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)]">
+            <div className="overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_20px_50px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]">
               <div className="flex items-center justify-between border-b border-teal-ink/10 bg-background-soft px-4 py-3 sm:px-6">
                 <div className="flex items-center gap-1.5" aria-hidden="true">
                   <span className="h-2.5 w-2.5 rounded-full bg-peach" />
@@ -1599,7 +1602,7 @@ export function LandingPage() {
               title={t('landing.showcase.expandTitle')}
               titleClassName="text-peach"
               scrollHint={t('landing.showcase.scrollHint')}
-              stageFrameClassName="rounded-[2rem] border border-teal-ink/30 bg-emerald-ink p-3 shadow-[0_24px_60px_color-mix(in_srgb,var(--emerald-ink)_25%,transparent)] lg:rounded-[2.75rem] lg:p-5"
+              stageFrameClassName="rounded-[2rem] border border-teal-ink/30 bg-media-stage p-3 shadow-[0_24px_60px_color-mix(in_srgb,var(--shadow-ink)_25%,transparent)] lg:rounded-[2.75rem] lg:p-5"
               useWindowScroll
               topOffset={88}
               startWidth={48}
@@ -1617,12 +1620,12 @@ export function LandingPage() {
               scrimTone="dark"
               overlayAlign="bottom"
             >
-              <div className="flex w-full max-w-3xl flex-col items-center justify-between gap-3 rounded-2xl border border-surface/15 bg-emerald-ink/90 px-5 py-3.5 text-left text-surface shadow-[0_16px_40px_color-mix(in_srgb,var(--emerald-ink)_40%,transparent)] backdrop-blur-md sm:flex-row sm:gap-5 sm:rounded-full sm:px-6 sm:py-3">
+              <div className="flex w-full max-w-3xl flex-col items-center justify-between gap-3 rounded-2xl border border-on-media/15 bg-media-stage/90 px-5 py-3.5 text-left text-on-media shadow-[0_16px_40px_color-mix(in_srgb,var(--shadow-ink)_40%,transparent)] backdrop-blur-md sm:flex-row sm:gap-5 sm:rounded-full sm:px-6 sm:py-3">
                 <div>
-                  <h3 className="text-sm font-extrabold tracking-tight text-surface sm:text-base">
+                  <h3 className="text-sm font-extrabold tracking-tight text-on-media sm:text-base">
                     {t('landing.showcase.revealTitle')}
                   </h3>
-                  <p className="mt-0.5 text-xs leading-snug text-surface/80">
+                  <p className="mt-0.5 text-xs leading-snug text-on-media/80">
                     {t('landing.showcase.revealDescription')}
                   </p>
                 </div>
@@ -1630,7 +1633,7 @@ export function LandingPage() {
                 <Link
                   to="/map"
                   className="press-ink-sm inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-emerald-ink bg-background px-5 text-xs font-bold text-emerald-ink hover:bg-acid-yellow focus-ink"
-                  style={{ ['--ink-shadow' as string]: 'var(--emerald-ink)' }}
+                  style={{ ['--ink-shadow' as string]: 'var(--shadow-ink)' }}
                 >
                   <span>{t('landing.showcase.revealCta')}</span>
                   <ArrowRight size={14} aria-hidden="true" />
@@ -1661,7 +1664,7 @@ export function LandingPage() {
                 return (
                   <div
                     key={item.key}
-                    className="flex flex-col items-center rounded-3xl border border-teal-ink/15 bg-surface p-5 text-center shadow-[0_4px_18px_color-mix(in_srgb,var(--emerald-ink)_5%,transparent)] transition-transform duration-200 hover:-translate-y-0.5 sm:p-7"
+                    className="flex flex-col items-center rounded-3xl border border-teal-ink/15 bg-surface p-5 text-center shadow-[0_4px_18px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent)] transition-transform duration-200 hover:-translate-y-0.5 sm:p-7"
                   >
                     <span
                       className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl ${item.badgeClass}`}
@@ -1718,7 +1721,7 @@ export function LandingPage() {
                 type="button"
                 onClick={goPrev}
                 aria-label={t('landing.examples.prevSlide')}
-                className={`absolute top-6 bottom-6 -left-28 z-0 hidden w-40 -rotate-3 cursor-pointer rounded-[2rem] border border-teal-ink/20 p-5 text-left opacity-85 shadow-[0_8px_24px_color-mix(in_srgb,var(--emerald-ink)_6%,transparent)] transition-all duration-300 hover:-translate-y-1 hover:opacity-100 focus-ink md:block lg:-left-20 lg:w-44 xl:-left-14 xl:w-48 ${prevExample.peekBgClass}`}
+                className={`absolute top-6 bottom-6 -left-28 z-0 hidden w-40 -rotate-3 cursor-pointer rounded-[2rem] border border-teal-ink/20 p-5 text-left opacity-85 shadow-[0_8px_24px_color-mix(in_srgb,var(--shadow-ink)_6%,transparent)] transition-all duration-300 hover:-translate-y-1 hover:opacity-100 focus-ink md:block lg:-left-20 lg:w-44 xl:-left-14 xl:w-48 ${prevExample.peekBgClass}`}
               >
                 <span className="sr-only">{t('landing.examples.prevSlide')}</span>
               </button>
@@ -1728,7 +1731,7 @@ export function LandingPage() {
                 type="button"
                 onClick={goNext}
                 aria-label={t('landing.examples.nextSlide')}
-                className={`absolute top-6 -right-28 bottom-6 z-0 hidden w-40 rotate-3 cursor-pointer rounded-[2rem] border border-teal-ink/20 p-5 text-right opacity-85 shadow-[0_8px_24px_color-mix(in_srgb,var(--emerald-ink)_6%,transparent)] transition-all duration-300 hover:-translate-y-1 hover:opacity-100 focus-ink md:block lg:-right-20 lg:w-44 xl:-right-14 xl:w-48 ${nextExample.peekBgClass}`}
+                className={`absolute top-6 -right-28 bottom-6 z-0 hidden w-40 rotate-3 cursor-pointer rounded-[2rem] border border-teal-ink/20 p-5 text-right opacity-85 shadow-[0_8px_24px_color-mix(in_srgb,var(--shadow-ink)_6%,transparent)] transition-all duration-300 hover:-translate-y-1 hover:opacity-100 focus-ink md:block lg:-right-20 lg:w-44 xl:-right-14 xl:w-48 ${nextExample.peekBgClass}`}
               >
                 <span className="sr-only">{t('landing.examples.nextSlide')}</span>
               </button>
@@ -1791,7 +1794,7 @@ export function LandingPage() {
                       dragElastic={0.18}
                       onDragEnd={handleDragEnd}
                       style={{ touchAction: 'pan-y' }}
-                      className={`col-start-1 row-start-1 grid h-full items-center gap-6 rounded-[2rem] border border-teal-ink/20 p-5 shadow-[0_18px_46px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)] sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10 ${activeExample.cardBgClass}`}
+                      className={`col-start-1 row-start-1 grid h-full items-center gap-6 rounded-[2rem] border border-teal-ink/20 p-5 shadow-[0_18px_46px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10 ${activeExample.cardBgClass}`}
                     >
                       <ExampleSlideBody example={activeExample} />
                     </motion.article>
@@ -1861,7 +1864,7 @@ export function LandingPage() {
         >
           <motion.div
             {...revealMotion}
-            className="relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[2rem] bg-teal-ink px-6 py-16 text-center text-surface shadow-[0_24px_60px_color-mix(in_srgb,var(--emerald-ink)_20%,transparent)] sm:min-h-[440px] sm:px-12 sm:py-24 lg:min-h-[clamp(520px,70vh,780px)] lg:rounded-[2.75rem]"
+            className="relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[2rem] bg-media-stage px-6 py-16 text-center text-on-media shadow-[0_24px_60px_color-mix(in_srgb,var(--shadow-ink)_20%,transparent)] sm:min-h-[440px] sm:px-12 sm:py-24 lg:min-h-[clamp(520px,70vh,780px)] lg:rounded-[2.75rem]"
           >
             <div aria-hidden="true" className="pointer-events-none absolute inset-0">
               <Grainient
@@ -1889,21 +1892,21 @@ export function LandingPage() {
             </div>
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-emerald-ink/25"
+              className="pointer-events-none absolute inset-0 bg-media-scrim"
             />
 
             <div className="relative z-10 mx-auto max-w-2xl">
-              <h2 className="text-3xl font-extrabold tracking-tight text-surface sm:text-4xl lg:text-5xl">
+              <h2 className="text-3xl font-extrabold tracking-tight text-on-media sm:text-4xl lg:text-5xl">
                 {t('landing.cta.title')}
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-surface/90 sm:text-lg">
+              <p className="mt-4 text-base leading-relaxed text-on-media/90 sm:text-lg">
                 {t('landing.cta.description')}
               </p>
               <div className="mt-8 flex justify-center">
                 <Link
                   to="/map"
                   className="press-ink-sm inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-emerald-ink bg-background px-8 text-sm font-bold text-emerald-ink hover:bg-acid-yellow focus-ink"
-                  style={{ ['--ink-shadow' as string]: 'var(--emerald-ink)' }}
+                  style={{ ['--ink-shadow' as string]: 'var(--shadow-ink)' }}
                 >
                   <span>{t('landing.cta.button')}</span>
                   <ArrowRight size={16} aria-hidden="true" />
@@ -1937,7 +1940,7 @@ export function LandingPage() {
                 <motion.article
                   key={cardKey}
                   {...revealMotion}
-                  className="flex flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_6px_22px_color-mix(in_srgb,var(--emerald-ink)_5%,transparent)]"
+                  className="flex flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_6px_22px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent)]"
                 >
                   <div className="flex aspect-[16/9] w-full flex-col items-center justify-center border-b border-teal-ink/10 bg-mint-soft/35 p-6 text-center">
                     <ImageIcon size={24} aria-hidden="true" className="text-teal-ink" />

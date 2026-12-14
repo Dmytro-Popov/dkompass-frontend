@@ -8,7 +8,7 @@ interface FormAlertProps {
 export function FormAlert({ type, children }: FormAlertProps) {
   const color =
     type === 'error'
-      ? 'border-red-200 bg-red-50 text-red-800'
+      ? 'border-danger-border bg-danger-soft text-danger-ink'
       : 'border-teal-ink/15 bg-mint-soft text-emerald-ink';
 
   return (

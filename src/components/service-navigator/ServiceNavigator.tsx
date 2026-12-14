@@ -33,6 +33,7 @@ import { DesktopSidebar } from "./DesktopSidebar";
 import { UserMenu } from "../auth/UserMenu";
 import { BrandLogo } from "../BrandLogo";
 import { LanguageSwitcher } from "../LanguageSwitcher";
+import { ThemeSwitcher } from "../ThemeSwitcher";
 import { TranslationNotice } from "../TranslationNotice";
 import { WorkspaceHeaderSwitcher } from "../WorkspaceHeaderSwitcher";
 import { StatusLegend } from "./MapChrome";
@@ -866,7 +867,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                   completed: overallCompleted,
                   total: totalServiceCount,
                 })}
-                className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border border-teal-ink/15 bg-surface px-2 text-xs font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] transition-colors duration-150 hover:border-teal-ink/30 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink md:hidden"
+                className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border border-teal-ink/15 bg-surface px-2 text-xs font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors duration-150 hover:border-teal-ink/30 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink md:hidden"
               >
                 <span className="flex h-4 w-4 items-center justify-center rounded-full bg-background/40 text-teal-ink">
                   <Check size={10} strokeWidth={2.5} aria-hidden="true" />
@@ -881,7 +882,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                   completed: overallCompleted,
                   total: totalServiceCount,
                 })}
-                className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border border-teal-ink/15 bg-surface px-2 text-xs font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] md:hidden"
+                className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border border-teal-ink/15 bg-surface px-2 text-xs font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] md:hidden"
               >
                 <span className="flex h-4 w-4 items-center justify-center rounded-full bg-background/40 text-teal-ink">
                   <Check size={10} strokeWidth={2.5} aria-hidden="true" />
@@ -894,7 +895,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
             {isAuthenticated ? (
               <Link
                 to="/profile"
-                className="hidden min-h-9 items-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-3 text-xs font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] transition-colors duration-150 hover:border-teal-ink/30 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink xl:inline-flex"
+                className="hidden min-h-9 items-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-3 text-xs font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors duration-150 hover:border-teal-ink/30 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink xl:inline-flex"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-background/40 text-teal-ink">
                   <Check size={12} strokeWidth={2.25} aria-hidden="true" />
@@ -905,7 +906,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                 <span>{t('map.navigator.stepsDone')}</span>
               </Link>
             ) : (
-              <span className="hidden min-h-9 items-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-3 text-xs font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] lg:inline-flex">
+              <span className="hidden min-h-9 items-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-3 text-xs font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] lg:inline-flex">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-background/40 text-teal-ink">
                   <Check size={12} strokeWidth={2.25} aria-hidden="true" />
                 </span>
@@ -921,7 +922,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
             <span
               role="img"
               aria-label="Your profile"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-teal-ink/15 bg-peach/35 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] sm:h-9 sm:w-9"
+              className="flex h-8 w-8 items-center justify-center rounded-full border border-teal-ink/15 bg-peach/35 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] sm:h-9 sm:w-9"
             >
               JD
             </span>
@@ -933,6 +934,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                 className="hidden lg:block lg:w-56 xl:w-80"
               />
             )}
+            <ThemeSwitcher />
             <LanguageSwitcher />
             <UserMenu />
           </div>
@@ -982,7 +984,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
           aria-busy="true"
           className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8"
         >
-          <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] sm:p-8">
+          <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] sm:p-8">
             <p className="text-xs font-semibold tracking-[0.04em] text-teal-ink/75">
               {t("map.navigator.loadingLabel")}
             </p>
@@ -1007,7 +1009,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
           role="alert"
           className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8"
         >
-          <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] sm:p-8">
+          <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] sm:p-8">
             <span className="inline-flex items-center gap-2 rounded-full border border-teal-ink/15 bg-amber-soft/50 px-3 py-1 text-xs font-semibold text-emerald-ink">
               <AlertTriangle size={14} {...ICON_STROKE} aria-hidden="true" />
               {t("map.navigator.connectionError")}
@@ -1103,7 +1105,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                     <div className="min-w-0 flex-1">
                       {selectedSubcategory && treeLayout ? (
                         <div className="flex flex-col">
-                          <div className="relative overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)]">
+                          <div className="relative overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
                             <DesktopServiceTree
                               category={selectedSubcategory}
                               layout={treeLayout}
@@ -1128,7 +1130,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                         </div>
                       ) : selectedCategory && situationTreeLayout ? (
                         <div className="flex flex-col">
-                          <div className="relative overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)]">
+                          <div className="relative overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
                             <DesktopServiceTree
                               category={selectedCategory}
                               layout={situationTreeLayout}
@@ -1205,7 +1207,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                             active
                               ? "border-teal-ink/30 bg-background/30 text-teal-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--teal-ink)_16%,transparent)]"
                               : hasServices
-                                ? "border-teal-ink/15 bg-surface text-foreground/80 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] group-hover:border-teal-ink/30 group-hover:bg-background-soft"
+                                ? "border-teal-ink/15 bg-surface text-foreground/80 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] group-hover:border-teal-ink/30 group-hover:bg-background-soft"
                                 : "border-teal-ink/10 bg-surface/60 text-foreground/40"
                           }`}
                         >
@@ -1287,7 +1289,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                                   className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
                                     activeSub
                                       ? "border-teal-ink/35 bg-background/30 font-semibold text-emerald-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--teal-ink)_14%,transparent)]"
-                                      : "border-teal-ink/15 bg-surface font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] hover:border-teal-ink/30"
+                                      : "border-teal-ink/15 bg-surface font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] hover:border-teal-ink/30"
                                   }`}
                                 >
                                   {isCompleted ? (
@@ -1417,7 +1419,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                                   }}
                                   className="overflow-hidden"
                                 >
-                                  <div className="mt-2 rounded-2xl border border-teal-ink/15 bg-surface px-3.5 py-3 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)]">
+                                  <div className="mt-2 rounded-2xl border border-teal-ink/15 bg-surface px-3.5 py-3 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)]">
                                     {(selectedCategory.subtitle ||
                                       selectedCategory.description) && (
                                       <div>
@@ -1520,7 +1522,7 @@ function EmptyCategory({
 
   return (
     <div
-      className={`rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] ${className}`}
+      className={`rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] ${className}`}
     >
       <p className="text-xs font-semibold tracking-[0.04em] text-teal-ink/80">
         {t("map.navigator.emptyTitle")}
@@ -1564,7 +1566,7 @@ function LandingPage({
 
       <section
         aria-labelledby="life-situations-heading"
-        className="rounded-3xl border border-teal-ink/15 bg-surface px-4 py-8 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] sm:px-8 sm:py-10"
+        className="rounded-3xl border border-teal-ink/15 bg-surface px-4 py-8 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] sm:px-8 sm:py-10"
       >
         <div className="mx-auto max-w-4xl">
           <div className="relative mx-auto mt-8 hidden min-h-[560px] max-w-3xl md:block">
@@ -1572,7 +1574,7 @@ function LandingPage({
               <img
                 src="/kompi-search.webp"
                 alt={t("settings.kompi.alt")}
-                className="h-[28rem] w-[28rem] object-contain drop-shadow-[0_18px_18px_color-mix(in_srgb,var(--emerald-ink)_15%,transparent)]"
+                className="h-[28rem] w-[28rem] object-contain drop-shadow-[0_18px_18px_color-mix(in_srgb,var(--shadow-ink)_15%,transparent)]"
               />
             </div>
 

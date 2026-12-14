@@ -1,6 +1,12 @@
 {
   "common": {
-    "languageSwitcher": "Select language"
+    "languageSwitcher": "Select language",
+    "theme": {
+      "switcher": "Select theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System"
+    }
   },
   "settings": {
     "title": "Settings",

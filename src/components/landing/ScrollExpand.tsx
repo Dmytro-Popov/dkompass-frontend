@@ -315,11 +315,11 @@ const ScrollExpand = ({
   const scrimBackground =
     scrimTone === 'light'
       ? 'linear-gradient(to bottom, color-mix(in srgb, var(--background-soft) 72%, transparent), color-mix(in srgb, var(--mint-soft) 78%, transparent))'
-      : 'linear-gradient(to top, color-mix(in srgb, var(--emerald-ink) 78%, transparent), color-mix(in srgb, var(--emerald-ink) 32%, transparent) 50%, color-mix(in srgb, var(--emerald-ink) 45%, transparent))';
+      : 'linear-gradient(to top, color-mix(in srgb, var(--shadow-ink) 78%, transparent), color-mix(in srgb, var(--shadow-ink) 32%, transparent) 50%, color-mix(in srgb, var(--shadow-ink) 45%, transparent))';
 
   const framedViewport = (
     <div className="relative h-full w-full">
-      <div className="absolute inset-0 drop-shadow-[0_22px_48px_color-mix(in_srgb,var(--emerald-ink)_25%,transparent)]">
+      <div className="absolute inset-0 drop-shadow-[0_22px_48px_color-mix(in_srgb,var(--shadow-ink)_25%,transparent)]">
         <div
           ref={frameRef}
           className="absolute inset-0 bg-background-soft [clip-path:inset(22%_29%_22%_29%_round_28px)] [will-change:clip-path]"
@@ -361,7 +361,7 @@ const ScrollExpand = ({
         <div
           ref={titleRef}
           className={`pointer-events-none absolute inset-0 m-0 flex items-center justify-center px-[4%] text-center [font-size:var(--se-title-size)] leading-none font-extrabold tracking-[-0.03em] whitespace-nowrap [will-change:opacity,transform] ${
-            titleClassName || 'text-surface'
+            titleClassName || 'text-on-media'
           }`}
           style={
             scrimTone === 'light'
@@ -369,11 +369,11 @@ const ScrollExpand = ({
                   paintOrder: 'stroke fill',
                   WebkitTextStroke: '5px var(--mint-soft)',
                   textShadow:
-                    '0 6px 26px color-mix(in srgb, var(--emerald-ink) 45%, transparent)',
+                    '0 6px 26px color-mix(in srgb, var(--shadow-ink) 45%, transparent)',
                 }
               : {
                   textShadow:
-                    '0 4px 28px color-mix(in srgb, var(--emerald-ink) 70%, transparent)',
+                    '0 4px 28px color-mix(in srgb, var(--shadow-ink) 70%, transparent)',
                 }
           }
         >
@@ -385,7 +385,7 @@ const ScrollExpand = ({
           ref={hintRef}
           className="pointer-events-none absolute inset-x-0 bottom-5 flex justify-center [will-change:opacity,transform]"
         >
-          <span className="rounded-full border border-surface/20 bg-surface/15 px-4 py-1.5 text-xs font-bold tracking-wide text-surface/90 shadow-sm backdrop-blur-sm">
+          <span className="rounded-full border border-on-media/20 bg-on-media/15 px-4 py-1.5 text-xs font-bold tracking-wide text-on-media/90 shadow-sm backdrop-blur-sm">
             {scrollHint}
           </span>
         </div>

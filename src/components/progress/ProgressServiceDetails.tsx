@@ -454,7 +454,7 @@ export function ProgressServiceDetails({
             backfaceVisibility: 'hidden',
             WebkitFontSmoothing: 'antialiased',
           }}
-          className="relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-3xl border-x border-t border-teal-ink/15 bg-surface text-foreground shadow-[0_-8px_32px_color-mix(in_srgb,var(--emerald-ink)_12%,transparent)]"
+          className="relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-3xl border-x border-t border-teal-ink/15 bg-surface text-foreground shadow-[0_-8px_32px_color-mix(in_srgb,var(--shadow-ink)_12%,transparent)]"
         >
           {cardInner}
         </motion.section>
@@ -474,7 +474,7 @@ export function ProgressServiceDetails({
           : { opacity: 0, transition: { duration: 0.16 } }
       }
       transition={{ duration: prefersReducedMotion ? 0 : 0.24, ease: PANEL_EASE }}
-      className="flex h-full flex-col overflow-x-clip rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)]"
+      className="flex h-full flex-col overflow-x-clip rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]"
     >
       {cardInner}
     </motion.section>

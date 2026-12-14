@@ -18,7 +18,7 @@ export function KompiAvatar({ size }: KompiAvatarProps) {
       animate={prefersReducedMotion ? undefined : { y: [0, -3, 0] }}
       transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
       style={{ width: size, height: size }}
-      className="shrink-0 object-contain drop-shadow-[0_6px_6px_color-mix(in_srgb,var(--emerald-ink)_15%,transparent)]"
+      className="shrink-0 object-contain drop-shadow-[0_6px_6px_color-mix(in_srgb,var(--shadow-ink)_15%,transparent)]"
     />
   );
 }

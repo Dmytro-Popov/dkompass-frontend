@@ -1,6 +1,12 @@
 {
   "common": {
-    "languageSwitcher": "Вибір мови"
+    "languageSwitcher": "Вибір мови",
+    "theme": {
+      "switcher": "Вибір теми",
+      "light": "Світла",
+      "dark": "Темна",
+      "system": "Системна"
+    }
   },
   "settings": {
     "title": "Налаштування",

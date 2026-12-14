@@ -112,7 +112,7 @@ export function MobileServiceTree({
       ref={containerRef}
       role="region"
       aria-label={t('map.tree.mobileMapLabel', { title: category.title })}
-      className="relative h-[64dvh] min-h-[420px] max-h-[620px] w-full touch-none overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_8px_24px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)]"
+      className="relative h-[64dvh] min-h-[420px] max-h-[620px] w-full touch-none overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_8px_24px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]"
       style={{ touchAction: 'none' }}
     >
       <TransformWrapper
@@ -186,17 +186,17 @@ export function MobileServiceTree({
                       >
                         <Icon size={ICON_SIZE.lg} {...ICON_STROKE} aria-hidden="true" />
                         {status === 'completed' && (
-                          <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-teal-ink bg-surface text-teal-ink shadow-[0_2px_6px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)]">
+                          <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-teal-ink bg-surface text-teal-ink shadow-[0_2px_6px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]">
                             <Check size={13} strokeWidth={2.5} absoluteStrokeWidth aria-hidden="true" />
                           </span>
                         )}
                         {status === 'attention_required' && (
-                          <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-teal-ink/15 bg-amber-soft text-emerald-ink shadow-[0_2px_6px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)]">
+                          <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-teal-ink/15 bg-amber-soft text-emerald-ink shadow-[0_2px_6px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]">
                             <AlertTriangle size={13} {...ICON_STROKE} aria-hidden="true" />
                           </span>
                         )}
                         {isNext && (
-                          <span className="absolute -right-5 -top-2.5 whitespace-nowrap rounded-full border border-teal-ink/15 bg-surface px-2 py-0.5 text-[10px] font-semibold text-teal-ink shadow-[0_2px_6px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)]">
+                          <span className="absolute -right-5 -top-2.5 whitespace-nowrap rounded-full border border-teal-ink/15 bg-surface px-2 py-0.5 text-[10px] font-semibold text-teal-ink shadow-[0_2px_6px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]">
                             {t('map.tree.next')}
                           </span>
                         )}
@@ -217,13 +217,13 @@ export function MobileServiceTree({
             </TransformComponent>
 
             <div className="absolute inset-x-3 bottom-3 z-30 flex items-center justify-between gap-2">
-              <span className="pointer-events-none hidden rounded-full border border-teal-ink/15 bg-surface/95 px-3 py-1.5 text-xs font-medium text-foreground/70 shadow-[0_2px_10px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] backdrop-blur-sm min-[380px]:inline-flex">
+              <span className="pointer-events-none hidden rounded-full border border-teal-ink/15 bg-surface/95 px-3 py-1.5 text-xs font-medium text-foreground/70 shadow-[0_2px_10px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] backdrop-blur-sm min-[380px]:inline-flex">
                 {t('map.tree.mobileHint')}
               </span>
               <div
                 role="group"
                 aria-label={t('map.tree.mapZoomControls')}
-                className="ml-auto flex items-center rounded-full border border-teal-ink/15 bg-surface/95 p-0.5 shadow-[0_2px_10px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] backdrop-blur-sm"
+                className="ml-auto flex items-center rounded-full border border-teal-ink/15 bg-surface/95 p-0.5 shadow-[0_2px_10px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] backdrop-blur-sm"
               >
                 <button
                   type="button"

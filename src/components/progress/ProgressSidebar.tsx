@@ -147,7 +147,7 @@ export function ProgressSidebar({
         />
       )}
 
-      <section className="flex flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)]">
+      <section className="flex flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
         <div className="flex items-center gap-3 px-4 py-3.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-teal-ink/15 bg-background/35 text-teal-ink">
             {initials ? (
@@ -422,10 +422,10 @@ export function ProgressSidebar({
 
                                 const cardClass = isCompleted
                                   ? isSelected
-                                    ? 'border-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))] bg-teal-ink text-surface ring-2 ring-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))] ring-offset-2 ring-offset-surface shadow-[0_4px_14px_-4px_color-mix(in_srgb,var(--peach)_35%,transparent)]'
+                                    ? 'border-[var(--edge-active)] bg-teal-ink text-surface ring-2 ring-[var(--edge-active)] ring-offset-2 ring-offset-surface shadow-[0_4px_14px_-4px_var(--edge-active-halo)]'
                                     : 'border-teal-ink/80 bg-teal-ink/75 text-surface hover:border-teal-ink hover:bg-teal-ink/90'
                                   : isSelected
-                                    ? 'border-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))] bg-background/35 text-emerald-ink ring-2 ring-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))] ring-offset-2 ring-offset-surface shadow-[0_4px_14px_-6px_color-mix(in_srgb,var(--peach)_30%,transparent)]'
+                                    ? 'border-[var(--edge-active)] bg-background/35 text-emerald-ink ring-2 ring-[var(--edge-active)] ring-offset-2 ring-offset-surface shadow-[0_4px_14px_-6px_var(--edge-active-halo)]'
                                     : 'border-teal-ink/20 bg-background/20 text-emerald-ink hover:border-teal-ink/35 hover:bg-background/30';
 
                                 return (
