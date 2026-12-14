@@ -198,6 +198,7 @@
       "loading": "Loading details & documents…",
       "loadError": "Full details could not be loaded.",
       "retry": "Reload",
+      "description": "Description",
       "documents": "Required documents",
       "questions": "Typical questions",
       "dataAsOf": "Data as of: {{date}}",

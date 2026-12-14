@@ -1166,7 +1166,6 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                       isAuthenticated={isAuthenticated}
                       onToggleExpanded={handleToggleDetailsSidebar}
                       onExpand={openDetailsSidebar}
-                      onClearSelectedNode={() => setSelectedNodeId(null)}
                       onRetryDetails={() => {
                         setDetailsErrorState(null);
                         setDetailsRetryKey((key) => key + 1);
