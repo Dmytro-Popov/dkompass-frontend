@@ -453,7 +453,7 @@ export function DesktopServiceTree({
                               : ''
                           } ${
                             isSelected
-                              ? 'ring-2 ring-teal-ink/50 ring-offset-2 ring-offset-surface'
+                              ? 'border-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))]! ring-1 ring-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))]'
                               : ''
                           } ${isDenseTree ? 'p-3' : 'p-4'}`}
                         >
