@@ -190,3 +190,92 @@ export function getVisibleNodes(
 export function getLeafCenter(node: PositionedServiceNode, leafCount: number): number {
   return (node.leafStart + node.leafEnd + 1) / (2 * leafCount);
 }
+
+export interface NodeInViewParams {
+  nodeId: string;
+  layout: ServiceTreeLayout;
+  graphWidth: number;
+  cardWidth: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  positionX: number;
+  positionY: number;
+  scale: number;
+}
+
+/**
+ * Returns adjusted `{ x, y }` pan coordinates to bring a card comfortably inside
+ * the viewport if it is partly or fully clipped; returns `null` when already visible.
+ */
+export function getPanTransformForNodeInView({
+  nodeId,
+  layout,
+  graphWidth,
+  cardWidth,
+  viewportWidth,
+  viewportHeight,
+  positionX,
+  positionY,
+  scale,
+}: NodeInViewParams): { x: number; y: number } | null {
+  const positioned = layout.nodes.find((item) => item.node.id === nodeId);
+  if (!positioned || viewportWidth <= 0 || viewportHeight <= 0) return null;
+
+  const centerX = getLeafCenter(positioned, layout.leafCount) * graphWidth;
+  const cardLeft = Math.round(centerX - cardWidth / 2);
+  const cardTop = TREE_TOP_PADDING + positioned.depth * TREE_LEVEL_GAP;
+  const cardRight = cardLeft + cardWidth;
+  const cardBottom = cardTop + TREE_CARD_HEIGHT;
+
+  const screenLeft = positionX + cardLeft * scale;
+  const screenRight = positionX + cardRight * scale;
+  const screenTop = positionY + cardTop * scale;
+  const screenBottom = positionY + cardBottom * scale;
+
+  const padX = 28;
+  const padTop = 56;
+  const padBottom = 28;
+
+  const visibleHorizontally =
+    screenLeft >= padX && screenRight <= viewportWidth - padX;
+  const visibleVertically =
+    screenTop >= padTop && screenBottom <= viewportHeight - padBottom;
+
+  if (visibleHorizontally && visibleVertically) return null;
+
+  let nextX = positionX;
+  if (!visibleHorizontally) {
+    const scaledWidth = cardWidth * scale;
+    const completelyOutsideX = screenRight < 0 || screenLeft > viewportWidth;
+    if (completelyOutsideX || scaledWidth > viewportWidth - padX * 2) {
+      nextX = viewportWidth / 2 - centerX * scale;
+    } else if (screenLeft < padX) {
+      nextX = positionX + (padX - screenLeft);
+    } else if (screenRight > viewportWidth - padX) {
+      nextX = positionX - (screenRight - (viewportWidth - padX));
+    }
+  }
+
+  let nextY = positionY;
+  if (!visibleVertically) {
+    const scaledHeight = TREE_CARD_HEIGHT * scale;
+    const cardCenterY = cardTop + TREE_CARD_HEIGHT / 2;
+    const completelyOutsideY = screenBottom < 0 || screenTop > viewportHeight;
+    if (
+      completelyOutsideY ||
+      scaledHeight > viewportHeight - padTop - padBottom
+    ) {
+      nextY = (padTop + viewportHeight - padBottom) / 2 - cardCenterY * scale;
+    } else if (screenTop < padTop) {
+      nextY = positionY + (padTop - screenTop);
+    } else if (screenBottom > viewportHeight - padBottom) {
+      nextY = positionY - (screenBottom - (viewportHeight - padBottom));
+    }
+  }
+
+  if (Math.abs(nextX - positionX) < 0.5 && Math.abs(nextY - positionY) < 0.5) {
+    return null;
+  }
+
+  return { x: nextX, y: nextY };
+}
