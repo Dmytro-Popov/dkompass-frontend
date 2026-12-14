@@ -176,35 +176,55 @@ const EXAMPLE_ITEMS: readonly ExampleItem[] = [
 
 interface WhyCardItem {
   key: 'graph' | 'ai' | 'favorites' | 'language';
+  number: '01' | '02' | '03' | '04';
   icon: typeof GitBranch;
-  iconBgClass: string;
-  previewBgClass: string;
+  isDark: boolean;
+  surfaceClass: string;
+  filletTextClass: string;
+  tabTextClass: string;
+  visualCardClass: string;
 }
 
 const WHY_CARDS: readonly WhyCardItem[] = [
   {
     key: 'graph',
+    number: '01',
     icon: GitBranch,
-    iconBgClass: 'bg-mint-soft text-teal-ink',
-    previewBgClass: 'bg-mint-soft/45',
+    isDark: true,
+    surfaceClass: 'bg-emerald-ink',
+    filletTextClass: 'text-emerald-ink',
+    tabTextClass: 'text-surface',
+    visualCardClass: 'bg-background-soft text-emerald-ink',
   },
   {
     key: 'ai',
+    number: '02',
     icon: Sparkles,
-    iconBgClass: 'bg-sky-pill/65 text-emerald-ink',
-    previewBgClass: 'bg-sky-pill/25',
+    isDark: true,
+    surfaceClass: 'bg-teal-ink',
+    filletTextClass: 'text-teal-ink',
+    tabTextClass: 'text-surface',
+    visualCardClass: 'bg-background-soft text-emerald-ink',
   },
   {
     key: 'favorites',
+    number: '03',
     icon: Bookmark,
-    iconBgClass: 'bg-amber-soft/80 text-emerald-ink',
-    previewBgClass: 'bg-butter/45',
+    isDark: false,
+    surfaceClass: 'bg-background',
+    filletTextClass: 'text-background',
+    tabTextClass: 'text-emerald-ink',
+    visualCardClass: 'bg-emerald-ink text-surface',
   },
   {
     key: 'language',
+    number: '04',
     icon: Globe,
-    iconBgClass: 'bg-peach/55 text-emerald-ink',
-    previewBgClass: 'bg-peach/25',
+    isDark: false,
+    surfaceClass: 'bg-mint-soft',
+    filletTextClass: 'text-mint-soft',
+    tabTextClass: 'text-emerald-ink',
+    visualCardClass: 'bg-emerald-ink text-surface',
   },
 ];
 
@@ -921,6 +941,337 @@ function HowItWorksSection() {
   );
 }
 
+function WhyFolderPanelContent({
+  card,
+  isSizer = false,
+}: {
+  card: WhyCardItem;
+  isSizer?: boolean;
+}) {
+  const { t } = useTranslation();
+  const Icon = card.icon;
+  const rawBullets = t(`landing.why.cards.${card.key}.bullets`, {
+    returnObjects: true,
+  });
+  const bullets = Array.isArray(rawBullets) ? (rawBullets as string[]) : [];
+
+  const eyebrowTextClass =
+    card.key === 'graph'
+      ? 'text-background'
+      : card.isDark
+        ? 'text-mint-soft'
+        : 'text-teal-ink';
+  const headingClass = card.isDark ? 'text-surface' : 'text-emerald-ink';
+  const descriptionClass = card.isDark
+    ? 'text-surface/82'
+    : 'text-emerald-ink/80';
+  const bulletBadgeClass = card.isDark
+    ? 'bg-surface/15 text-background'
+    : 'bg-emerald-ink/12 text-emerald-ink';
+  const bulletTextClass = card.isDark ? 'text-surface/90' : 'text-emerald-ink';
+  const ctaClass = card.isDark
+    ? 'bg-surface text-emerald-ink hover:bg-mint-soft'
+    : 'bg-emerald-ink text-surface hover:bg-teal-ink';
+
+  return (
+    <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+      {/* Left column: feature story, bullets & CTA */}
+      <div className="lg:col-span-7">
+        <div
+          className={`inline-flex items-center gap-2 text-xs font-bold tracking-wide sm:text-sm ${eyebrowTextClass}`}
+        >
+          <Icon size={16} aria-hidden="true" />
+          <span>{t(`landing.why.cards.${card.key}.title`)}</span>
+        </div>
+
+        <h3
+          className={`mt-3 text-2xl leading-[1.12] font-extrabold tracking-tight sm:text-3xl lg:text-[2.35rem] ${headingClass}`}
+        >
+          {t(`landing.why.cards.${card.key}.tagline`)}
+        </h3>
+
+        <p
+          className={`mt-4 max-w-xl text-sm leading-relaxed sm:text-base ${descriptionClass}`}
+        >
+          {t(`landing.why.cards.${card.key}.description`)}
+        </p>
+
+        <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {bullets.map((bullet) => (
+            <li
+              key={bullet}
+              className={`flex items-start gap-2.5 text-sm font-medium ${bulletTextClass}`}
+            >
+              <span
+                className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${bulletBadgeClass}`}
+              >
+                <Check size={12} aria-hidden="true" />
+              </span>
+              <span>{bullet}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-8">
+          {isSizer ? (
+            <span
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold ${ctaClass}`}
+            >
+              <span>{t('landing.why.cta')}</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </span>
+          ) : (
+            <Link
+              to="/map"
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold shadow-[0_8px_20px_color-mix(in_srgb,var(--emerald-ink)_18%,transparent)] transition-all duration-150 focus-ink ${ctaClass}`}
+            >
+              <span>{t('landing.why.cta')}</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+      </div>
+
+      {/* Right column: contrasting rounded visual preview frame */}
+      <div className="lg:col-span-5">
+        <div
+          className={`relative flex aspect-[4/3.6] w-full flex-col items-center justify-center overflow-hidden rounded-[1.5rem] p-6 text-center shadow-[0_14px_34px_color-mix(in_srgb,var(--emerald-ink)_16%,transparent)] sm:aspect-[4/4.1] sm:p-8 ${card.visualCardClass}`}
+        >
+          {/* Decorative brand-token geometric accents */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden"
+          >
+            {card.key === 'graph' && (
+              <>
+                <span className="absolute -top-8 -right-8 h-36 w-36 rounded-full bg-mint-soft blur-2xl" />
+                <span className="absolute -bottom-10 left-4 h-28 w-44 rounded-full bg-background/35 blur-2xl" />
+                <div className="absolute inset-x-10 top-6 flex flex-col items-center gap-2.5 opacity-25">
+                  <span className="h-9 w-3/4 rounded-full bg-emerald-ink" />
+                  <span className="h-9 w-5/6 rounded-full bg-teal-ink" />
+                  <span className="h-9 w-2/3 rounded-full bg-background" />
+                </div>
+              </>
+            )}
+            {card.key === 'ai' && (
+              <>
+                <span className="absolute -top-6 left-6 h-32 w-32 rounded-full bg-sky-pill/55 blur-2xl" />
+                <span className="absolute right-4 -bottom-8 h-36 w-36 rounded-full bg-mint-soft blur-2xl" />
+                <div className="absolute inset-x-8 top-6 flex flex-col gap-2 opacity-20">
+                  <span className="h-7 w-2/3 self-start rounded-2xl bg-teal-ink" />
+                  <span className="h-7 w-3/4 self-end rounded-2xl bg-emerald-ink" />
+                </div>
+              </>
+            )}
+            {card.key === 'favorites' && (
+              <>
+                <span className="absolute -top-10 -right-6 h-40 w-40 rounded-full bg-teal-ink/45 blur-2xl" />
+                <span className="absolute -bottom-8 -left-6 h-36 w-36 rounded-full bg-background/18 blur-2xl" />
+                <div className="absolute inset-x-8 bottom-6 flex items-end justify-center gap-2.5 opacity-25">
+                  <span className="h-24 w-8 rounded-full bg-background" />
+                  <span className="h-16 w-8 rounded-full bg-mint-soft" />
+                  <span className="h-28 w-8 rounded-full bg-sky-pill" />
+                  <span className="h-20 w-8 rounded-full bg-peach" />
+                </div>
+              </>
+            )}
+            {card.key === 'language' && (
+              <>
+                <span className="absolute -top-8 left-1/3 h-36 w-36 rounded-full bg-teal-ink/50 blur-2xl" />
+                <span className="absolute -right-8 -bottom-8 h-36 w-36 rounded-full bg-mint-soft/20 blur-2xl" />
+                <div className="absolute top-6 right-6 left-6 grid grid-cols-2 gap-2.5 opacity-20">
+                  <span className="h-8 rounded-full bg-mint-soft" />
+                  <span className="h-8 rounded-full bg-sky-pill" />
+                  <span className="h-8 rounded-full bg-amber-soft" />
+                  <span className="h-8 rounded-full bg-peach" />
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* Foreground visual slot */}
+          <div className="relative z-10 flex flex-col items-center">
+            <span
+              className={`inline-flex h-14 w-14 items-center justify-center rounded-2xl border shadow-sm ${
+                card.isDark
+                  ? 'border-teal-ink/15 bg-mint-soft text-teal-ink'
+                  : 'border-surface/15 bg-teal-ink text-mint-soft'
+              }`}
+            >
+              <Icon size={26} aria-hidden="true" />
+            </span>
+
+            <p
+              className={`mt-4 text-sm font-extrabold tracking-tight ${
+                card.isDark ? 'text-emerald-ink' : 'text-surface'
+              }`}
+            >
+              {t(`landing.why.cards.${card.key}.title`)}
+            </p>
+
+            <span
+              className={`mt-3 inline-flex rounded-xl border border-dashed px-3 py-1.5 text-[11px] font-semibold ${
+                card.isDark
+                  ? 'border-teal-ink/25 bg-surface/85 text-foreground/70'
+                  : 'border-surface/25 bg-teal-ink/55 text-surface/80'
+              }`}
+            >
+              {t('landing.why.visualSlotLabel')}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function WhyFoldersSection() {
+  const { t } = useTranslation();
+  const shouldReduceMotion = Boolean(useReducedMotion());
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const activeCard = WHY_CARDS[activeIndex];
+
+  const handleTabsKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      setActiveIndex((prev) => (prev + 1) % WHY_CARDS.length);
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      setActiveIndex(
+        (prev) => (prev - 1 + WHY_CARDS.length) % WHY_CARDS.length,
+      );
+    }
+  };
+
+  return (
+    <section
+      id="why-dkompass"
+      className="scroll-mt-24 border-t border-teal-ink/10 bg-cream px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
+    >
+      <div className="mx-auto max-w-[92rem] lg:px-2 xl:px-6">
+        <div className="mx-auto max-w-3xl text-center">
+          <span className="inline-flex items-center rounded-full border border-teal-ink/15 bg-mint-soft/75 px-3.5 py-1 text-xs font-bold tracking-wider text-teal-ink uppercase">
+            {t('landing.why.eyebrow')}
+          </span>
+          <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-4xl">
+            {t('landing.why.title')}
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
+            {t('landing.why.description')}
+          </p>
+        </div>
+
+        {/* Stacked File-Folder Showcase */}
+        <div className="mx-auto mt-12 max-w-[76rem]">
+          {/* Top 4 folder tabs inset past the top corner radii + concave fillets */}
+          <div
+            role="tablist"
+            aria-label={t('landing.why.title')}
+            onKeyDown={handleTabsKeyDown}
+            className="grid grid-cols-4 items-end gap-1.5 px-6 sm:gap-2 sm:px-8"
+          >
+            {WHY_CARDS.map((card, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <button
+                  key={card.key}
+                  type="button"
+                  role="tab"
+                  id={`why-folder-tab-${card.key}`}
+                  aria-selected={isActive}
+                  aria-controls={`why-folder-panel-${card.key}`}
+                  onClick={() => setActiveIndex(index)}
+                  className={`relative flex cursor-pointer items-center gap-1.5 rounded-t-xl px-2.5 text-left transition-all duration-200 focus-ink sm:gap-2 sm:rounded-t-2xl sm:px-5 ${
+                    card.surfaceClass
+                  } ${card.tabTextClass} ${
+                    isActive
+                      ? 'z-20 -mb-[1px] pt-2.5 pb-2.5 sm:pt-3 sm:pb-3'
+                      : 'z-0 -mb-2.5 pt-2 pb-4 opacity-90 shadow-[inset_0_-8px_14px_color-mix(in_srgb,var(--emerald-ink)_14%,transparent)] hover:-translate-y-1.5 hover:opacity-100 sm:pt-2.5 sm:pb-5'
+                  }`}
+                >
+                  {isActive && (
+                    <>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 12 13"
+                        className={`pointer-events-none absolute bottom-0 -left-2.5 h-[11px] w-2.5 sm:-left-3 sm:h-[13px] sm:w-3 ${card.filletTextClass}`}
+                      >
+                        <path
+                          d="M12 0 A12 12 0 0 1 0 12 L0 13 L12 13 Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 12 13"
+                        className={`pointer-events-none absolute right-[-10px] bottom-0 h-[11px] w-2.5 sm:-right-3 sm:h-[13px] sm:w-3 ${card.filletTextClass}`}
+                      >
+                        <path
+                          d="M0 0 A12 12 0 0 0 12 12 L12 13 L0 13 Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </>
+                  )}
+                  <span className="shrink-0 text-[10px] font-bold opacity-65 tabular-nums sm:text-xs">
+                    {card.number}
+                  </span>
+                  <span className="truncate text-[11px] font-bold sm:text-sm">
+                    {t(`landing.why.cards.${card.key}.tabLabel`)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active folder panel body with uniform clean corners and CSS Grid height lock */}
+          <div
+            role="tabpanel"
+            id={`why-folder-panel-${activeCard.key}`}
+            aria-labelledby={`why-folder-tab-${activeCard.key}`}
+            className={`relative z-10 overflow-hidden rounded-xl p-6 shadow-[0_24px_60px_color-mix(in_srgb,var(--emerald-ink)_14%,transparent)] transition-colors duration-200 sm:rounded-[1.25rem] sm:p-10 lg:p-12 ${activeCard.surfaceClass}`}
+          >
+            <div className="grid">
+              {WHY_CARDS.map((card) => (
+                <div
+                  key={`sizer-${card.key}`}
+                  aria-hidden="true"
+                  className="pointer-events-none invisible col-start-1 row-start-1 select-none"
+                >
+                  <WhyFolderPanelContent card={card} isSizer />
+                </div>
+              ))}
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeCard.key}
+                  initial={
+                    shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }
+                  }
+                  animate={
+                    shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }
+                  }
+                  exit={
+                    shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }
+                  }
+                  transition={{
+                    duration: shouldReduceMotion ? 0.12 : 0.24,
+                    ease: EASE_OUT,
+                  }}
+                  className="col-start-1 row-start-1"
+                >
+                  <WhyFolderPanelContent card={activeCard} />
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export function LandingPage() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
@@ -1500,89 +1851,8 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* ───────────── Block 6: Why DKompass (2x2 Grid) ───────────── */}
-        <section
-          id="why-dkompass"
-          className="border-t border-teal-ink/10 bg-cream px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
-        >
-          <div className="mx-auto max-w-6xl">
-            <motion.div {...revealMotion} className="mx-auto max-w-3xl text-center">
-              <span className="inline-flex items-center rounded-full border border-teal-ink/15 bg-mint-soft/75 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-teal-ink">
-                {t('landing.why.eyebrow')}
-              </span>
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-4xl">
-                {t('landing.why.title')}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
-                {t('landing.why.description')}
-              </p>
-            </motion.div>
-
-            <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
-              {WHY_CARDS.map((card) => {
-                const Icon = card.icon;
-                const rawBullets = t(`landing.why.cards.${card.key}.bullets`, {
-                  returnObjects: true,
-                });
-                const bullets = Array.isArray(rawBullets)
-                  ? (rawBullets as string[])
-                  : [];
-
-                return (
-                  <motion.article
-                    key={card.key}
-                    {...revealMotion}
-                    className="flex flex-col rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_6px_24px_color-mix(in_srgb,var(--emerald-ink)_5%,transparent)] transition-transform duration-200 hover:-translate-y-0.5 sm:p-8"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <span
-                        className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${card.iconBgClass}`}
-                      >
-                        <Icon size={22} aria-hidden="true" />
-                      </span>
-                      <span className="rounded-full border border-teal-ink/10 bg-background-soft px-3 py-1 text-[11px] font-semibold text-foreground/70">
-                        DKompass
-                      </span>
-                    </div>
-
-                    {/* Visual / illustration placeholder strip */}
-                    <div
-                      className={`mt-5 flex h-28 items-center justify-center rounded-2xl border border-dashed border-teal-ink/20 px-4 text-center ${card.previewBgClass}`}
-                    >
-                      <span className="text-xs font-semibold text-foreground/70">
-                        {t('landing.why.visualSlotLabel')}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-6 text-xl font-extrabold tracking-tight text-emerald-ink">
-                      {t(`landing.why.cards.${card.key}.title`)}
-                    </h3>
-                    <p className="mt-1.5 text-sm font-bold text-teal-ink">
-                      {t(`landing.why.cards.${card.key}.tagline`)}
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-foreground/80">
-                      {t(`landing.why.cards.${card.key}.description`)}
-                    </p>
-
-                    <ul className="mt-5 space-y-2 border-t border-teal-ink/10 pt-4">
-                      {bullets.map((bullet) => (
-                        <li
-                          key={bullet}
-                          className="flex items-start gap-2.5 text-sm text-emerald-ink"
-                        >
-                          <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-mint-soft text-teal-ink">
-                            <Check size={12} aria-hidden="true" />
-                          </span>
-                          <span>{bullet}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </motion.article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
+        {/* ───────────── Block 6: Why DKompass (Interactive Folders) ───────────── */}
+        <WhyFoldersSection />
 
         {/* ───────────── Block 7: Final CTA ───────────── */}
         <section
