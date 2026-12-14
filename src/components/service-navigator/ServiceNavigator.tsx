@@ -4,7 +4,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   AlertTriangle,
   Check,
-  ChevronRight,
   Info,
   MousePointerClick,
   RotateCcw,
@@ -120,6 +119,38 @@ function findServiceLocation(
     }
   }
   return null;
+}
+
+function buildSituationOverviewNodes(category: ServiceCategory): ServiceNode[] {
+  const situationNode: ServiceNode = {
+    id: category.id,
+    kind: 'situation',
+    title: category.title,
+    description: category.description,
+    details: category.description,
+    icon: category.icon,
+    status: 'pending',
+  };
+
+  const categoryNodes = category.subcategories.map((subcategory) => {
+    const rootNode = subcategory.nodes.find((node) => node.id === subcategory.id);
+    if (rootNode) {
+      return { ...rootNode, parentId: category.id, kind: 'category' as const };
+    }
+
+    return {
+      id: subcategory.id,
+      kind: 'category' as const,
+      title: subcategory.title,
+      description: subcategory.description,
+      details: subcategory.description,
+      icon: subcategory.icon,
+      status: 'pending' as const,
+      parentId: category.id,
+    };
+  });
+
+  return [situationNode, ...categoryNodes];
 }
 
 export function ServiceNavigator({ className }: ServiceNavigatorProps) {
@@ -334,6 +365,17 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     categories.find((category) => category.id === selectedCategoryId) ?? null;
   const selectedSubcategory =
     selectedCategory?.subcategories.find((sub) => sub.id === selectedSubcategoryId) ?? null;
+  const situationOverviewNodes = useMemo(
+    () => (selectedCategory ? buildSituationOverviewNodes(selectedCategory) : []),
+    [selectedCategory],
+  );
+  const situationTreeLayout = useMemo(
+    () =>
+      situationOverviewNodes.length > 0
+        ? createServiceTreeLayout(situationOverviewNodes)
+        : null,
+    [situationOverviewNodes],
+  );
   const visibleNodes = useMemo(() => {
     if (!selectedSubcategory) return [];
     return getVisibleNodes(selectedSubcategory.nodes, expandedGroupIds);
@@ -515,11 +557,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
   };
 
   const selectCategory = (categoryId: string) => {
-    const nextCategory =
-      categories.find((category) => category.id === categoryId) ?? null;
-    const nextSubcategoryId = nextCategory?.subcategories[0]?.id ?? null;
     setSelectedCategoryId(categoryId);
-    setSelectedSubcategoryId(nextSubcategoryId);
+    setSelectedSubcategoryId(null);
     setExpandedGroupIds([]);
     setSelectedNodeId(null);
     setIsMobileInfoOpen(false);
@@ -529,7 +568,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
       setIsDetailsSidebarOpen(false);
     }
     if (isAuthenticated && token) {
-      void saveNavigationSelection(token, categoryId, nextSubcategoryId).catch(
+      void saveNavigationSelection(token, categoryId, null).catch(
         (error: unknown) => {
           if (error instanceof ProgressApiError && error.status === 401) {
             logoutRef.current();
@@ -576,6 +615,16 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
       : undefined;
 
   const handleSelectNode = (nodeId: string) => {
+    if (!selectedSubcategory && selectedCategory) {
+      const overviewSubcategory = selectedCategory.subcategories.find(
+        (subcategory) => subcategory.id === nodeId,
+      );
+      if (overviewSubcategory) {
+        selectSubcategory(overviewSubcategory.id);
+      }
+      return;
+    }
+
     const node = selectedSubcategory?.nodes.find((item) => item.id === nodeId);
     if (node?.kind === 'group') {
       const path = getGroupPath(selectedSubcategory?.nodes ?? [], nodeId);
@@ -890,27 +939,6 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
         <>
           {/* ───────────── Desktop: full-bleed split workspace ───────────── */}
           <div className="hidden w-full flex-col md:flex md:px-6 md:py-6 lg:px-8">
-            {selectedSubcategory && treeLayout && (
-              <div className="mb-5 min-w-0 max-w-3xl">
-                <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-foreground/55">
-                  <span>{selectedCategory?.title}</span>
-                  <ChevronRight size={14} {...ICON_STROKE} aria-hidden="true" className="text-foreground/35" />
-                  <span className="tabular-nums text-teal-ink">
-                    {t('map.navigator.servicesCount', { value: selectedSubcategory.serviceCount })}
-                  </span>
-                </p>
-                <h1
-                  id="desktop-pathway-heading"
-                  className="mt-1.5 text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance"
-                >
-                  {selectedSubcategory.title}
-                </h1>
-                <p className="mt-2 line-clamp-2 max-w-[66ch] text-sm font-normal leading-relaxed text-foreground/65">
-                  {selectedSubcategory.description}
-                </p>
-              </div>
-            )}
-
             <div className="flex w-full items-start gap-6 lg:gap-8">
               <DesktopSidebar
                 categories={categories}
@@ -926,12 +954,50 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                 getSubcategoryCompleteCount={subcategoryCompleteCount}
               />
 
-              <section
-                className="min-w-0 flex-1"
+              <div className="flex min-w-0 flex-1 flex-col">
+                <section
+                  className="min-w-0"
                 aria-labelledby={
-                  selectedSubcategory && treeLayout ? 'desktop-pathway-heading' : undefined
+                  selectedSubcategory && treeLayout
+                    ? 'desktop-pathway-heading'
+                    : selectedCategory && situationTreeLayout
+                      ? 'desktop-situation-heading'
+                      : undefined
                 }
-              >
+                >
+                  {selectedSubcategory && treeLayout && (
+                    <div className="mb-5 min-w-0">
+                      {/* Breadcrumbs are temporarily disabled until their navigation is functional. */}
+                    <h1
+                      id="desktop-pathway-heading"
+                      className="mt-1.5 text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance"
+                    >
+                      {selectedSubcategory.title}
+                    </h1>
+                      <p className="mt-2 line-clamp-2 text-sm font-normal leading-relaxed text-foreground/65">
+                      {selectedSubcategory.description}
+                    </p>
+                  </div>
+                )}
+
+                {!selectedSubcategory && selectedCategory && situationTreeLayout && (
+                    <div className="mb-5 min-w-0">
+                    <h1
+                      id="desktop-situation-heading"
+                      className="text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance"
+                    >
+                      {selectedCategory.title}
+                    </h1>
+                    {selectedCategory.description && (
+                        <p className="mt-2 line-clamp-3 text-sm font-normal leading-relaxed text-foreground/65">
+                        {selectedCategory.description}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                  <div className="flex w-full items-start gap-6 lg:gap-8">
+                    <div className="min-w-0 flex-1">
                 {selectedSubcategory && treeLayout ? (
                   <div className="flex flex-col">
                     <div className="relative overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)]">
@@ -952,14 +1018,26 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                     {t('map.navigator.selectStepHint')}
                     </p>
                   </div>
+                ) : selectedCategory && situationTreeLayout ? (
+                  <div className="flex flex-col">
+                    <div className="relative overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)]">
+                      <DesktopServiceTree
+                        category={selectedCategory}
+                        layout={situationTreeLayout}
+                        completedStepIds={completedStepIds}
+                        inProgressStepIds={inProgressStepIds}
+                        onSelectNode={handleSelectNode}
+                      />
+                    </div>
+                  </div>
                 ) : isHomeView ? (
                   <LandingPage categories={categories} onSelectCategory={selectCategory} />
                 ) : selectedCategory ? (
                   <EmptyCategory title={selectedCategory.title} />
                 ) : null}
-              </section>
+                    </div>
 
-              <DesktopDetailsSidebar
+                    <DesktopDetailsSidebar
                 highlightWords={highlightWords}
                 category={selectedCategory}
                 subcategory={selectedSubcategory}
@@ -982,8 +1060,11 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                   setDetailsErrorState(null);
                   setDetailsRetryKey((key) => key + 1);
                 }}
-                onChangeStepStatus={changeStepStatus}
-              />
+                      onChangeStepStatus={changeStepStatus}
+                    />
+                  </div>
+                </section>
+              </div>
             </div>
           </div>
 
@@ -1118,6 +1199,35 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                       })}
                     </ul>
                   </div>
+
+                  {!selectedSubcategory && situationTreeLayout && (
+                    <motion.div
+                      key={`${selectedCategory.id}-overview`}
+                      {...sectionMotion}
+                      className="mt-3 flex flex-col"
+                      aria-labelledby="mobile-situation-heading"
+                    >
+                      <h2
+                        id="mobile-situation-heading"
+                        className="text-base font-bold leading-tight tracking-[-0.015em] text-emerald-ink"
+                      >
+                        {selectedCategory.title}
+                      </h2>
+                      {selectedCategory.description && (
+                        <p className="mt-1.5 text-xs font-normal leading-relaxed text-foreground/70">
+                          {selectedCategory.description}
+                        </p>
+                      )}
+
+                      <MobileServiceTree
+                        category={selectedCategory}
+                        layout={situationTreeLayout}
+                        completedStepIds={completedStepIds}
+                        inProgressStepIds={inProgressStepIds}
+                        onSelectNode={handleSelectNode}
+                      />
+                    </motion.div>
+                  )}
 
                   <AnimatePresence initial={false} mode="wait">
                     {selectedSubcategory && treeLayout && (

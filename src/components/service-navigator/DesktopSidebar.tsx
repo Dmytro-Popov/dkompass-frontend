@@ -242,12 +242,6 @@ function SubcategoryBranchedTree({
             const isSubDone =
               subcategory.serviceCount > 0 &&
               completedCount === subcategory.serviceCount;
-            const dotClass = isSubDone
-              ? 'bg-teal-ink'
-              : completedCount > 0 || activeSub
-                ? 'bg-peach'
-                : 'bg-teal-ink/25';
-
             return (
               <li key={subcategory.id} className="relative">
                 <button
@@ -260,10 +254,6 @@ function SubcategoryBranchedTree({
                       : 'font-medium text-foreground/75 hover:bg-background-soft hover:text-emerald-ink'
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`}
-                  />
                   <span className="min-w-0 flex-1 text-[13px] leading-snug">
                     {subcategory.title}
                   </span>
@@ -414,12 +404,9 @@ export function DesktopSidebar({
               isExpanded ? '' : 'pointer-events-none'
             }`}
           >
-            <h2 className="truncate whitespace-nowrap text-[15px] font-bold leading-tight tracking-[-0.015em] text-emerald-ink">
+            <h2 className="truncate whitespace-nowrap text-lg font-bold leading-tight tracking-[-0.015em] text-emerald-ink">
               {t('map.sidebar.heading')}
             </h2>
-            <p className="mt-0.5 truncate whitespace-nowrap text-xs font-medium text-foreground/60">
-              {t('map.sidebar.subheading')}
-            </p>
           </motion.div>
         </button>
 
@@ -431,23 +418,11 @@ export function DesktopSidebar({
           onScroll={() => setHoveredTooltip(null)}
           className="scrollbar-ink flex-1 overflow-y-auto overflow-x-hidden px-3 py-3"
         >
-          <motion.p
-            aria-hidden={!isExpanded}
-            initial={false}
-            animate={{
-              opacity: isExpanded ? 1 : 0,
-              height: isExpanded ? 24 : 0,
-            }}
-            transition={textTransition}
-            className="overflow-hidden whitespace-nowrap px-2.5 text-[11px] font-semibold tracking-[0.03em] text-foreground/45"
-          >
-            {t('map.sidebar.categories')}
-          </motion.p>
-
           <ul className="flex flex-col gap-1">
             {categories.map((category, index) => {
               const Icon = category.icon;
-              const active = selectedCategoryId === category.id;
+              const categoryExpanded = selectedCategoryId === category.id;
+              const active = categoryExpanded && selectedSubcategoryId === null;
               const hasServices = category.serviceCount > 0;
               const completed = getCategoryCompleteCount(category.id);
               const tooltipLabel = hasServices
@@ -467,10 +442,10 @@ export function DesktopSidebar({
                       if (!isExpanded) showTooltip(tooltipLabel, event.currentTarget);
                     }}
                     onBlur={() => setHoveredTooltip(null)}
-                    aria-expanded={active}
+                    aria-expanded={categoryExpanded}
                     className={`group flex h-[44px] w-full cursor-pointer items-center overflow-hidden rounded-xl border text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
                       active
-                        ? 'border-teal-ink/15 bg-background/20 text-emerald-ink'
+                        ? 'border-transparent bg-background/25 text-emerald-ink'
                         : hasServices
                           ? 'border-transparent text-foreground/80 hover:bg-background-soft hover:text-emerald-ink'
                           : 'border-transparent text-foreground/40 hover:bg-background-soft/70 hover:text-foreground/65'
@@ -519,7 +494,7 @@ export function DesktopSidebar({
                               strokeWidth={1.75}
                               aria-hidden="true"
                               className={`text-foreground/45 transition-transform duration-200 motion-reduce:transition-none ${
-                                active ? 'rotate-180 text-teal-ink' : ''
+                                categoryExpanded ? 'rotate-180 text-teal-ink' : ''
                               }`}
                             />
                           )}
@@ -541,7 +516,7 @@ export function DesktopSidebar({
                   </button>
 
                   <AnimatePresence initial={false}>
-                    {active && category.subcategories.length > 0 && isExpanded && (
+                    {categoryExpanded && category.subcategories.length > 0 && isExpanded && (
                       <motion.div
                         key="expanded-tree"
                         initial={
