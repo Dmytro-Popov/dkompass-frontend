@@ -1,36 +1,31 @@
-'use client';
+"use client";
 
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import {
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Compass,
-} from 'lucide-react';
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { useTranslation } from 'react-i18next';
-import type { ServiceCategory, ServiceNode } from './serviceData';
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown, ChevronLeft, ChevronRight, Compass } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useTranslation } from "react-i18next";
+import type { ServiceCategory, ServiceNode } from "./serviceData";
 
 const COLLAPSED_WIDTH = 72;
 const SIDEBAR_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-const MQ_2XL = '(min-width: 1536px)';
-const MQ_LG = '(min-width: 1024px)';
+const MQ_2XL = "(min-width: 1536px)";
+const MQ_LG = "(min-width: 1024px)";
 
 function subscribeSidebarWidth(onChange: () => void) {
-  if (typeof window === 'undefined') return () => {};
+  if (typeof window === "undefined") return () => {};
   const mql2xl = window.matchMedia(MQ_2XL);
   const mqlLg = window.matchMedia(MQ_LG);
-  mql2xl.addEventListener('change', onChange);
-  mqlLg.addEventListener('change', onChange);
+  mql2xl.addEventListener("change", onChange);
+  mqlLg.addEventListener("change", onChange);
   return () => {
-    mql2xl.removeEventListener('change', onChange);
-    mqlLg.removeEventListener('change', onChange);
+    mql2xl.removeEventListener("change", onChange);
+    mqlLg.removeEventListener("change", onChange);
   };
 }
 
 function getExpandedSidebarWidthSnapshot(): number {
-  if (typeof window === 'undefined') return 288;
+  if (typeof window === "undefined") return 288;
   if (window.matchMedia(MQ_2XL).matches) return 304;
   if (window.matchMedia(MQ_LG).matches) return 288;
   return 272;
@@ -52,7 +47,7 @@ export interface DesktopSidebarProps {
   categories: readonly ServiceCategory[];
   selectedCategoryId: string | null;
   selectedSubcategoryId: string | null;
-  expandedCategoryIds: readonly string[];
+  // expandedCategoryIds: readonly string[];
   isHomeActive: boolean;
   isPinned: boolean;
   onTogglePin: () => void;
@@ -70,10 +65,10 @@ const TREE_INDENT = 38;
 const TREE_TRUNK_X = 22;
 const TREE_END_X = 34;
 const TREE_RADIUS = 9;
-const TREE_DRAW_EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const TREE_DRAW_EASE = "cubic-bezier(0.23, 1, 0.32, 1)";
 
 interface SubcategoryBranchedTreeProps {
-  subcategories: ServiceCategory['subcategories'];
+  subcategories: ServiceCategory["subcategories"];
   selectedSubcategoryId: string | null;
   expandedWidth: number;
   prefersReducedMotion: boolean;
@@ -121,7 +116,7 @@ function SubcategoryBranchedTree({
     };
 
     const frameId = requestAnimationFrame(measure);
-    if (typeof ResizeObserver !== 'undefined') {
+    if (typeof ResizeObserver !== "undefined") {
       const observer = new ResizeObserver(measure);
       observer.observe(listEl);
       return () => {
@@ -130,10 +125,10 @@ function SubcategoryBranchedTree({
       };
     }
 
-    window.addEventListener('resize', measure);
+    window.addEventListener("resize", measure);
     return () => {
       cancelAnimationFrame(frameId);
-      window.removeEventListener('resize', measure);
+      window.removeEventListener("resize", measure);
     };
   }, [subcategories, expandedWidth]);
 
@@ -159,7 +154,7 @@ function SubcategoryBranchedTree({
   const trunkPath =
     subcategories.length > 0
       ? `M ${TREE_TRUNK_X} 0 V ${Math.max(0, lastY - lastR)}`
-      : '';
+      : "";
 
   const branchPath = (k: number) => {
     const y = centers[k];
@@ -226,7 +221,7 @@ function SubcategoryBranchedTree({
                   strokeDasharray: `${len} ${len + 4}`,
                   strokeDashoffset: isActive ? 0 : len + 2,
                   transition: prefersReducedMotion
-                    ? 'none'
+                    ? "none"
                     : `stroke-dashoffset 400ms ${TREE_DRAW_EASE}`,
                 }}
               />
@@ -243,12 +238,6 @@ function SubcategoryBranchedTree({
             const isSubDone =
               subcategory.serviceCount > 0 &&
               completedCount === subcategory.serviceCount;
-            const dotClass = isSubDone
-              ? 'bg-teal-ink'
-              : completedCount > 0 || activeSub
-                ? 'bg-peach'
-                : 'bg-teal-ink/25';
-
             return (
               <li key={subcategory.id} className="relative">
                 <button
@@ -257,22 +246,18 @@ function SubcategoryBranchedTree({
                   aria-pressed={activeSub}
                   className={`flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
                     activeSub
-                      ? 'bg-background/25 font-semibold text-emerald-ink'
-                      : 'font-medium text-foreground/75 hover:bg-background-soft hover:text-emerald-ink'
+                      ? "bg-background/25 font-semibold text-emerald-ink"
+                      : "font-medium text-foreground/75 hover:bg-background-soft hover:text-emerald-ink"
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`}
-                  />
                   <span className="min-w-0 flex-1 text-[13px] leading-snug">
                     {subcategory.title}
                   </span>
                   <span
                     className={`shrink-0 whitespace-nowrap text-[11px] font-medium tabular-nums ${
                       activeSub || isSubDone
-                        ? 'text-teal-ink'
-                        : 'text-foreground/50'
+                        ? "text-teal-ink"
+                        : "text-foreground/50"
                     }`}
                   >
                     {completedCount}/{subcategory.serviceCount}
@@ -291,7 +276,7 @@ export function DesktopSidebar({
   categories,
   selectedCategoryId,
   selectedSubcategoryId,
-  expandedCategoryIds,
+  // expandedCategoryIds,
   isHomeActive,
   isPinned,
   onTogglePin,
@@ -355,8 +340,10 @@ export function DesktopSidebar({
         type="button"
         onClick={handleToggle}
         aria-expanded={isExpanded}
-        aria-label={isExpanded ? t('map.sidebar.collapse') : t('map.sidebar.expand')}
-        title={isExpanded ? t('map.sidebar.collapse') : t('map.sidebar.expand')}
+        aria-label={
+          isExpanded ? t("map.sidebar.collapse") : t("map.sidebar.expand")
+        }
+        title={isExpanded ? t("map.sidebar.collapse") : t("map.sidebar.expand")}
         className="absolute -right-3.5 top-5 z-30 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-teal-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)] transition-all duration-150 hover:border-teal-ink/35 hover:bg-background-soft hover:text-emerald-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
       >
         {isExpanded ? (
@@ -383,18 +370,18 @@ export function DesktopSidebar({
         <button
           type="button"
           onClick={onSelectHome}
-          title={!isExpanded ? t('map.sidebar.heading') : undefined}
-          aria-current={isHomeActive ? 'page' : undefined}
+          title={!isExpanded ? t("map.sidebar.heading") : undefined}
+          aria-current={isHomeActive ? "page" : undefined}
           className={`flex w-full shrink-0 cursor-pointer items-center gap-3 px-[15px] py-4 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal-ink ${
-            isHomeActive ? 'bg-background/20' : 'hover:bg-background-soft'
+            isHomeActive ? "bg-background/20" : "hover:bg-background-soft"
           }`}
         >
           <span
             aria-hidden="true"
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-background/35 ${
               isHomeActive
-                ? 'border-teal-ink/30 text-teal-ink'
-                : 'border-teal-ink/15 text-teal-ink'
+                ? "border-teal-ink/30 text-teal-ink"
+                : "border-teal-ink/15 text-teal-ink"
             }`}
           >
             <Compass size={19} strokeWidth={1.75} />
@@ -410,15 +397,12 @@ export function DesktopSidebar({
             transition={textTransition}
             style={{ width: expandedWidth - 86 }}
             className={`shrink-0 overflow-hidden ${
-              isExpanded ? '' : 'pointer-events-none'
+              isExpanded ? "" : "pointer-events-none"
             }`}
           >
-            <h2 className="truncate whitespace-nowrap text-[15px] font-bold leading-tight tracking-[-0.015em] text-emerald-ink">
-              {t('map.sidebar.heading')}
+            <h2 className="truncate whitespace-nowrap text-lg font-bold leading-tight tracking-[-0.015em] text-emerald-ink">
+              {t("map.sidebar.heading")}
             </h2>
-            <p className="mt-0.5 truncate whitespace-nowrap text-xs font-medium text-foreground/60">
-              {t('map.sidebar.subheading')}
-            </p>
           </motion.div>
         </button>
 
@@ -426,33 +410,20 @@ export function DesktopSidebar({
 
         {/* ───────────── Categories & Subcategories ───────────── */}
         <nav
-          aria-label={t('map.sidebar.categoriesAria')}
+          aria-label={t("map.sidebar.categoriesAria")}
           onScroll={() => setHoveredTooltip(null)}
           className="scrollbar-ink flex-1 overflow-y-auto overflow-x-hidden px-3 py-3"
         >
-          <motion.p
-            aria-hidden={!isExpanded}
-            initial={false}
-            animate={{
-              opacity: isExpanded ? 1 : 0,
-              height: isExpanded ? 24 : 0,
-            }}
-            transition={textTransition}
-            className="overflow-hidden whitespace-nowrap px-2.5 text-[11px] font-semibold tracking-[0.03em] text-foreground/45"
-          >
-            {t('map.sidebar.categories')}
-          </motion.p>
-
           <ul className="flex flex-col gap-1">
             {categories.map((category, index) => {
               const Icon = category.icon;
-              const active = selectedCategoryId === category.id;
-              const isAccordionOpen = expandedCategoryIds.includes(category.id);
+              const categoryExpanded = selectedCategoryId === category.id;
+              const active = categoryExpanded && selectedSubcategoryId === null;
               const hasServices = category.serviceCount > 0;
               const completed = getCategoryCompleteCount(category.id);
               const tooltipLabel = hasServices
                 ? category.title
-                : t('map.sidebar.comingSoonTooltip', { title: category.title });
+                : t("map.sidebar.comingSoonTooltip", { title: category.title });
 
               return (
                 <li key={category.id}>
@@ -460,20 +431,22 @@ export function DesktopSidebar({
                     type="button"
                     onClick={() => handleCategoryClick(category.id)}
                     onMouseEnter={(event) => {
-                      if (!isExpanded) showTooltip(tooltipLabel, event.currentTarget);
+                      if (!isExpanded)
+                        showTooltip(tooltipLabel, event.currentTarget);
                     }}
                     onMouseLeave={() => setHoveredTooltip(null)}
                     onFocus={(event) => {
-                      if (!isExpanded) showTooltip(tooltipLabel, event.currentTarget);
+                      if (!isExpanded)
+                        showTooltip(tooltipLabel, event.currentTarget);
                     }}
                     onBlur={() => setHoveredTooltip(null)}
-                    aria-expanded={isAccordionOpen}
+                    aria-expanded={categoryExpanded}
                     className={`group flex h-[44px] w-full cursor-pointer items-center overflow-hidden rounded-xl border text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
                       active
-                        ? 'border-teal-ink/15 bg-background/20 text-emerald-ink'
+                        ? "border-transparent bg-background/25 text-emerald-ink"
                         : hasServices
-                          ? 'border-transparent text-foreground/80 hover:bg-background-soft hover:text-emerald-ink'
-                          : 'border-transparent text-foreground/40 hover:bg-background-soft/70 hover:text-foreground/65'
+                          ? "border-transparent text-foreground/80 hover:bg-background-soft hover:text-emerald-ink"
+                          : "border-transparent text-foreground/40 hover:bg-background-soft/70 hover:text-foreground/65"
                     }`}
                   >
                     <span className="relative flex h-11 w-11 shrink-0 items-center justify-center">
@@ -481,7 +454,7 @@ export function DesktopSidebar({
                         size={19}
                         strokeWidth={1.75}
                         aria-hidden="true"
-                        className={active ? 'text-teal-ink' : ''}
+                        className={active ? "text-teal-ink" : ""}
                       />
                       {!isExpanded && hasServices && completed > 0 && (
                         <span
@@ -501,7 +474,7 @@ export function DesktopSidebar({
                       transition={textTransition}
                       style={{ width: expandedWidth - 72 }}
                       className={`flex shrink-0 items-center gap-2 overflow-hidden pr-2.5 ${
-                        isExpanded ? '' : 'pointer-events-none'
+                        isExpanded ? "" : "pointer-events-none"
                       }`}
                     >
                       <span className="min-w-0 flex-1 truncate whitespace-nowrap text-[13.5px] font-semibold tracking-[-0.01em]">
@@ -519,20 +492,22 @@ export function DesktopSidebar({
                               strokeWidth={1.75}
                               aria-hidden="true"
                               className={`text-foreground/45 transition-transform duration-200 motion-reduce:transition-none ${
-                                isAccordionOpen ? 'rotate-180 text-teal-ink' : ''
+                                categoryExpanded
+                                  ? "rotate-180 text-teal-ink"
+                                  : ""
                               }`}
                             />
                           )}
                         </span>
                       ) : (
                         <span className="shrink-0 whitespace-nowrap text-[11px] font-medium text-foreground/40">
-                          {t('map.sidebar.soon')}
+                          {t("map.sidebar.soon")}
                         </span>
                       )}
                     </motion.span>
 
                     <span className="sr-only">
-                      {t('map.sidebar.categoryPosition', {
+                      {t("map.sidebar.categoryPosition", {
                         title: category.title,
                         index: index + 1,
                         total: categories.length,
@@ -541,70 +516,76 @@ export function DesktopSidebar({
                   </button>
 
                   <AnimatePresence initial={false}>
-                    {isAccordionOpen && category.subcategories.length > 0 && isExpanded && (
-                      <motion.div
-                        key="expanded-tree"
-                        initial={
-                          prefersReducedMotion
-                            ? false
-                            : { height: 0, opacity: 0, x: -6 }
-                        }
-                        animate={{
-                          height: 'auto',
-                          opacity: 1,
-                          x: 0,
-                          transition: prefersReducedMotion
-                            ? { duration: 0 }
-                            : {
-                                height: { duration: 0.26, ease: SIDEBAR_EASE },
-                                opacity: {
-                                  duration: 0.22,
-                                  delay: 0.08,
-                                  ease: SIDEBAR_EASE,
-                                },
-                                x: {
-                                  duration: 0.22,
-                                  delay: 0.08,
-                                  ease: SIDEBAR_EASE,
-                                },
-                              },
-                        }}
-                        exit={
-                          prefersReducedMotion
-                            ? undefined
-                            : {
-                                height: 0,
-                                opacity: 0,
-                                x: -6,
-                                transition: {
-                                  opacity: { duration: 0.14, ease: SIDEBAR_EASE },
-                                  x: { duration: 0.14, ease: SIDEBAR_EASE },
+                    {categoryExpanded &&
+                      category.subcategories.length > 0 &&
+                      isExpanded && (
+                        <motion.div
+                          key="expanded-tree"
+                          initial={
+                            prefersReducedMotion
+                              ? false
+                              : { height: 0, opacity: 0, x: -6 }
+                          }
+                          animate={{
+                            height: "auto",
+                            opacity: 1,
+                            x: 0,
+                            transition: prefersReducedMotion
+                              ? { duration: 0 }
+                              : {
                                   height: {
-                                    duration: 0.2,
-                                    delay: 0.04,
+                                    duration: 0.26,
+                                    ease: SIDEBAR_EASE,
+                                  },
+                                  opacity: {
+                                    duration: 0.22,
+                                    delay: 0.08,
+                                    ease: SIDEBAR_EASE,
+                                  },
+                                  x: {
+                                    duration: 0.22,
+                                    delay: 0.08,
                                     ease: SIDEBAR_EASE,
                                   },
                                 },
-                              }
-                        }
-                        className="overflow-hidden"
-                      >
-                        <SubcategoryBranchedTree
-                          subcategories={category.subcategories}
-                          selectedSubcategoryId={
-                            active ? selectedSubcategoryId : null
+                          }}
+                          exit={
+                            prefersReducedMotion
+                              ? undefined
+                              : {
+                                  height: 0,
+                                  opacity: 0,
+                                  x: -6,
+                                  transition: {
+                                    opacity: {
+                                      duration: 0.14,
+                                      ease: SIDEBAR_EASE,
+                                    },
+                                    x: { duration: 0.14, ease: SIDEBAR_EASE },
+                                    height: {
+                                      duration: 0.2,
+                                      delay: 0.04,
+                                      ease: SIDEBAR_EASE,
+                                    },
+                                  },
+                                }
                           }
-                          expandedWidth={expandedWidth}
-                          prefersReducedMotion={Boolean(prefersReducedMotion)}
-                          onSelectSubcategory={(subcategoryId) =>
-                            onSelectSubcategory(subcategoryId, category.id)
-                          }
-                          getSubcategoryCompleteCount={
-                            getSubcategoryCompleteCount
-                          }
-                        />
-                      </motion.div>
-                    )}
+                          className="overflow-hidden"
+                        >
+                          <SubcategoryBranchedTree
+                            subcategories={category.subcategories}
+                            selectedSubcategoryId={selectedSubcategoryId}
+                            expandedWidth={expandedWidth}
+                            prefersReducedMotion={Boolean(prefersReducedMotion)}
+                            onSelectSubcategory={(subcategoryId) =>
+                              onSelectSubcategory(subcategoryId, category.id)
+                            }
+                            getSubcategoryCompleteCount={
+                              getSubcategoryCompleteCount
+                            }
+                          />
+                        </motion.div>
+                      )}
                   </AnimatePresence>
                 </li>
               );

@@ -1,31 +1,31 @@
-'use client';
+"use client";
 
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronDown, Minus, Plus, RotateCcw } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown, Minus, Plus, RotateCcw } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   TransformComponent,
   TransformWrapper,
   type ReactZoomPanPinchRef,
-} from 'react-zoom-pan-pinch';
-import type { ServiceCategory, ServiceSubcategory } from './serviceData';
+} from "react-zoom-pan-pinch";
+import type { ServiceCategory, ServiceSubcategory } from "./serviceData";
 import {
   getServiceStatus,
   ICON_SIZE,
   ICON_STROKE,
   SERVICE_STATUS_STYLES,
-} from './servicePresentation';
-import { getTreeNodeMotionProps, ServiceTreeEdges } from './ServiceTreeEdges';
-import { getDescriptionClamp } from './treeCardText';
-import type { ServiceTreeLayout } from './treeLayout';
+} from "./servicePresentation";
+import { getTreeNodeMotionProps, ServiceTreeEdges } from "./ServiceTreeEdges";
+import { getDescriptionClamp } from "./treeCardText";
+import type { ServiceTreeLayout } from "./treeLayout";
 import {
   getLeafCenter,
   getPanTransformForNodeInView,
   TREE_CARD_HEIGHT,
   TREE_LEVEL_GAP,
   TREE_TOP_PADDING,
-} from './treeLayout';
+} from "./treeLayout";
 
 // Same canvas model as the profile page: fixed-size cards on a pannable,
 // zoomable canvas (react-zoom-pan-pinch).
@@ -66,7 +66,9 @@ export function DesktopServiceTree({
   const transformRef = useRef<ReactZoomPanPinchRef | null>(null);
   const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
   const didPanRef = useRef(false);
-  const prevViewportRef = useRef<{ width: number; height: number } | null>(null);
+  const prevViewportRef = useRef<{ width: number; height: number } | null>(
+    null,
+  );
   const hasMeasuredViewportRef = useRef(false);
   const lastFittedCategoryIdRef = useRef<string | null>(null);
   const hasFittedMeasuredViewportRef = useRef(false);
@@ -164,7 +166,7 @@ export function DesktopServiceTree({
 
     updateSize();
 
-    if (typeof ResizeObserver === 'undefined') return;
+    if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(updateSize);
     observer.observe(element);
     return () => observer.disconnect();
@@ -176,8 +178,10 @@ export function DesktopServiceTree({
     const availWidth = Math.max(120, viewportSize.width - 48);
     const scale =
       Math.round(
-        Math.max(FIT_MIN_SCALE, Math.min(FIT_MAX_SCALE, availWidth / graphWidth)) *
-          100,
+        Math.max(
+          FIT_MIN_SCALE,
+          Math.min(FIT_MAX_SCALE, availWidth / graphWidth),
+        ) * 100,
       ) / 100;
     const scaledWidth = graphWidth * scale;
     // Centered when it fits; a wider tree is centered on its root, so the
@@ -195,9 +199,10 @@ export function DesktopServiceTree({
   }, [viewportSize.width, graphWidth, layout.nodes, layout.leafCount]);
 
   const fitKey = category.id;
-  const [zoomState, setZoomState] = useState<{ key: string; scale: number } | null>(
-    null,
-  );
+  const [zoomState, setZoomState] = useState<{
+    key: string;
+    scale: number;
+  } | null>(null);
 
   // Mouse wheel / trackpad scrolls the tree; Ctrl or Cmd + wheel zooms it.
   useEffect(() => {
@@ -218,8 +223,8 @@ export function DesktopServiceTree({
       );
     };
 
-    element.addEventListener('wheel', handleWheel, { passive: false });
-    return () => element.removeEventListener('wheel', handleWheel);
+    element.addEventListener("wheel", handleWheel, { passive: false });
+    return () => element.removeEventListener("wheel", handleWheel);
   }, []);
 
   // Only reset pan/zoom when switching subcategories or completing initial DOM measurement.
@@ -297,9 +302,10 @@ export function DesktopServiceTree({
   const currentScale =
     zoomState?.key === fitKey ? zoomState.scale : fittedTransform.scale;
   const zoomPercent = Math.round(currentScale * 100);
-  const activeNodeId = hoveredNodeId ?? selectedNodeId ?? expandedGroupIds?.at(-1) ?? null;
+  const activeNodeId =
+    hoveredNodeId ?? selectedNodeId ?? expandedGroupIds?.at(-1) ?? null;
   const isDenseTree = layout.leafCount > 6;
-  const hasGroups = layout.nodes.some((item) => item.node.kind === 'group');
+  const hasGroups = layout.nodes.some((item) => item.node.kind === "group");
   const depthTwoOrder = useMemo(
     () =>
       new Map(
@@ -312,11 +318,11 @@ export function DesktopServiceTree({
 
   const allServiceNodes = useMemo(
     () =>
-      'nodes' in category
-        ? category.nodes.filter((item) => item.kind === 'service')
+      "nodes" in category
+        ? category.nodes.filter((item) => item.kind === "service")
         : layout.nodes
             .map((item) => item.node)
-            .filter((item) => item.kind === 'service'),
+            .filter((item) => item.kind === "service"),
     [category, layout.nodes],
   );
 
@@ -324,13 +330,13 @@ export function DesktopServiceTree({
     () =>
       allServiceNodes.length > 0 &&
       allServiceNodes.every((item) => completedStepIds.has(item.id))
-        ? 'completed'
+        ? "completed"
         : allServiceNodes.some(
               (item) =>
                 completedStepIds.has(item.id) || inProgressStepIds.has(item.id),
             )
-          ? 'in_progress'
-          : 'pending',
+          ? "in_progress"
+          : "pending",
     [allServiceNodes, completedStepIds, inProgressStepIds],
   );
 
@@ -338,7 +344,7 @@ export function DesktopServiceTree({
     <div
       ref={containerRef}
       role="region"
-      aria-label={t('map.tree.desktopTreeLabel', { title: category.title })}
+      aria-label={t("map.tree.desktopTreeLabel", { title: category.title })}
       onPointerDownCapture={(event) => {
         pointerDownPosRef.current = { x: event.clientX, y: event.clientY };
         didPanRef.current = false;
@@ -352,36 +358,36 @@ export function DesktopServiceTree({
           didPanRef.current = true;
         }
       }}
-      className={`relative h-[calc(100vh-17rem)] min-h-[480px] w-full overflow-hidden bg-[color-mix(in_srgb,var(--background-soft)_72%,var(--surface))] ${
-        isPanning ? 'cursor-grabbing select-none' : 'cursor-grab'
+      className={`relative h-[calc(100vh-17rem)] min-h-[480px] w-full overflow-hidden bg-surface ${
+        isPanning ? "cursor-grabbing select-none" : "cursor-grab"
       }`}
     >
       {/* Workbench surface: soft mint ambient glow, static dot grid, recessed inner shadow */}
-      <div
+      {/* <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           backgroundImage:
-            'radial-gradient(ellipse 68% 56% at 50% 28%, color-mix(in srgb, var(--mint-soft) 45%, transparent) 0%, transparent 72%)',
+            "radial-gradient(ellipse 68% 56% at 50% 28%, color-mix(in srgb, var(--mint-soft) 45%, transparent) 0%, transparent 72%)",
         }}
-      />
+      /> */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0"
         style={{
           backgroundImage:
-            'radial-gradient(circle, color-mix(in srgb, var(--teal-ink) 16%, transparent) 1px, transparent 1.35px)',
-          backgroundSize: '24px 24px',
+            "radial-gradient(circle, color-mix(in srgb, var(--teal-ink) 16%, transparent) 1px, transparent 1.35px)",
+          backgroundSize: "24px 24px",
           maskImage:
-            'radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)',
+            "radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)",
           WebkitMaskImage:
-            'radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)',
+            "radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)",
         }}
       />
-      <div
+      {/* <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 shadow-[inset_0_2px_12px_color-mix(in_srgb,var(--emerald-ink)_6%,transparent),inset_0_0_0_1px_color-mix(in_srgb,var(--teal-ink)_4%,transparent)]"
-      />
+      /> */}
 
       <TransformWrapper
         ref={transformRef}
@@ -422,15 +428,15 @@ export function DesktopServiceTree({
             <div className="pointer-events-none absolute right-3 top-3 z-25">
               <div
                 role="group"
-                aria-label={t('map.tree.treeZoomControls')}
+                aria-label={t("map.tree.treeZoomControls")}
                 className="pointer-events-auto flex h-9 items-center gap-0.5 rounded-full border border-teal-ink/15 bg-surface/90 p-1 text-emerald-ink shadow-[0_2px_10px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] backdrop-blur-md"
               >
                 <button
                   type="button"
                   onClick={() => zoomOut(0.15, animMs)}
                   disabled={currentScale <= MIN_SCALE + 0.01}
-                  aria-label={t('map.tree.zoomOut')}
-                  title={t('map.tree.zoomOutTitle')}
+                  aria-label={t("map.tree.zoomOut")}
+                  title={t("map.tree.zoomOutTitle")}
                   className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-teal-ink transition-colors duration-150 hover:bg-background-soft hover:text-emerald-ink disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                 >
                   <Minus size={15} {...ICON_STROKE} aria-hidden="true" />
@@ -445,10 +451,10 @@ export function DesktopServiceTree({
                       animMs,
                     )
                   }
-                  aria-label={t('map.tree.resetZoomFrom', {
+                  aria-label={t("map.tree.resetZoomFrom", {
                     percent: zoomPercent,
                   })}
-                  title={t('map.tree.resetZoomTitle')}
+                  title={t("map.tree.resetZoomTitle")}
                   className="flex h-7 min-w-11.5 cursor-pointer items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums text-emerald-ink transition-colors duration-150 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                 >
                   {zoomPercent}%
@@ -457,8 +463,8 @@ export function DesktopServiceTree({
                   type="button"
                   onClick={() => zoomIn(0.15, animMs)}
                   disabled={currentScale >= MAX_SCALE - 0.01}
-                  aria-label={t('map.tree.zoomIn')}
-                  title={t('map.tree.zoomInTitle')}
+                  aria-label={t("map.tree.zoomIn")}
+                  title={t("map.tree.zoomInTitle")}
                   className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-teal-ink transition-colors duration-150 hover:bg-background-soft hover:text-emerald-ink disabled:cursor-not-allowed disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                 >
                   <Plus size={15} {...ICON_STROKE} aria-hidden="true" />
@@ -477,19 +483,19 @@ export function DesktopServiceTree({
                       animMs,
                     )
                   }
-                  aria-label={t('map.tree.fitAria')}
-                  title={t('map.tree.fitTitle')}
+                  aria-label={t("map.tree.fitAria")}
+                  title={t("map.tree.fitTitle")}
                   className="flex h-7 cursor-pointer items-center gap-1 rounded-full px-2 text-xs font-semibold text-teal-ink transition-colors duration-150 hover:bg-background-soft hover:text-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                 >
                   <RotateCcw size={13} {...ICON_STROKE} aria-hidden="true" />
-                  <span>{t('map.tree.fit')}</span>
+                  <span>{t("map.tree.fit")}</span>
                 </button>
               </div>
             </div>
 
             <TransformComponent
               wrapperClass="relative z-10"
-              wrapperStyle={{ width: '100%', height: '100%' }}
+              wrapperStyle={{ width: "100%", height: "100%" }}
               contentStyle={{ width: graphWidth, height: graphHeight }}
             >
               <div
@@ -516,23 +522,30 @@ export function DesktopServiceTree({
                 <AnimatePresence>
                   {layout.nodes.map((positionedNode) => {
                     const { node, depth } = positionedNode;
-                    const isGroup = node.kind === 'group';
+                    const isGroup = node.kind === "group";
                     const isSelected = !isGroup && selectedNodeId === node.id;
                     const isRoot = depth === 0;
-                    const stats = isGroup ? groupStats?.get(node.id) : undefined;
+                    const stats = isGroup
+                      ? groupStats?.get(node.id)
+                      : undefined;
                     const isGroupExpanded =
                       isGroup && Boolean(expandedGroupIds?.includes(node.id));
                     const status = isRoot
                       ? rootStatus
                       : isGroup && stats
                         ? stats.total > 0 && stats.completed === stats.total
-                          ? 'completed'
+                          ? "completed"
                           : stats.completed > 0 || stats.inProgress > 0
-                            ? 'in_progress'
-                            : 'pending'
-                        : getServiceStatus(node, completedStepIds, inProgressStepIds);
+                            ? "in_progress"
+                            : "pending"
+                        : getServiceStatus(
+                            node,
+                            completedStepIds,
+                            inProgressStepIds,
+                          );
                     const centerX =
-                      getLeafCenter(positionedNode, layout.leafCount) * graphWidth;
+                      getLeafCenter(positionedNode, layout.leafCount) *
+                      graphWidth;
                     const statusStyle = SERVICE_STATUS_STYLES[status];
                     const Icon = node.icon;
 
@@ -559,9 +572,13 @@ export function DesktopServiceTree({
                         exit={
                           prefersReducedMotion
                             ? undefined
-                            : { opacity: 0, y: -8, transition: { duration: 0.15 } }
+                            : {
+                                opacity: 0,
+                                y: -8,
+                                transition: { duration: 0.15 },
+                              }
                         }
-                        className={`absolute ${isGroup ? 'z-30' : 'z-10'}`}
+                        className={`absolute ${isGroup ? "z-30" : "z-10"}`}
                         style={{
                           left: Math.round(centerX - CARD_WIDTH / 2),
                           top: TREE_TOP_PADDING + depth * TREE_LEVEL_GAP,
@@ -597,43 +614,45 @@ export function DesktopServiceTree({
                           aria-label={
                             isGroup
                               ? isGroupExpanded
-                                ? t('map.tree.collapseGroup', {
+                                ? t("map.tree.collapseGroup", {
                                     title: node.title,
                                     completed: stats?.completed ?? 0,
                                     total: stats?.total ?? 0,
                                   })
-                                : t('map.tree.expandGroup', {
+                                : t("map.tree.expandGroup", {
                                     title: node.title,
                                     completed: stats?.completed ?? 0,
                                     total: stats?.total ?? 0,
                                   })
-                              : t('map.tree.viewService', {
+                              : t("map.tree.viewService", {
                                   title: node.title,
                                   status: t(statusStyle.labelKey),
                                 })
                           }
                           className={`group relative flex h-full w-full cursor-pointer flex-col rounded-2xl border text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${statusStyle.card} ${
                             isGroupExpanded
-                              ? 'border-teal-ink/30! bg-[color-mix(in_srgb,var(--background)_30%,var(--surface))]! text-emerald-ink'
-                              : ''
+                              ? "border-teal-ink/30! bg-[color-mix(in_srgb,var(--background)_30%,var(--surface))]! text-emerald-ink"
+                              : ""
                           } ${
                             isSelected
-                              ? 'border-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))]! ring-1 ring-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))]'
-                              : ''
-                          } ${isDenseTree ? 'p-3' : 'p-4'}`}
+                              ? "border-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))]! ring-1 ring-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))]"
+                              : ""
+                          } ${isDenseTree ? "p-3" : "p-4"}`}
                         >
                           <span
                             className={`flex min-w-0 items-start ${
-                              isDenseTree ? 'gap-2.5' : 'gap-3'
+                              isDenseTree ? "gap-2.5" : "gap-3"
                             }`}
                           >
                             <span
                               className={`shrink-0 items-center justify-center rounded-xl border ${statusStyle.cardIcon} ${
-                                isGroupExpanded ? 'bg-surface! text-teal-ink!' : ''
+                                isGroupExpanded
+                                  ? "bg-surface! text-teal-ink!"
+                                  : ""
                               } ${
                                 isDenseTree
-                                  ? 'hidden h-8 w-8 xl:flex'
-                                  : 'flex h-9 w-9'
+                                  ? "hidden h-8 w-8 xl:flex"
+                                  : "flex h-9 w-9"
                               }`}
                             >
                               <Icon
@@ -645,18 +664,18 @@ export function DesktopServiceTree({
                             <span className="min-w-0 flex-1">
                               {isRoot && (
                                 <span className="mb-0.5 block text-[11px] font-semibold tracking-[0.04em] text-teal-ink/70">
-                                  {t('map.tree.start')}
+                                  {t("map.tree.start")}
                                 </span>
                               )}
                               <span
                                 className={`line-clamp-3 break-words font-semibold tracking-[-0.01em] ${
                                   isGroupExpanded
-                                    ? 'text-emerald-ink'
+                                    ? "text-emerald-ink"
                                     : statusStyle.cardTitle
                                 } ${
                                   isDenseTree
-                                    ? 'text-[13px] leading-snug'
-                                    : 'text-[14.5px] leading-snug'
+                                    ? "text-[13px] leading-snug"
+                                    : "text-[14.5px] leading-snug"
                                 }`}
                               >
                                 {node.title}
@@ -665,13 +684,15 @@ export function DesktopServiceTree({
                           </span>
 
                           <span
-                            className={`mt-1.5 font-normal leading-relaxed ${
-                              getDescriptionClamp(node.title, isDenseTree, isRoot)
-                            } ${
+                            className={`mt-1.5 font-normal leading-relaxed ${getDescriptionClamp(
+                              node.title,
+                              isDenseTree,
+                              isRoot,
+                            )} ${
                               isGroupExpanded
-                                ? 'text-foreground/75'
+                                ? "text-foreground/75"
                                 : statusStyle.cardDescription
-                            } ${isDenseTree ? 'text-xs' : 'text-[12.5px]'}`}
+                            } ${isDenseTree ? "text-xs" : "text-[12.5px]"}`}
                           >
                             {node.description}
                           </span>
@@ -681,28 +702,30 @@ export function DesktopServiceTree({
                               <span
                                 className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${statusStyle.chip}`}
                               >
-                                {t('map.navigator.servicesCount', {
+                                {t("map.navigator.servicesCount", {
                                   value: stats?.total ?? 0,
                                 })}
                               </span>
                             ) : (
                               <span
                                 className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
-                                  status === 'completed'
-                                    ? 'uppercase tracking-[0.06em]'
-                                    : ''
+                                  status === "completed"
+                                    ? "uppercase tracking-[0.06em]"
+                                    : ""
                                 } ${statusStyle.chip}`}
                               >
-                                {status === 'completed' ? (
+                                {status === "completed" ? (
                                   <span
                                     aria-hidden="true"
                                     className="h-1.5 w-1.5 rounded-full bg-emerald-ink"
                                   />
-                                ) : status === 'in_progress' ? (
+                                ) : status === "in_progress" ? (
                                   <span
                                     aria-hidden="true"
                                     className={`h-1.5 w-1.5 rounded-full bg-teal-ink ${
-                                      prefersReducedMotion ? '' : 'animate-pulse'
+                                      prefersReducedMotion
+                                        ? ""
+                                        : "animate-pulse"
                                     }`}
                                   />
                                 ) : (
@@ -725,7 +748,7 @@ export function DesktopServiceTree({
                                 size={15}
                                 strokeWidth={2}
                                 className={`transition-transform duration-200 motion-reduce:transition-none ${
-                                  isGroupExpanded ? 'rotate-180' : ''
+                                  isGroupExpanded ? "rotate-180" : ""
                                 }`}
                               />
                             </span>
