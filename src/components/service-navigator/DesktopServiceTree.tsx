@@ -233,7 +233,7 @@ export function DesktopServiceTree({
         centerOnInit={false}
         limitToBounds={false}
         panning={{ velocityDisabled: true }}
-        wheel={{ step: 0.0012, activationKeys: ['Control', 'Meta'] }}
+        wheel={{ step: 0.0012 }}
         doubleClick={{ disabled: true }}
         onInit={(ref) => {
           ref.setTransform(
