@@ -900,42 +900,44 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
       ) : (
         <>
           {/* ───────────── Desktop: full-bleed split workspace ───────────── */}
-          <div className="hidden w-full flex-col md:flex md:px-6 md:py-6 lg:px-8">
-            {selectedSubcategory && treeLayout && (
-              <div className="mb-5 min-w-0 max-w-3xl">
-                <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-foreground/55">
-                  <span>{selectedCategory?.title}</span>
-                  <ChevronRight size={14} {...ICON_STROKE} aria-hidden="true" className="text-foreground/35" />
-                  <span className="tabular-nums text-teal-ink">
-                    {t('map.navigator.servicesCount', { value: selectedSubcategory.serviceCount })}
-                  </span>
-                </p>
-                <h1
-                  id="desktop-pathway-heading"
-                  className="mt-1.5 text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance"
-                >
-                  {selectedSubcategory.title}
-                </h1>
-                <p className="mt-2 line-clamp-2 max-w-[66ch] text-sm font-normal leading-relaxed text-foreground/65">
-                  {selectedSubcategory.description}
-                </p>
-              </div>
-            )}
+          <div className="hidden w-full items-start gap-6 md:flex md:px-6 md:py-6 lg:gap-8 lg:px-8">
+            <DesktopSidebar
+              categories={categories}
+              selectedCategoryId={selectedCategoryId}
+              selectedSubcategoryId={selectedSubcategoryId}
+              isHomeActive={isHomeView}
+              isPinned={isSidebarPinned}
+              onTogglePin={handleToggleLeftSidebar}
+              onSelectHome={selectHome}
+              onSelectCategory={handleDesktopSelectCategory}
+              onSelectSubcategory={selectSubcategory}
+              getCategoryCompleteCount={categoryCompleteCount}
+              getSubcategoryCompleteCount={subcategoryCompleteCount}
+            />
 
-            <div className="flex w-full items-start gap-6 lg:gap-8">
-              <DesktopSidebar
-                categories={categories}
-                selectedCategoryId={selectedCategoryId}
-                selectedSubcategoryId={selectedSubcategoryId}
-                isHomeActive={isHomeView}
-                isPinned={isSidebarPinned}
-                onTogglePin={handleToggleLeftSidebar}
-                onSelectHome={selectHome}
-                onSelectCategory={handleDesktopSelectCategory}
-                onSelectSubcategory={selectSubcategory}
-                getCategoryCompleteCount={categoryCompleteCount}
-                getSubcategoryCompleteCount={subcategoryCompleteCount}
-              />
+            <div className="flex min-w-0 flex-1 flex-col">
+              {selectedSubcategory && treeLayout && (
+                <div className="mb-5 min-w-0 max-w-3xl">
+                  <p className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-foreground/55">
+                    <span>{selectedCategory?.title}</span>
+                    <ChevronRight size={14} {...ICON_STROKE} aria-hidden="true" className="text-foreground/35" />
+                    <span className="tabular-nums text-teal-ink">
+                      {t('map.navigator.servicesCount', { value: selectedSubcategory.serviceCount })}
+                    </span>
+                  </p>
+                  <h1
+                    id="desktop-pathway-heading"
+                    className="mt-1.5 text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance"
+                  >
+                    {selectedSubcategory.title}
+                  </h1>
+                  <p className="mt-2 line-clamp-2 max-w-[66ch] text-sm font-normal leading-relaxed text-foreground/65">
+                    {selectedSubcategory.description}
+                  </p>
+                </div>
+              )}
+
+              <div className="flex w-full items-start gap-6 lg:gap-8">
 
               <section
                 className="min-w-0 flex-1"
@@ -995,6 +997,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                 }}
                 onChangeStepStatus={changeStepStatus}
               />
+              </div>
             </div>
           </div>
 
