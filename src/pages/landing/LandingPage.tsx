@@ -534,7 +534,7 @@ function MobilePhonesShowcase() {
     mass: 0.25,
   });
 
-  const leftX = useTransform(smoothProgress, [0, 1], ['-6%', '-105%']);
+  const leftX = useTransform(smoothProgress, [0, 1], ['-6%', '-112%']);
   const leftY = useTransform(smoothProgress, [0, 1], [0, -10]);
   const leftRotate = useTransform(smoothProgress, [0, 1], [-3, -3.5]);
 
@@ -543,20 +543,20 @@ function MobilePhonesShowcase() {
   const centerRotate = useTransform(smoothProgress, [0, 1], [0.5, 0]);
   const centerScale = useTransform(smoothProgress, [0, 1], [0.95, 0.96]);
 
-  const rightX = useTransform(smoothProgress, [0, 1], ['30%', '105%']);
+  const rightX = useTransform(smoothProgress, [0, 1], ['30%', '112%']);
   const rightY = useTransform(smoothProgress, [0, 1], [34, 26]);
   const rightRotate = useTransform(smoothProgress, [0, 1], [3, 3.5]);
   const rightScale = useTransform(smoothProgress, [0, 1], [0.88, 0.92]);
 
   const motionStyles = [
     shouldReduceMotion
-      ? { x: '-105%', y: -10, rotate: -3.5, scale: 1.04 }
+      ? { x: '-112%', y: -10, rotate: -3.5, scale: 1.04 }
       : { x: leftX, y: leftY, rotate: leftRotate, scale: 1.04 },
     shouldReduceMotion
       ? { x: '0%', y: 14, rotate: 0, scale: 0.96 }
       : { x: centerX, y: centerY, rotate: centerRotate, scale: centerScale },
     shouldReduceMotion
-      ? { x: '105%', y: 26, rotate: 3.5, scale: 0.92 }
+      ? { x: '112%', y: 26, rotate: 3.5, scale: 0.92 }
       : { x: rightX, y: rightY, rotate: rightRotate, scale: rightScale },
   ];
 
@@ -564,9 +564,9 @@ function MobilePhonesShowcase() {
     <section
       ref={sectionRef}
       aria-label={t('landing.mobileShowcase.ariaLabel')}
-      className="relative overflow-x-clip bg-background-soft px-3 pt-2 pb-14 sm:px-6 sm:pt-4 sm:pb-20 lg:px-8"
+      className="relative overflow-x-clip bg-background-soft px-4 pt-2 pb-14 sm:px-6 sm:pt-4 sm:pb-20 lg:px-10 xl:px-14"
     >
-      <div className="relative mx-auto max-w-6xl">
+      <div className="relative mx-auto max-w-[92rem]">
         {/* Soft mint rounded backdrop starting below the top of the phones */}
         <div
           aria-hidden="true"
@@ -1613,19 +1613,19 @@ export function LandingPage() {
               scrimTone="dark"
               overlayAlign="bottom"
             >
-              <div className="flex w-full max-w-3xl flex-col items-center justify-between gap-3 rounded-2xl border border-on-media/15 bg-media-stage/90 px-5 py-3.5 text-left text-on-media shadow-[0_16px_40px_color-mix(in_srgb,var(--shadow-ink)_40%,transparent)] backdrop-blur-md sm:flex-row sm:gap-5 sm:rounded-full sm:px-6 sm:py-3">
+              <div className="flex w-full max-w-3xl flex-col items-center justify-between gap-3 rounded-2xl border border-teal-ink/20 bg-mint-soft/90 px-5 py-3.5 text-left text-emerald-ink shadow-[0_14px_34px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)] backdrop-blur-md sm:flex-row sm:gap-5 sm:rounded-full sm:px-6 sm:py-3">
                 <div>
-                  <h3 className="text-sm font-extrabold tracking-tight text-on-media sm:text-base">
+                  <h3 className="text-sm font-extrabold tracking-tight text-emerald-ink sm:text-base">
                     {t('landing.showcase.revealTitle')}
                   </h3>
-                  <p className="mt-0.5 text-xs leading-snug text-on-media/80">
+                  <p className="mt-0.5 text-xs leading-snug text-foreground/80">
                     {t('landing.showcase.revealDescription')}
                   </p>
                 </div>
 
                 <Link
                   to="/map"
-                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-teal-ink/25 bg-background px-5 text-xs font-bold text-emerald-ink transition-colors duration-150 hover:bg-mint-soft focus-ink"
+                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-5 text-xs font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-ink"
                 >
                   <span>{t('landing.showcase.revealCta')}</span>
                   <ArrowRight size={14} aria-hidden="true" />
