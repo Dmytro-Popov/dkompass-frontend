@@ -366,10 +366,6 @@ export function DesktopServiceTree({
                       getLeafCenter(positionedNode, layout.leafCount) * graphWidth;
                     const statusStyle = SERVICE_STATUS_STYLES[status];
                     const Icon = node.icon;
-                    const groupProgress =
-                      stats && stats.total > 0
-                        ? (stats.completed / stats.total) * 100
-                        : 0;
 
                     const baseMotionProps = getTreeNodeMotionProps(
                       depth,
@@ -396,7 +392,7 @@ export function DesktopServiceTree({
                             ? undefined
                             : { opacity: 0, y: -8, transition: { duration: 0.15 } }
                         }
-                        className="absolute z-10"
+                        className={`absolute ${isGroup ? 'z-30' : 'z-10'}`}
                         style={{
                           left: Math.round(centerX - CARD_WIDTH / 2),
                           top: TREE_TOP_PADDING + depth * TREE_LEVEL_GAP,
@@ -513,38 +509,13 @@ export function DesktopServiceTree({
 
                           <span className="mt-auto flex items-center justify-between gap-2 pt-2">
                             {isGroup ? (
-                              <>
-                                <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                                  <span
-                                    className={`shrink-0 text-xs font-semibold tabular-nums ${
-                                      status === 'completed' && !isGroupExpanded
-                                        ? 'text-surface'
-                                        : 'text-teal-ink'
-                                    }`}
-                                  >
-                                    {stats?.completed ?? 0}/{stats?.total ?? 0}
-                                  </span>
-                                  <span
-                                    className={`relative h-1 min-w-0 flex-1 overflow-hidden rounded-full ${statusStyle.cardTrack}`}
-                                    aria-hidden="true"
-                                  >
-                                    <span
-                                      className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ${statusStyle.cardFill}`}
-                                      style={{ width: `${groupProgress}%` }}
-                                    />
-                                  </span>
-                                </span>
-                                <span
-                                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-transform duration-200 ${
-                                    status === 'completed' && !isGroupExpanded
-                                      ? 'border-surface/20 bg-surface/15 text-surface'
-                                      : 'border-teal-ink/15 bg-surface text-teal-ink'
-                                  } ${isGroupExpanded ? 'rotate-180' : ''}`}
-                                  aria-hidden="true"
-                                >
-                                  <ChevronDown size={14} {...ICON_STROKE} />
-                                </span>
-                              </>
+                              <span
+                                className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${statusStyle.chip}`}
+                              >
+                                {t('map.navigator.servicesCount', {
+                                  value: stats?.total ?? 0,
+                                })}
+                              </span>
                             ) : (
                               <span
                                 className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -575,6 +546,21 @@ export function DesktopServiceTree({
                               </span>
                             )}
                           </span>
+
+                          {isGroup && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute -bottom-3.5 left-1/2 z-30 flex h-7 w-7 -translate-x-1/2 items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-teal-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)] transition-all duration-150 group-hover:border-teal-ink/35 group-hover:bg-background-soft group-hover:text-emerald-ink"
+                            >
+                              <ChevronDown
+                                size={15}
+                                strokeWidth={2}
+                                className={`transition-transform duration-200 motion-reduce:transition-none ${
+                                  isGroupExpanded ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </span>
+                          )}
                         </button>
                       </motion.div>
                     );
