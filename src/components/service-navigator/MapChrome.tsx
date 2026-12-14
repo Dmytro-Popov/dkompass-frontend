@@ -8,7 +8,7 @@ import { SERVICE_STATUS_STYLES } from './servicePresentation';
 export function BrandMark({ className = '' }: { className?: string }) {
   return (
     <span
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-teal-ink/15 bg-background/35 text-teal-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_6%,transparent)] ${className}`}
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-teal-ink/15 bg-background/35 text-teal-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_6%,transparent)] ${className}`}
       aria-hidden="true"
     >
       <svg className="h-5 w-4" viewBox="0 0 24 32" fill="none">
@@ -84,7 +84,7 @@ export function StatusLegend({
         return (
           <li
             key={status}
-            className="inline-flex items-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-3 py-1.5 text-xs font-medium text-foreground/80 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)]"
+            className="inline-flex items-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-3 py-1.5 text-xs font-medium text-foreground/80 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)]"
           >
             <span
               aria-hidden="true"

@@ -502,8 +502,8 @@ export function ServiceDetailsOverlay({
                 }}
                 className={
                   isMobile
-                    ? 'relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-3xl border-x border-t border-teal-ink/15 bg-surface text-foreground shadow-[0_-8px_32px_color-mix(in_srgb,var(--emerald-ink)_12%,transparent)]'
-                    : `relative z-10 flex w-full flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface text-foreground shadow-[0_8px_24px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent),0_24px_60px_-16px_color-mix(in_srgb,var(--emerald-ink)_18%,transparent)] ${
+                    ? 'relative z-10 flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-t-3xl border-x border-t border-teal-ink/15 bg-surface text-foreground shadow-[0_-8px_32px_color-mix(in_srgb,var(--shadow-ink)_12%,transparent)]'
+                    : `relative z-10 flex w-full flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface text-foreground shadow-[0_8px_24px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent),0_24px_60px_-16px_color-mix(in_srgb,var(--shadow-ink)_18%,transparent)] ${
                         size ? '' : 'h-[min(72dvh,calc(100%-40px))] w-[min(720px,85vw)] max-h-[calc(100dvh-110px)]'
                       } ${
                         isAnimatingSize && !isResizing && !prefersReducedMotion

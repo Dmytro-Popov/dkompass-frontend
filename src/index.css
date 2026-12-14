@@ -1,5 +1,7 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --background: #78EC99;
   --foreground: #054032;
@@ -17,6 +19,25 @@
   --amber-soft: #FDE68A;
   --peach: #FDC068;
 
+  --shadow-ink: #022C22;
+  --media-stage: #022C22;
+  --media-scrim: rgb(2 44 34 / 0.28);
+  --on-media: #FFFFFF;
+  --edge-active: color-mix(in srgb, var(--peach) 82%, var(--emerald-ink));
+  --edge-active-halo: color-mix(in srgb, var(--peach) 28%, transparent);
+  --danger: #B91C1C;
+  --danger-ink: #991B1B;
+  --danger-soft: #FEF2F2;
+  --danger-border: #FECACA;
+  --on-danger: #FFFFFF;
+  --logo-ink: #202A30;
+  --logo-wordmark: #37947C;
+  --grainient-1: #022C22;
+  --grainient-2: #03594D;
+  --grainient-3: #78EC99;
+  --grainient-4: #A5E8FF;
+  --grainient-5: #FDC068;
+
   --font-sans-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-display-family: "Archivo Black", system-ui, sans-serif;
   --font-script-family: "Caveat", cursive;
@@ -25,6 +46,43 @@
   --radius-card-lg: 2rem;
   --radius-drawer: 1rem;
   --radius-pill: 9999px;
+}
+
+.dark {
+  --background-soft: #131617;
+  --cream: #171B1C;
+  --surface: #1D2123;
+  --emerald-ink: #EDF2F0;
+  --foreground: #D1DBD7;
+  --teal-ink: #5CD9A2;
+  --background: #216B4E;
+  --mint-soft: #1B302A;
+
+  --sky-pill: #1E3A47;
+  --acid-yellow: #4E5D1A;
+  --butter-yellow: #3B371B;
+  --amber-pill: #574319;
+  --amber-soft: #3F3319;
+  --peach: #7A4B1C;
+
+  --shadow-ink: #000000;
+  --media-stage: #0C0E0F;
+  --media-scrim: rgb(10 12 13 / 0.48);
+  --on-media: #F4F7F6;
+  --edge-active: #F5B26B;
+  --edge-active-halo: rgb(245 178 107 / 0.28);
+  --danger: #DC2626;
+  --danger-ink: #FCA5A5;
+  --danger-soft: #36191D;
+  --danger-border: #7F2930;
+  --on-danger: #FFFFFF;
+  --logo-ink: #EDF2F0;
+  --logo-wordmark: #5CD9A2;
+  --grainient-1: #0E1213;
+  --grainient-2: #123B32;
+  --grainient-3: #287D5B;
+  --grainient-4: #1F4D5E;
+  --grainient-5: #8B5724;
 }
 
 @theme inline {
@@ -45,6 +103,16 @@
   --color-amber-pill: var(--amber-pill);
   --color-amber-soft: var(--amber-soft);
   --color-peach: var(--peach);
+
+  --color-shadow-ink: var(--shadow-ink);
+  --color-media-stage: var(--media-stage);
+  --color-media-scrim: var(--media-scrim);
+  --color-on-media: var(--on-media);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-border: var(--danger-border);
+  --color-on-danger: var(--on-danger);
 
   --font-sans: var(--font-sans-family);
   --font-display: var(--font-display-family);
@@ -184,7 +252,7 @@
 
 @utility card-peek {
   border-radius: var(--radius-card);
-  border: 2px solid rgb(2 44 34 / 0.3);
+  border: 2px solid color-mix(in srgb, var(--emerald-ink) 30%, transparent);
   opacity: 0.9;
   transition: transform 300ms ease;
 }

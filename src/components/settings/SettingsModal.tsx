@@ -31,7 +31,7 @@ const HINT_TEXT = {
 type PendingAction = 'clearProfile' | 'deleteAccount' | null;
 
 // Solid light blue (not transparent), so the bubble and its tail look like one shape.
-const BUBBLE_BG_CLASS = 'bg-[color-mix(in_srgb,var(--sky-pill)_40%,white)]';
+const BUBBLE_BG_CLASS = 'bg-[color-mix(in_srgb,var(--sky-pill)_40%,var(--surface))]';
 
 const FIELD_CLASS =
   'min-h-10 w-full rounded-xl border border-teal-ink/15 bg-background-soft px-3.5 text-sm font-normal text-foreground transition-colors duration-150 hover:border-teal-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink';
@@ -40,7 +40,7 @@ const SECONDARY_BUTTON_CLASS =
   'inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-teal-ink/20 bg-sky-pill/40 px-4 text-sm font-semibold text-emerald-ink transition-colors duration-150 hover:bg-sky-pill/70 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink';
 
 const DANGER_BUTTON_CLASS =
-  'inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-red-200 bg-surface px-4 text-sm font-semibold text-red-800 transition-colors duration-150 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700';
+  'inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-danger-border bg-surface px-4 text-sm font-semibold text-danger-ink transition-colors duration-150 hover:bg-danger-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger';
 
 interface ConfirmPanelProps {
   message: string;
@@ -72,9 +72,9 @@ function ConfirmPanel({
   return (
     <div
       role="alert"
-      className="flex flex-col gap-3 rounded-2xl border border-red-200 bg-red-50 p-3.5"
+      className="flex flex-col gap-3 rounded-2xl border border-danger-border bg-danger-soft p-3.5"
     >
-      <p className="text-sm font-medium leading-snug text-red-800">{message}</p>
+      <p className="text-sm font-medium leading-snug text-danger-ink">{message}</p>
       {children}
       <div className="flex flex-wrap justify-end gap-2">
         <button
@@ -89,7 +89,7 @@ function ConfirmPanel({
           type="button"
           onClick={onConfirm}
           disabled={isDisabled}
-          className="min-h-10 cursor-pointer rounded-full bg-red-700 px-4 text-sm font-semibold text-white transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+          className="min-h-10 cursor-pointer rounded-full bg-danger px-4 text-sm font-semibold text-on-danger transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
         >
           {confirmLabel}
         </button>
@@ -222,7 +222,7 @@ export function SettingsModal({
       onClose={onClose}
       onClick={handleBackdropClick}
       aria-labelledby="settings-title"
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl border border-teal-ink/15 bg-surface p-0 text-foreground shadow-[0_24px_64px_-16px_color-mix(in_srgb,var(--emerald-ink)_30%,transparent)] backdrop:bg-emerald-ink/40"
+      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-3xl border border-teal-ink/15 bg-surface p-0 text-foreground shadow-[0_24px_64px_-16px_color-mix(in_srgb,var(--shadow-ink)_30%,transparent)] backdrop:bg-emerald-ink/40"
     >
       {/* Title and Kompi stay visible while the rest scrolls. */}
       <div className="sticky top-0 z-10 flex flex-col gap-3 bg-surface px-5 pb-3 pt-5 sm:px-6 sm:pt-6">
@@ -343,7 +343,7 @@ export function SettingsModal({
           </fieldset>
 
           {error === 'save' && (
-            <p role="alert" className="text-sm font-medium text-red-800">
+            <p role="alert" className="text-sm font-medium text-danger-ink">
               {t('settings.error')}
             </p>
           )}
@@ -390,7 +390,7 @@ export function SettingsModal({
             </button>
           </div>
           {error === 'password' && (
-            <p role="alert" className="text-sm font-medium text-red-800">
+            <p role="alert" className="text-sm font-medium text-danger-ink">
               {t('settings.error')}
             </p>
           )}
@@ -409,7 +409,7 @@ export function SettingsModal({
           onFocus={() => setHint('danger')}
           className="flex flex-col gap-3"
         >
-          <h3 className="text-sm font-semibold text-red-800">
+          <h3 className="text-sm font-semibold text-danger-ink">
             {t('settings.danger.title')}
           </h3>
 
@@ -448,7 +448,7 @@ export function SettingsModal({
           )}
 
           {error === 'clear' && (
-            <p role="alert" className="text-sm font-medium text-red-800">
+            <p role="alert" className="text-sm font-medium text-danger-ink">
               {t('settings.error')}
             </p>
           )}
@@ -466,7 +466,7 @@ export function SettingsModal({
                 setError(null);
               }}
             >
-              <label className="flex flex-col gap-1.5 text-xs font-semibold text-red-800">
+              <label className="flex flex-col gap-1.5 text-xs font-semibold text-danger-ink">
                 {t('settings.danger.deleteAccount.password')}
                 <input
                   type="password"
@@ -480,7 +480,7 @@ export function SettingsModal({
           )}
 
           {(error === 'delete' || error === 'wrongPassword') && (
-            <p role="alert" className="text-sm font-medium text-red-800">
+            <p role="alert" className="text-sm font-medium text-danger-ink">
               {error === 'wrongPassword'
                 ? t('settings.danger.deleteAccount.wrongPassword')
                 : t('settings.error')}

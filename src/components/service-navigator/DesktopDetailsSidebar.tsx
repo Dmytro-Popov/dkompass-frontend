@@ -427,7 +427,7 @@ export function DesktopDetailsSidebar({
             ? t('map.details.collapseSidebar')
             : t('map.details.expandSidebar')
         }
-        className="absolute -left-3.5 top-5 z-30 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-teal-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)] transition-all duration-150 hover:border-teal-ink/35 hover:bg-background-soft hover:text-emerald-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+        className="absolute -left-3.5 top-5 z-30 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-teal-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] transition-all duration-150 hover:border-teal-ink/35 hover:bg-background-soft hover:text-emerald-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
       >
         {isExpanded ? (
           <ChevronRight size={15} strokeWidth={2} aria-hidden="true" />
@@ -441,7 +441,7 @@ export function DesktopDetailsSidebar({
         <div
           role="tooltip"
           style={{ top: hoveredTooltip.top }}
-          className="pointer-events-none absolute right-[calc(100%+12px)] z-40 -translate-y-1/2 whitespace-nowrap rounded-lg border border-teal-ink/20 bg-emerald-ink px-2.5 py-1 text-xs font-medium text-surface shadow-[0_4px_12px_color-mix(in_srgb,var(--emerald-ink)_16%,transparent)]"
+          className="pointer-events-none absolute right-[calc(100%+12px)] z-40 -translate-y-1/2 whitespace-nowrap rounded-lg border border-teal-ink/20 bg-emerald-ink px-2.5 py-1 text-xs font-medium text-surface shadow-[0_4px_12px_color-mix(in_srgb,var(--shadow-ink)_16%,transparent)]"
         >
           {hoveredTooltip.label}
         </div>
@@ -450,7 +450,7 @@ export function DesktopDetailsSidebar({
       {/* Light, warm, airy sidebar surface */}
       <div
         ref={cardRef}
-        className="flex max-h-[calc(100dvh-112px)] w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)]"
+        className="flex max-h-[calc(100dvh-112px)] w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]"
       >
         {/* ───────────── Header ───────────── */}
         <div className="flex shrink-0 items-center gap-3 px-[15px] py-4">

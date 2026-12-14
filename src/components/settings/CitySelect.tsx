@@ -86,7 +86,7 @@ export function CitySelect({ value, onChange, labelId }: CitySelectProps) {
       </button>
 
       {isOpen && (
-        <ul className="absolute left-0 right-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-teal-ink/15 bg-surface p-1 shadow-[0_8px_24px_color-mix(in_srgb,var(--emerald-ink)_14%,transparent)]">
+        <ul className="absolute left-0 right-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-teal-ink/15 bg-surface p-1 shadow-[0_8px_24px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)]">
           {OPTIONS.map((city) => {
             const isCurrent = city === value;
             return (

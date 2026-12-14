@@ -68,7 +68,7 @@ function TranslationNoticeToast({
             duration: prefersReducedMotion ? 0 : 0.22,
             ease: TOAST_EASE,
           }}
-          className={`fixed inset-x-3 top-[3.75rem] z-50 mx-auto flex max-w-sm items-start gap-2.5 rounded-2xl border border-teal-ink/15 px-3.5 py-2.5 text-xs font-medium leading-snug text-emerald-ink shadow-[0_6px_22px_-4px_color-mix(in_srgb,var(--emerald-ink)_14%,transparent)] backdrop-blur-md md:inset-x-auto md:right-6 md:top-[4.5rem] md:mx-0 md:max-w-xs ${
+          className={`fixed inset-x-3 top-[3.75rem] z-50 mx-auto flex max-w-sm items-start gap-2.5 rounded-2xl border border-teal-ink/15 px-3.5 py-2.5 text-xs font-medium leading-snug text-emerald-ink shadow-[0_6px_22px_-4px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)] backdrop-blur-md md:inset-x-auto md:right-6 md:top-[4.5rem] md:mx-0 md:max-w-xs ${
             notice === 'missing' ? 'bg-amber-soft/85' : 'bg-acid-yellow/80'
           }`}
         >

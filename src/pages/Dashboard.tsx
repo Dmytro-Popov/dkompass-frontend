@@ -40,6 +40,7 @@ import {
 import { useAuth } from '../auth/useAuth';
 import { BrandLogo } from '../components/BrandLogo';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { TranslationNotice } from '../components/TranslationNotice';
 import { WorkspaceHeaderSwitcher } from '../components/WorkspaceHeaderSwitcher';
 import { UserMenu } from '../components/auth/UserMenu';
@@ -880,7 +881,7 @@ export function Dashboard() {
             <Link
               to="/map"
               aria-label={t('map.navigator.serviceMap')}
-              className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-2.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] transition-colors duration-150 hover:border-teal-ink/30 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:min-h-9 sm:px-3 ${
+              className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-2.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors duration-150 hover:border-teal-ink/30 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:min-h-9 sm:px-3 ${
                 isAuthenticated ? 'md:hidden' : ''
               }`}
             >
@@ -894,6 +895,7 @@ export function Dashboard() {
                 {t('map.navigator.serviceMap')}
               </span>
             </Link>
+            <ThemeSwitcher />
             <LanguageSwitcher />
             <UserMenu />
           </div>
@@ -931,7 +933,7 @@ export function Dashboard() {
 
       {!isAuthenticated ? (
         <section className="mx-auto max-w-xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] sm:p-8">
+          <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] sm:p-8">
             <span className="inline-flex items-center gap-2 rounded-full border border-teal-ink/15 bg-background/25 px-3 py-1 text-xs font-semibold text-emerald-ink">
               <Sparkles size={13} {...ICON_STROKE} aria-hidden="true" />
               {t('progress.guest.badge')}
@@ -966,7 +968,7 @@ export function Dashboard() {
           aria-busy="true"
           className="w-full px-4 py-8 sm:px-6 lg:px-8"
         >
-          <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] sm:p-8">
+          <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] sm:p-8">
             <p className="text-xs font-semibold tracking-[0.04em] text-teal-ink/75">
               {t('progress.loading.label')}
             </p>
@@ -988,7 +990,7 @@ export function Dashboard() {
           role="alert"
           className="mx-auto max-w-2xl px-4 py-10 sm:px-6 lg:px-8"
         >
-          <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] sm:p-8">
+          <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] sm:p-8">
             <span className="inline-flex items-center gap-2 rounded-full border border-teal-ink/15 bg-amber-soft/50 px-3 py-1 text-xs font-semibold text-emerald-ink">
               <AlertTriangle size={14} {...ICON_STROKE} aria-hidden="true" />
               {t('map.navigator.connectionError')}
@@ -1206,7 +1208,7 @@ export function Dashboard() {
                   className="flex min-w-0 flex-1 flex-col xl:sticky xl:top-20"
                 >
                   {selectedSubcategory && personalTreeLayout ? (
-                    <div className="relative flex h-[520px] flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] xl:h-[calc(100vh-14rem)] xl:min-h-[480px]">
+                    <div className="relative flex h-[520px] flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] xl:h-[calc(100vh-14rem)] xl:min-h-[480px]">
                       <div className="min-h-0 flex-1">
                         <ProgressServiceTree
                           category={selectedSubcategory}
@@ -1229,7 +1231,7 @@ export function Dashboard() {
                       </p>
                     </div>
                   ) : (
-                    <div className="flex h-[520px] flex-col items-center justify-center rounded-3xl border border-teal-ink/15 bg-surface p-8 text-center shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] xl:h-[calc(100vh-14rem)] xl:min-h-[480px]">
+                    <div className="flex h-[520px] flex-col items-center justify-center rounded-3xl border border-teal-ink/15 bg-surface p-8 text-center shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] xl:h-[calc(100vh-14rem)] xl:min-h-[480px]">
                       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-ink/15 bg-background/25 text-teal-ink">
                         <GitBranch
                           size={ICON_SIZE.lg}
@@ -1265,7 +1267,7 @@ export function Dashboard() {
           <div className="px-4 pb-8 md:hidden">
             {allTrackedItems.length === 0 ? (
               <div className="pt-4">
-                <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 text-center shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)]">
+                <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 text-center shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
                   <h1 className="text-lg font-bold text-emerald-ink">
                     {t('progress.empty.title')}
                   </h1>
@@ -1309,7 +1311,7 @@ export function Dashboard() {
                                 className={`inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs transition-all duration-150 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
                                   activeSub
                                     ? 'border-teal-ink/35 bg-background/30 font-semibold text-emerald-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--teal-ink)_14%,transparent)]'
-                                    : 'border-teal-ink/15 bg-surface font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] hover:border-teal-ink/30'
+                                    : 'border-teal-ink/15 bg-surface font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] hover:border-teal-ink/30'
                                 }`}
                               >
                                 <SubIcon
@@ -1356,7 +1358,7 @@ export function Dashboard() {
                     <div
                       role="group"
                       aria-label={t('progress.tree.heading')}
-                      className="inline-flex items-center rounded-full border border-teal-ink/15 bg-surface p-0.5 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)]"
+                      className="inline-flex items-center rounded-full border border-teal-ink/15 bg-surface p-0.5 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)]"
                     >
                       <button
                         type="button"
@@ -1461,7 +1463,7 @@ export function Dashboard() {
                     </div>
 
                     {mobileVisibleItems.length === 0 ? (
-                      <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 text-center shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)]">
+                      <div className="rounded-3xl border border-teal-ink/15 bg-surface p-6 text-center shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
                         <h2 className="text-base font-bold text-emerald-ink">
                           {subcategoryTrackedItems.length === 0 &&
                           selectedSubcategory
@@ -1502,8 +1504,8 @@ export function Dashboard() {
                               <div
                                 className={`flex w-full items-stretch rounded-2xl border transition-all duration-150 ${
                                   isCompleted
-                                    ? 'border-teal-ink/80 bg-teal-ink/75 text-surface shadow-[0_2px_8px_-2px_color-mix(in_srgb,var(--emerald-ink)_20%,transparent)] hover:border-teal-ink hover:bg-teal-ink/90'
-                                    : 'border-teal-ink/20 bg-background/20 text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)]'
+                                    ? 'border-teal-ink/80 bg-teal-ink/75 text-surface shadow-[0_2px_8px_-2px_color-mix(in_srgb,var(--shadow-ink)_20%,transparent)] hover:border-teal-ink hover:bg-teal-ink/90'
+                                    : 'border-teal-ink/20 bg-background/20 text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)]'
                                 }`}
                               >
                                 <div className="flex shrink-0 items-start py-4 pl-3.5">

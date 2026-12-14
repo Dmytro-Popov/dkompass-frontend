@@ -13,8 +13,8 @@ export const TREE_LEVEL_DELAY = 0.25;
 export const TREE_EDGE_OFFSET = 0.15;
 
 const EDGE_DRAW_EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
-const ACTIVE_EDGE_COLOR = 'color-mix(in srgb, var(--peach) 82%, var(--emerald-ink))';
-const ACTIVE_EDGE_HALO = 'color-mix(in srgb, var(--peach) 28%, transparent)';
+const ACTIVE_EDGE_COLOR = 'var(--edge-active)';
+const ACTIVE_EDGE_HALO = 'var(--edge-active-halo)';
 const BASE_EDGE_COLOR = 'color-mix(in srgb, var(--teal-ink) 18%, transparent)';
 const DEFAULT_CORNER_RADIUS = 14;
 

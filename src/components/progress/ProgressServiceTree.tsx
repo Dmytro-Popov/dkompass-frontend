@@ -340,7 +340,7 @@ export function ProgressServiceTree({
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 shadow-[inset_0_2px_12px_color-mix(in_srgb,var(--emerald-ink)_6%,transparent),inset_0_0_0_1px_color-mix(in_srgb,var(--teal-ink)_4%,transparent)]"
+        className="pointer-events-none absolute inset-0 z-0 shadow-[inset_0_2px_12px_color-mix(in_srgb,var(--shadow-ink)_6%,transparent),inset_0_0_0_1px_color-mix(in_srgb,var(--teal-ink)_4%,transparent)]"
       />
 
       <TransformWrapper
@@ -383,7 +383,7 @@ export function ProgressServiceTree({
               <div
                 role="group"
                 aria-label={t('map.tree.treeZoomControls')}
-                className="pointer-events-auto flex h-9 items-center gap-0.5 rounded-full border border-teal-ink/15 bg-surface/90 p-1 text-emerald-ink shadow-[0_2px_10px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] backdrop-blur-md"
+                className="pointer-events-auto flex h-9 items-center gap-0.5 rounded-full border border-teal-ink/15 bg-surface/90 p-1 text-emerald-ink shadow-[0_2px_10px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] backdrop-blur-md"
               >
                 <button
                   type="button"
@@ -526,7 +526,7 @@ export function ProgressServiceTree({
                         })}
                         className={`group relative flex h-full w-full cursor-pointer flex-col rounded-2xl border text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${statusStyle.card} ${
                           isSelected
-                            ? 'border-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))]! ring-2 ring-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))] ring-offset-2 ring-offset-surface'
+                            ? 'border-[var(--edge-active)]! ring-2 ring-[var(--edge-active)] ring-offset-2 ring-offset-surface'
                             : ''
                         } ${isDenseTree ? 'p-3' : 'p-4'}`}
                       >

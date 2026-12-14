@@ -15,7 +15,7 @@ export function WorkspaceHeaderSwitcher({ active }: WorkspaceHeaderSwitcherProps
   return (
     <nav
       aria-label={t('progress.header.title')}
-      className="hidden items-center justify-self-center gap-1 rounded-full border border-teal-ink/15 bg-surface p-1 shadow-[0_1px_2px_color-mix(in_srgb,var(--emerald-ink)_4%,transparent)] md:inline-flex"
+      className="hidden items-center justify-self-center gap-1 rounded-full border border-teal-ink/15 bg-surface p-1 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] md:inline-flex"
     >
       <Link
         to="/map"

@@ -4,7 +4,7 @@
 - React 19, TypeScript, Vite 8, Tailwind CSS v4, Framer Motion, `lucide-react`, `react-zoom-pan-pinch`.
 
 ## Design & Styling
-- Use strictly the CSS variables and design tokens defined in `src/index.css` (`--surface`, `--background-soft`, `--background`, `--foreground`, `--teal-ink`, `--emerald-ink`, `--mint-soft`, `--peach`, `--amber-soft`, etc.) in a unified calm light style.
+- Use strictly the CSS variables and design tokens defined in `src/index.css` (`--surface`, `--background-soft`, `--background`, `--foreground`, `--teal-ink`, `--emerald-ink`, `--mint-soft`, `--peach`, `--amber-soft`, `--shadow-ink`, `--danger`, etc.) supporting both the calm light theme (`:root`) and the neutral graphite dark theme (`.dark`).
 - Do not add arbitrary or ad-hoc colors.
 
 ## `/map` Page (`src/components/service-navigator/`)
