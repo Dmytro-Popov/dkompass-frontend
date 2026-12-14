@@ -957,7 +957,7 @@ function WhyFolderPanelContent({
       {/* Right column: contrasting rounded visual preview frame */}
       <div className="lg:col-span-5">
         <div
-          className={`relative flex aspect-[4/3.6] w-full flex-col items-center justify-center overflow-hidden rounded-[1.5rem] p-6 text-center shadow-[0_14px_34px_color-mix(in_srgb,var(--shadow-ink)_16%,transparent)] sm:aspect-[4/4.1] sm:p-8 ${card.visualCardClass}`}
+          className={`relative flex aspect-[4/3.6] w-full flex-col items-center justify-center overflow-hidden rounded-[1.5rem] p-6 text-center shadow-[0_14px_34px_color-mix(in_srgb,var(--shadow-ink)_16%,transparent)] sm:aspect-[4/3.6] sm:p-8 ${card.visualCardClass}`}
         >
           {/* Decorative brand-token geometric accents */}
           <div
@@ -1069,9 +1069,9 @@ function WhyFoldersSection() {
   return (
     <section
       id="why-dkompass"
-      className="scroll-mt-24 bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
+      className="scroll-mt-24 bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-10 xl:px-14"
     >
-      <div className="mx-auto max-w-[92rem] lg:px-2 xl:px-6">
+      <div className="mx-auto max-w-[92rem]">
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center rounded-full border border-teal-ink/15 bg-mint-soft/75 px-3.5 py-1 text-xs font-bold tracking-wider text-teal-ink uppercase">
             {t('landing.why.eyebrow')}
@@ -1085,7 +1085,7 @@ function WhyFoldersSection() {
         </div>
 
         {/* Stacked File-Folder Showcase */}
-        <div className="mx-auto mt-12 max-w-[76rem]">
+        <div className="mt-12">
           {/* Top 4 folder tabs inset past the top corner radii + concave fillets */}
           <div
             role="tablist"
