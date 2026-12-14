@@ -26,6 +26,7 @@ import {
 import type { ServiceTreeLayout } from '../service-navigator/treeLayout';
 import {
   getLeafCenter,
+  getPanTransformForNodeInView,
   TREE_CARD_HEIGHT,
   TREE_LEVEL_GAP,
   TREE_TOP_PADDING,
@@ -63,6 +64,11 @@ export function ProgressServiceTree({
   const transformRef = useRef<ReactZoomPanPinchRef | null>(null);
   const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
   const didPanRef = useRef(false);
+  const prevViewportRef = useRef<{ width: number; height: number } | null>(null);
+  const hasMeasuredViewportRef = useRef(false);
+  const lastFittedCategoryIdRef = useRef<string | null>(null);
+  const hasFittedMeasuredViewportRef = useRef(false);
+  const followSelectedUntilRef = useRef(0);
 
   const [viewportSize, setViewportSize] = useState({ width: 640, height: 520 });
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
@@ -71,6 +77,23 @@ export function ProgressServiceTree({
   const graphWidth = Math.max(COLUMN_WIDTH, layout.leafCount * COLUMN_WIDTH);
   const graphHeight =
     TREE_TOP_PADDING * 2 + layout.maxDepth * TREE_LEVEL_GAP + TREE_CARD_HEIGHT;
+  const prevGraphWidthRef = useRef(graphWidth);
+  const animMs = prefersReducedMotion ? 0 : 200;
+  const viewContextRef = useRef({
+    categoryId: category.id,
+    selectedNodeId,
+    layout,
+    graphWidth,
+  });
+
+  useEffect(() => {
+    viewContextRef.current = {
+      categoryId: category.id,
+      selectedNodeId,
+      layout,
+      graphWidth,
+    };
+  }, [category.id, selectedNodeId, layout, graphWidth]);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -79,13 +102,62 @@ export function ProgressServiceTree({
     const updateSize = () => {
       const width = element.clientWidth;
       const height = element.clientHeight;
-      if (width > 0 && height > 0) {
-        setViewportSize((prev) =>
-          prev.width === width && prev.height === height
-            ? prev
+      if (width <= 0 || height <= 0) return;
+
+      const prev = prevViewportRef.current;
+      hasMeasuredViewportRef.current = true;
+
+      if (!prev) {
+        prevViewportRef.current = { width, height };
+        setViewportSize((current) =>
+          current.width === width && current.height === height
+            ? current
             : { width, height },
         );
+        return;
       }
+
+      if (prev.width === width && prev.height === height) return;
+
+      const dx = (width - prev.width) / 2;
+      prevViewportRef.current = { width, height };
+
+      const ref = transformRef.current;
+      const ctx = viewContextRef.current;
+      if (
+        ref &&
+        hasFittedMeasuredViewportRef.current &&
+        lastFittedCategoryIdRef.current === ctx.categoryId
+      ) {
+        const { positionX, positionY, scale } = ref.state;
+        let nextX = positionX + dx;
+        let nextY = positionY;
+
+        if (
+          ctx.selectedNodeId &&
+          performance.now() < followSelectedUntilRef.current
+        ) {
+          const adjusted = getPanTransformForNodeInView({
+            nodeId: ctx.selectedNodeId,
+            layout: ctx.layout,
+            graphWidth: ctx.graphWidth,
+            cardWidth: CARD_WIDTH,
+            viewportWidth: width,
+            viewportHeight: height,
+            positionX: nextX,
+            positionY: nextY,
+            scale,
+          });
+          if (adjusted) {
+            nextX = adjusted.x;
+            nextY = adjusted.y;
+          }
+        }
+
+        ref.setTransform(nextX, nextY, scale, 0);
+      }
+
+      setViewportSize({ width, height });
     };
 
     updateSize();
@@ -115,24 +187,86 @@ export function ProgressServiceTree({
     return { scale, x, y };
   }, [viewportSize.width, viewportSize.height, graphWidth, graphHeight]);
 
-  const fitKey = `${category.id}:${viewportSize.width}x${viewportSize.height}:${graphWidth}x${graphHeight}`;
+  const fitKey = category.id;
   const [zoomState, setZoomState] = useState<{ key: string; scale: number } | null>(
     null,
   );
 
+  // Only reset pan/zoom when switching subcategories or completing initial DOM measurement.
   useEffect(() => {
-    transformRef.current?.setTransform(
-      fittedTransform.x,
-      fittedTransform.y,
-      fittedTransform.scale,
-      0,
-    );
-  }, [category.id, fittedTransform.x, fittedTransform.y, fittedTransform.scale]);
+    const categoryChanged = lastFittedCategoryIdRef.current !== category.id;
+    const matchesMeasuredViewport =
+      hasMeasuredViewportRef.current &&
+      prevViewportRef.current?.width === viewportSize.width &&
+      prevViewportRef.current?.height === viewportSize.height;
+    const needsInitialMeasuredFit =
+      matchesMeasuredViewport && !hasFittedMeasuredViewportRef.current;
+
+    if (categoryChanged || needsInitialMeasuredFit) {
+      lastFittedCategoryIdRef.current = category.id;
+      hasFittedMeasuredViewportRef.current = matchesMeasuredViewport;
+      prevGraphWidthRef.current = graphWidth;
+      transformRef.current?.setTransform(
+        fittedTransform.x,
+        fittedTransform.y,
+        fittedTransform.scale,
+        0,
+      );
+      return;
+    }
+
+    if (prevGraphWidthRef.current !== graphWidth) {
+      const ref = transformRef.current;
+      if (ref) {
+        const { positionX, positionY, scale } = ref.state;
+        const deltaGraphX =
+          ((graphWidth - prevGraphWidthRef.current) * scale) / 2;
+        ref.setTransform(positionX - deltaGraphX, positionY, scale, 0);
+      }
+      prevGraphWidthRef.current = graphWidth;
+    }
+  }, [
+    category.id,
+    graphWidth,
+    viewportSize.width,
+    viewportSize.height,
+    fittedTransform.x,
+    fittedTransform.y,
+    fittedTransform.scale,
+  ]);
+
+  // Gently pan the selected card into view if it falls outside the visible canvas.
+  useEffect(() => {
+    if (!selectedNodeId) return;
+    followSelectedUntilRef.current = performance.now() + 650;
+
+    const frameId = requestAnimationFrame(() => {
+      const ref = transformRef.current;
+      const element = containerRef.current;
+      if (!ref || !element) return;
+      const { positionX, positionY, scale } = ref.state;
+      const adjusted = getPanTransformForNodeInView({
+        nodeId: selectedNodeId,
+        layout,
+        graphWidth,
+        cardWidth: CARD_WIDTH,
+        viewportWidth: element.clientWidth,
+        viewportHeight: element.clientHeight,
+        positionX,
+        positionY,
+        scale,
+      });
+      if (adjusted) {
+        ref.setTransform(adjusted.x, adjusted.y, scale, animMs);
+      }
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [selectedNodeId, layout, graphWidth, animMs]);
 
   const currentScale =
     zoomState?.key === fitKey ? zoomState.scale : fittedTransform.scale;
   const zoomPercent = Math.round(currentScale * 100);
-  const animMs = prefersReducedMotion ? 0 : 200;
   const activeNodeId = hoveredNodeId ?? selectedNodeId ?? null;
   const isDenseTree = layout.leafCount > 6;
 
@@ -178,10 +312,37 @@ export function ProgressServiceTree({
           didPanRef.current = true;
         }
       }}
-      className={`relative h-full w-full overflow-hidden ${
+      className={`relative h-full w-full overflow-hidden bg-[color-mix(in_srgb,var(--background-soft)_72%,var(--surface))] ${
         isPanning ? 'cursor-grabbing select-none' : 'cursor-grab'
       }`}
     >
+      {/* Workbench surface: soft mint ambient glow, static dot grid, recessed inner shadow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 68% 56% at 50% 28%, color-mix(in srgb, var(--mint-soft) 45%, transparent) 0%, transparent 72%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle, color-mix(in srgb, var(--teal-ink) 16%, transparent) 1px, transparent 1.35px)',
+          backgroundSize: '24px 24px',
+          maskImage:
+            'radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 shadow-[inset_0_2px_12px_color-mix(in_srgb,var(--emerald-ink)_6%,transparent),inset_0_0_0_1px_color-mix(in_srgb,var(--teal-ink)_4%,transparent)]"
+      />
+
       <TransformWrapper
         ref={transformRef}
         key={category.id}
@@ -203,10 +364,17 @@ export function ProgressServiceTree({
             0,
           );
         }}
-        onPanningStart={() => setIsPanning(true)}
+        onPanningStart={() => {
+          followSelectedUntilRef.current = 0;
+          setIsPanning(true);
+        }}
         onPanningStop={() => setIsPanning(false)}
         onTransform={(_, state) => {
-          setZoomState({ key: fitKey, scale: state.scale });
+          setZoomState((prev) =>
+            prev?.key === fitKey && Math.abs(prev.scale - state.scale) < 0.001
+              ? prev
+              : { key: fitKey, scale: state.scale },
+          );
         }}
       >
         {({ zoomIn, zoomOut, setTransform }) => (
@@ -280,6 +448,7 @@ export function ProgressServiceTree({
             </div>
 
             <TransformComponent
+              wrapperClass="relative z-10"
               wrapperStyle={{ width: '100%', height: '100%' }}
               contentStyle={{ width: graphWidth, height: graphHeight }}
             >

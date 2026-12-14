@@ -21,6 +21,7 @@ import { getDescriptionClamp } from './treeCardText';
 import type { ServiceTreeLayout } from './treeLayout';
 import {
   getLeafCenter,
+  getPanTransformForNodeInView,
   TREE_CARD_HEIGHT,
   TREE_LEVEL_GAP,
   TREE_TOP_PADDING,
@@ -65,6 +66,11 @@ export function DesktopServiceTree({
   const transformRef = useRef<ReactZoomPanPinchRef | null>(null);
   const pointerDownPosRef = useRef<{ x: number; y: number } | null>(null);
   const didPanRef = useRef(false);
+  const prevViewportRef = useRef<{ width: number; height: number } | null>(null);
+  const hasMeasuredViewportRef = useRef(false);
+  const lastFittedCategoryIdRef = useRef<string | null>(null);
+  const hasFittedMeasuredViewportRef = useRef(false);
+  const followSelectedUntilRef = useRef(0);
 
   const [viewportSize, setViewportSize] = useState({ width: 640, height: 520 });
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
@@ -73,6 +79,23 @@ export function DesktopServiceTree({
   const graphWidth = Math.max(COLUMN_WIDTH, layout.leafCount * COLUMN_WIDTH);
   const graphHeight =
     TREE_TOP_PADDING * 2 + layout.maxDepth * TREE_LEVEL_GAP + TREE_CARD_HEIGHT;
+  const prevGraphWidthRef = useRef(graphWidth);
+  const animMs = prefersReducedMotion ? 0 : 200;
+  const viewContextRef = useRef({
+    categoryId: category.id,
+    selectedNodeId,
+    layout,
+    graphWidth,
+  });
+
+  useEffect(() => {
+    viewContextRef.current = {
+      categoryId: category.id,
+      selectedNodeId,
+      layout,
+      graphWidth,
+    };
+  }, [category.id, selectedNodeId, layout, graphWidth]);
 
   useEffect(() => {
     const element = containerRef.current;
@@ -81,13 +104,62 @@ export function DesktopServiceTree({
     const updateSize = () => {
       const width = element.clientWidth;
       const height = element.clientHeight;
-      if (width > 0 && height > 0) {
-        setViewportSize((prev) =>
-          prev.width === width && prev.height === height
-            ? prev
+      if (width <= 0 || height <= 0) return;
+
+      const prev = prevViewportRef.current;
+      hasMeasuredViewportRef.current = true;
+
+      if (!prev) {
+        prevViewportRef.current = { width, height };
+        setViewportSize((current) =>
+          current.width === width && current.height === height
+            ? current
             : { width, height },
         );
+        return;
       }
+
+      if (prev.width === width && prev.height === height) return;
+
+      const dx = (width - prev.width) / 2;
+      prevViewportRef.current = { width, height };
+
+      const ref = transformRef.current;
+      const ctx = viewContextRef.current;
+      if (
+        ref &&
+        hasFittedMeasuredViewportRef.current &&
+        lastFittedCategoryIdRef.current === ctx.categoryId
+      ) {
+        const { positionX, positionY, scale } = ref.state;
+        let nextX = positionX + dx;
+        let nextY = positionY;
+
+        if (
+          ctx.selectedNodeId &&
+          performance.now() < followSelectedUntilRef.current
+        ) {
+          const adjusted = getPanTransformForNodeInView({
+            nodeId: ctx.selectedNodeId,
+            layout: ctx.layout,
+            graphWidth: ctx.graphWidth,
+            cardWidth: CARD_WIDTH,
+            viewportWidth: width,
+            viewportHeight: height,
+            positionX: nextX,
+            positionY: nextY,
+            scale,
+          });
+          if (adjusted) {
+            nextX = adjusted.x;
+            nextY = adjusted.y;
+          }
+        }
+
+        ref.setTransform(nextX, nextY, scale, 0);
+      }
+
+      setViewportSize({ width, height });
     };
 
     updateSize();
@@ -122,7 +194,7 @@ export function DesktopServiceTree({
     return { scale, x, y };
   }, [viewportSize.width, graphWidth, layout.nodes, layout.leafCount]);
 
-  const fitKey = `${category.id}:${viewportSize.width}:${graphWidth}`;
+  const fitKey = category.id;
   const [zoomState, setZoomState] = useState<{ key: string; scale: number } | null>(
     null,
   );
@@ -150,19 +222,81 @@ export function DesktopServiceTree({
     return () => element.removeEventListener('wheel', handleWheel);
   }, []);
 
+  // Only reset pan/zoom when switching subcategories or completing initial DOM measurement.
   useEffect(() => {
-    transformRef.current?.setTransform(
-      fittedTransform.x,
-      fittedTransform.y,
-      fittedTransform.scale,
-      0,
-    );
-  }, [category.id, fittedTransform.x, fittedTransform.y, fittedTransform.scale]);
+    const categoryChanged = lastFittedCategoryIdRef.current !== category.id;
+    const matchesMeasuredViewport =
+      hasMeasuredViewportRef.current &&
+      prevViewportRef.current?.width === viewportSize.width &&
+      prevViewportRef.current?.height === viewportSize.height;
+    const needsInitialMeasuredFit =
+      matchesMeasuredViewport && !hasFittedMeasuredViewportRef.current;
+
+    if (categoryChanged || needsInitialMeasuredFit) {
+      lastFittedCategoryIdRef.current = category.id;
+      hasFittedMeasuredViewportRef.current = matchesMeasuredViewport;
+      prevGraphWidthRef.current = graphWidth;
+      transformRef.current?.setTransform(
+        fittedTransform.x,
+        fittedTransform.y,
+        fittedTransform.scale,
+        0,
+      );
+      return;
+    }
+
+    if (prevGraphWidthRef.current !== graphWidth) {
+      const ref = transformRef.current;
+      if (ref) {
+        const { positionX, positionY, scale } = ref.state;
+        const deltaGraphX =
+          ((graphWidth - prevGraphWidthRef.current) * scale) / 2;
+        ref.setTransform(positionX - deltaGraphX, positionY, scale, 0);
+      }
+      prevGraphWidthRef.current = graphWidth;
+    }
+  }, [
+    category.id,
+    graphWidth,
+    viewportSize.width,
+    viewportSize.height,
+    fittedTransform.x,
+    fittedTransform.y,
+    fittedTransform.scale,
+  ]);
+
+  // Gently pan the selected card into view if it falls outside the visible canvas.
+  useEffect(() => {
+    if (!selectedNodeId) return;
+    followSelectedUntilRef.current = performance.now() + 650;
+
+    const frameId = requestAnimationFrame(() => {
+      const ref = transformRef.current;
+      const element = containerRef.current;
+      if (!ref || !element) return;
+      const { positionX, positionY, scale } = ref.state;
+      const adjusted = getPanTransformForNodeInView({
+        nodeId: selectedNodeId,
+        layout,
+        graphWidth,
+        cardWidth: CARD_WIDTH,
+        viewportWidth: element.clientWidth,
+        viewportHeight: element.clientHeight,
+        positionX,
+        positionY,
+        scale,
+      });
+      if (adjusted) {
+        ref.setTransform(adjusted.x, adjusted.y, scale, animMs);
+      }
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [selectedNodeId, layout, graphWidth, animMs]);
 
   const currentScale =
     zoomState?.key === fitKey ? zoomState.scale : fittedTransform.scale;
   const zoomPercent = Math.round(currentScale * 100);
-  const animMs = prefersReducedMotion ? 0 : 200;
   const activeNodeId = hoveredNodeId ?? selectedNodeId ?? expandedGroupIds?.at(-1) ?? null;
   const isDenseTree = layout.leafCount > 6;
   const hasGroups = layout.nodes.some((item) => item.node.kind === 'group');
@@ -218,10 +352,37 @@ export function DesktopServiceTree({
           didPanRef.current = true;
         }
       }}
-      className={`relative h-[calc(100vh-17rem)] min-h-[480px] w-full overflow-hidden ${
+      className={`relative h-[calc(100vh-17rem)] min-h-[480px] w-full overflow-hidden bg-[color-mix(in_srgb,var(--background-soft)_72%,var(--surface))] ${
         isPanning ? 'cursor-grabbing select-none' : 'cursor-grab'
       }`}
     >
+      {/* Workbench surface: soft mint ambient glow, static dot grid, recessed inner shadow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 68% 56% at 50% 28%, color-mix(in srgb, var(--mint-soft) 45%, transparent) 0%, transparent 72%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle, color-mix(in srgb, var(--teal-ink) 16%, transparent) 1px, transparent 1.35px)',
+          backgroundSize: '24px 24px',
+          maskImage:
+            'radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 shadow-[inset_0_2px_12px_color-mix(in_srgb,var(--emerald-ink)_6%,transparent),inset_0_0_0_1px_color-mix(in_srgb,var(--teal-ink)_4%,transparent)]"
+      />
+
       <TransformWrapper
         ref={transformRef}
         key={category.id}
@@ -233,7 +394,7 @@ export function DesktopServiceTree({
         centerOnInit={false}
         limitToBounds={false}
         panning={{ velocityDisabled: true }}
-        wheel={{ step: 0.0012, activationKeys: ['Control', 'Meta'] }}
+        wheel={{ step: 0.0012 }}
         doubleClick={{ disabled: true }}
         onInit={(ref) => {
           ref.setTransform(
@@ -243,10 +404,17 @@ export function DesktopServiceTree({
             0,
           );
         }}
-        onPanningStart={() => setIsPanning(true)}
+        onPanningStart={() => {
+          followSelectedUntilRef.current = 0;
+          setIsPanning(true);
+        }}
         onPanningStop={() => setIsPanning(false)}
         onTransform={(_, state) => {
-          setZoomState({ key: fitKey, scale: state.scale });
+          setZoomState((prev) =>
+            prev?.key === fitKey && Math.abs(prev.scale - state.scale) < 0.001
+              ? prev
+              : { key: fitKey, scale: state.scale },
+          );
         }}
       >
         {({ zoomIn, zoomOut, setTransform }) => (
@@ -255,7 +423,7 @@ export function DesktopServiceTree({
               <div
                 role="group"
                 aria-label={t('map.tree.treeZoomControls')}
-                className="pointer-events-auto flex h-9 items-center gap-0.5 rounded-full border border-teal-ink/15 bg-surface/90 p-1 text-emerald-ink shadow-[0_2px_10px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)]"
+                className="pointer-events-auto flex h-9 items-center gap-0.5 rounded-full border border-teal-ink/15 bg-surface/90 p-1 text-emerald-ink shadow-[0_2px_10px_color-mix(in_srgb,var(--emerald-ink)_8%,transparent)] backdrop-blur-md"
               >
                 <button
                   type="button"
@@ -320,6 +488,7 @@ export function DesktopServiceTree({
             </div>
 
             <TransformComponent
+              wrapperClass="relative z-10"
               wrapperStyle={{ width: '100%', height: '100%' }}
               contentStyle={{ width: graphWidth, height: graphHeight }}
             >
@@ -366,10 +535,6 @@ export function DesktopServiceTree({
                       getLeafCenter(positionedNode, layout.leafCount) * graphWidth;
                     const statusStyle = SERVICE_STATUS_STYLES[status];
                     const Icon = node.icon;
-                    const groupProgress =
-                      stats && stats.total > 0
-                        ? (stats.completed / stats.total) * 100
-                        : 0;
 
                     const baseMotionProps = getTreeNodeMotionProps(
                       depth,
@@ -396,7 +561,7 @@ export function DesktopServiceTree({
                             ? undefined
                             : { opacity: 0, y: -8, transition: { duration: 0.15 } }
                         }
-                        className="absolute z-10"
+                        className={`absolute ${isGroup ? 'z-30' : 'z-10'}`}
                         style={{
                           left: Math.round(centerX - CARD_WIDTH / 2),
                           top: TREE_TOP_PADDING + depth * TREE_LEVEL_GAP,
@@ -449,11 +614,11 @@ export function DesktopServiceTree({
                           }
                           className={`group relative flex h-full w-full cursor-pointer flex-col rounded-2xl border text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${statusStyle.card} ${
                             isGroupExpanded
-                              ? 'border-teal-ink/30! bg-background/30! text-emerald-ink'
+                              ? 'border-teal-ink/30! bg-[color-mix(in_srgb,var(--background)_30%,var(--surface))]! text-emerald-ink'
                               : ''
                           } ${
                             isSelected
-                              ? 'ring-2 ring-teal-ink/50 ring-offset-2 ring-offset-surface'
+                              ? 'border-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))]! ring-1 ring-[color-mix(in_srgb,var(--peach)_82%,var(--emerald-ink))]'
                               : ''
                           } ${isDenseTree ? 'p-3' : 'p-4'}`}
                         >
@@ -513,38 +678,13 @@ export function DesktopServiceTree({
 
                           <span className="mt-auto flex items-center justify-between gap-2 pt-2">
                             {isGroup ? (
-                              <>
-                                <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                                  <span
-                                    className={`shrink-0 text-xs font-semibold tabular-nums ${
-                                      status === 'completed' && !isGroupExpanded
-                                        ? 'text-surface'
-                                        : 'text-teal-ink'
-                                    }`}
-                                  >
-                                    {stats?.completed ?? 0}/{stats?.total ?? 0}
-                                  </span>
-                                  <span
-                                    className={`relative h-1 min-w-0 flex-1 overflow-hidden rounded-full ${statusStyle.cardTrack}`}
-                                    aria-hidden="true"
-                                  >
-                                    <span
-                                      className={`absolute inset-y-0 left-0 rounded-full transition-[width] duration-500 ${statusStyle.cardFill}`}
-                                      style={{ width: `${groupProgress}%` }}
-                                    />
-                                  </span>
-                                </span>
-                                <span
-                                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-transform duration-200 ${
-                                    status === 'completed' && !isGroupExpanded
-                                      ? 'border-surface/20 bg-surface/15 text-surface'
-                                      : 'border-teal-ink/15 bg-surface text-teal-ink'
-                                  } ${isGroupExpanded ? 'rotate-180' : ''}`}
-                                  aria-hidden="true"
-                                >
-                                  <ChevronDown size={14} {...ICON_STROKE} />
-                                </span>
-                              </>
+                              <span
+                                className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${statusStyle.chip}`}
+                              >
+                                {t('map.navigator.servicesCount', {
+                                  value: stats?.total ?? 0,
+                                })}
+                              </span>
                             ) : (
                               <span
                                 className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -575,6 +715,21 @@ export function DesktopServiceTree({
                               </span>
                             )}
                           </span>
+
+                          {isGroup && (
+                            <span
+                              aria-hidden="true"
+                              className="absolute -bottom-3.5 left-1/2 z-30 flex h-7 w-7 -translate-x-1/2 items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-teal-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--emerald-ink)_10%,transparent)] transition-all duration-150 group-hover:border-teal-ink/35 group-hover:bg-background-soft group-hover:text-emerald-ink"
+                            >
+                              <ChevronDown
+                                size={15}
+                                strokeWidth={2}
+                                className={`transition-transform duration-200 motion-reduce:transition-none ${
+                                  isGroupExpanded ? 'rotate-180' : ''
+                                }`}
+                              />
+                            </span>
+                          )}
                         </button>
                       </motion.div>
                     );
