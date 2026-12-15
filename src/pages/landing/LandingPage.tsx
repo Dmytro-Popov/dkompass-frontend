@@ -2112,9 +2112,9 @@ export function LandingPage() {
           {/* ───────────── Block 8: News ───────────── */}
           <section
             id="news"
-            className="bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
+            className="bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-10 xl:px-14"
           >
-            <div className="mx-auto max-w-6xl">
+            <div className="mx-auto max-w-[92rem]">
               <motion.div {...revealMotion} className="mx-auto max-w-2xl text-center">
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-ink/15 bg-amber-soft/75 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-ink">
                   <Newspaper size={13} aria-hidden="true" className="text-teal-ink" />
