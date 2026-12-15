@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import { useAuth } from '../auth/useAuth';
+import { SiteLogo } from './SiteLogo';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { UserMenu } from './auth/UserMenu';
@@ -33,7 +34,8 @@ export function SiteHeader({ active, children }: SiteHeaderProps) {
           aria-label={t('map.navigator.home')}
           className="group flex min-h-11 items-center justify-self-start rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
         >
-          <img src="/logo.png" width={200} alt="logo" />
+          <SiteLogo />
+
         </Link>
 
         {hasSwitcher && active && <WorkspaceHeaderSwitcher active={active} />}
