@@ -329,23 +329,7 @@ export function ProgressServiceDetails({
       </div>
 
       {/* ───────────── Footer actions ───────────── */}
-      <footer className="sticky bottom-0 z-10 mt-auto shrink-0 rounded-b-3xl border-t border-teal-ink/10 bg-surface/95 px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:px-6 sm:pb-3.5">
-          <div className="-mx-5 -mt-3.5 mb-3.5 flex items-center gap-3 border-b border-teal-ink/10 bg-background-soft/60 px-5 py-3 sm:-mx-6 sm:px-6">
-            <KompiAvatar size={36} />
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-emerald-ink">
-                {t('trainer.cta.title')}
-              </p>
-              <p className="text-xs text-foreground/65">{t('trainer.cta.text')}</p>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenTrainer}
-              className="inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-teal-ink/20 bg-teal-ink px-4 py-1.5 text-xs font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:text-sm"
-            >
-              {t('trainer.cta.button')}
-            </button>
-          </div>
+      <footer className="sticky bottom-0 z-10 mt-auto shrink-0 overflow-hidden rounded-b-3xl border-t border-teal-ink/10 bg-surface/95 px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:px-6 sm:pb-3.5">
         <div className="flex flex-wrap items-center gap-2">
           {status === 'pending' && (
             <>
@@ -421,6 +405,22 @@ export function ProgressServiceDetails({
             <ArrowUpRight size={14} {...ICON_STROKE} aria-hidden="true" />
           </Link>
         </div>
+          <div className="-mx-5 -mb-3.5 mt-3.5 flex items-center gap-3 border-t border-teal-ink/10 bg-background-soft/60 px-5 py-3 sm:-mx-6 sm:px-6">
+            <KompiAvatar size={36} />
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-emerald-ink">
+                {t('trainer.cta.title')}
+              </p>
+              <p className="text-xs text-foreground/65">{t('trainer.cta.text')}</p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenTrainer}
+              className="inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-teal-ink/20 bg-teal-ink px-4 py-1.5 text-xs font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:text-sm"
+            >
+              {t('trainer.cta.button')}
+            </button>
+          </div>
       </footer>
         </>
       )}

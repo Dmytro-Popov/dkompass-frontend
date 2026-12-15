@@ -1,3 +1,4 @@
+import { FloatingHelp } from '../components/flows/FloatingHelp';
 import { AnimatePresence } from 'framer-motion';
 import {
   AlertTriangle,
@@ -228,7 +229,10 @@ export function Dashboard() {
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
   // Wide screens: the right panel shows the tree or the trainer chat.
-  const [showTrainerPane, setShowTrainerPane] = useState(false);
+  // The card the chat (trainer) was opened for. Another card shows the tree again.
+  const [trainerPaneNodeId, setTrainerPaneNodeId] = useState<string | null>(
+    null,
+  );
   // Mobile: the chat opens inside the details sheet of this service.
   const [mobileTrainerNodeId, setMobileTrainerNodeId] = useState<string | null>(null);
   const trainerPaneRef = useRef<HTMLElement>(null);
@@ -665,7 +669,8 @@ export function Dashboard() {
     return cached ? mergeServiceDetails(selectedNode, cached) : selectedNode;
   }, [selectedNode, detailsByMongoId, lang]);
 
-  const isTrainerPaneOpen = showTrainerPane && resolvedSelectedNode !== null;
+  const isTrainerPaneOpen =
+    trainerPaneNodeId !== null && trainerPaneNodeId === selectedNodeId;
   const isMobileTrainerOpen =
     resolvedSelectedNode !== null &&
     mobileTrainerNodeId === resolvedSelectedNode.id;
@@ -703,7 +708,7 @@ export function Dashboard() {
       setMobileTrainerNodeId(nodeId);
       return;
     }
-    setShowTrainerPane(true);
+    setTrainerPaneNodeId(nodeId);
     // Below the xl breakpoint the right panel sits under the details:
     // bring the chat into view.
     if (!window.matchMedia('(min-width: 1280px)').matches) {
@@ -715,17 +720,6 @@ export function Dashboard() {
         trainerPaneRef.current?.scrollIntoView({ behavior, block: 'start' }),
       );
     }
-  };
-
-  // The "prepare" button on a card: select the card (if it is not selected
-  // yet) and open the chat. It never closes the card, unlike a plain click.
-  const handleOpenTrainerFromCard = (item: TrackedServiceItem) => {
-    if (selectedNodeId !== item.service.id) {
-      setSelectedCategoryId(item.category.id);
-      setSelectedSubcategoryId(item.subcategory.id);
-      setSelectedNodeId(item.service.id);
-    }
-    handleOpenTrainer(item.service.id);
   };
 
   const handleSelectCabinetItem = (item: TrackedServiceItem) => {
@@ -1068,13 +1062,8 @@ export function Dashboard() {
           <div className="hidden w-full md:flex md:items-start md:gap-6 md:px-6 md:py-5 lg:gap-8 lg:px-8">
             <ProgressSidebar
               items={allTrackedItems}
-              activeSubcategoryId={effectiveSubcategoryId}
               selectedNodeId={selectedNodeId}
-              statusFilter={statusFilter}
-              onChangeStatusFilter={setStatusFilter}
-              onSelectSubcategoryBranch={handleSelectSubcategoryBranch}
               onSelectItem={handleSelectCabinetItem}
-              onOpenTrainer={handleOpenTrainerFromCard}
               onChangeStepStatus={handleChangeStatus}
             />
 
@@ -1181,7 +1170,7 @@ export function Dashboard() {
                             onChangeStepStatus={handleChangeStatus}
                             isTrainerOpen={false}
                             onOpenTrainer={() => handleOpenTrainer(resolvedSelectedNode.id)}
-                            onCloseTrainer={() => setShowTrainerPane(false)}
+                            onCloseTrainer={() => setTrainerPaneNodeId(null)}
                           />
                         </div>
 
@@ -1265,7 +1254,7 @@ export function Dashboard() {
                             type="button"
                             role="tab"
                             aria-selected={!isTrainerPaneOpen}
-                            onClick={() => setShowTrainerPane(false)}
+                            onClick={() => setTrainerPaneNodeId(null)}
                             className={`inline-flex cursor-pointer items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
                               !isTrainerPaneOpen
                                 ? 'bg-teal-ink text-surface'
@@ -1735,6 +1724,7 @@ export function Dashboard() {
           </div>
         </>
       )}
+      <FloatingHelp isHidden={isTrainerPaneOpen} />
     </main>
   );
 }

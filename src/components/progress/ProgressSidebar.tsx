@@ -55,32 +55,23 @@ function formatStepDate(value: string | null, locale: string): string | null {
 
 export interface ProgressSidebarProps {
   items: readonly TrackedServiceItem[];
-  activeSubcategoryId: string | null;
   selectedNodeId: string | null;
-  statusFilter: ProgressStatusFilter;
-  onChangeStatusFilter: (filter: ProgressStatusFilter) => void;
-  onSelectSubcategoryBranch: (categoryId: string, subcategoryId: string) => void;
   onSelectItem: (item: TrackedServiceItem) => void;
-  onOpenTrainer: (item: TrackedServiceItem) => void;
   onChangeStepStatus: (stepId: string, nextStatus: UserStepStatus) => void;
 }
 
 export function ProgressSidebar({
   items,
-  activeSubcategoryId,
   selectedNodeId,
-  statusFilter,
-  onChangeStatusFilter,
-  onSelectSubcategoryBranch,
   onSelectItem,
-  onOpenTrainer,
   onChangeStepStatus,
 }: ProgressSidebarProps) {
   const { t } = useTranslation();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const [cabinetTab, setCabinetTab] = useState<CabinetTab>('services');
-  const [openSubcategoryIds, setOpenSubcategoryIds] = useState<
-    ReadonlySet<string>
+  // Both groups are open at first; the user can close them.
+  const [closedGroups, setClosedGroups] = useState<
+    ReadonlySet<'in_progress' | 'completed'>
   >(() => new Set());
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const { user } = useAuth();
@@ -91,49 +82,152 @@ export function ProgressSidebar({
     wasNudgeDismissed(userId),
   );
 
-  const inProgressCount = useMemo(
-    () => items.filter((item) => item.status === 'in_progress').length,
-    [items],
-  );
-  const completedCount = useMemo(
-    () => items.filter((item) => item.status === 'completed').length,
-    [items],
-  );
-  const visibleItems = useMemo(() => {
-    if (statusFilter === 'all') return items;
-    return items.filter((item) => item.status === statusFilter);
-  }, [items, statusFilter]);
-
-  const groupedSubcategories = useMemo(() => {
-    const groupsMap = new Map<
-      string,
+  const groups = useMemo(() => {
+    // Newest first; services without a date go last.
+    const sorted = [...items].sort((a, b) =>
+      (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''),
+    );
+    return [
       {
-        subcategory: ServiceSubcategory;
-        items: TrackedServiceItem[];
-      }
-    >();
+        key: 'in_progress' as const,
+        labelKey: 'map.status.inProgress' as const,
+        items: sorted.filter((item) => item.status === 'in_progress'),
+      },
+      {
+        key: 'completed' as const,
+        labelKey: 'map.status.completed' as const,
+        items: sorted.filter((item) => item.status === 'completed'),
+      },
+    ];
+  }, [items]);
 
-    for (const item of visibleItems) {
-      const existing = groupsMap.get(item.subcategory.id);
-      if (existing) {
-        existing.items.push(item);
-      } else {
-        groupsMap.set(item.subcategory.id, {
-          subcategory: item.subcategory,
-          items: [item],
-        });
-      }
-    }
+  const renderCard = (item: TrackedServiceItem) => {
+      const isSelected =
+        selectedNodeId === item.service.id;
+      const isCompleted = item.status === 'completed';
+      const formattedDate = formatStepDate(
+        item.updatedAt,
+        i18n.language,
+      );
+      const statusStyle =
+        SERVICE_STATUS_STYLES[item.status];
 
-    for (const group of groupsMap.values()) {
-      group.items.sort((a, b) => {
-        if (a.status === b.status) return 0;
-        return a.status === 'in_progress' ? -1 : 1;
-      });
-    }
+      const cardClass = isCompleted
+        ? isSelected
+          ? 'border-[var(--edge-active)] bg-teal-ink text-surface ring-2 ring-[var(--edge-active)] ring-offset-2 ring-offset-surface shadow-[0_4px_14px_-4px_var(--edge-active-halo)]'
+          : 'border-teal-ink/80 bg-teal-ink/75 text-surface hover:border-teal-ink hover:bg-teal-ink/90'
+        : isSelected
+          ? 'border-[var(--edge-active)] bg-background/35 text-emerald-ink ring-2 ring-[var(--edge-active)] ring-offset-2 ring-offset-surface shadow-[0_4px_14px_-6px_var(--edge-active-halo)]'
+          : 'border-teal-ink/20 bg-background/20 text-emerald-ink hover:border-teal-ink/35 hover:bg-background/30';
 
-    return Array.from(groupsMap.values());
-  }, [visibleItems]);
+    return (
+        <li key={item.service.id}>
+          <div
+            className={`flex w-full flex-col rounded-2xl border transition-all duration-150 ${cardClass}`}
+          >
+            <div className="flex items-stretch">
+            <div className="flex shrink-0 items-start py-3 pl-3">
+              <button
+                type="button"
+                onClick={() =>
+                  onChangeStepStatus(
+                    item.service.id,
+                    isCompleted
+                      ? 'in_progress'
+                      : 'completed',
+                  )
+                }
+                aria-pressed={isCompleted}
+                aria-label={
+                  isCompleted
+                    ? t('map.details.moveToInProgress')
+                    : t('map.details.markCompleted')
+                }
+                title={
+                  isCompleted
+                    ? t('map.details.moveToInProgress')
+                    : t('map.details.markCompleted')
+                }
+                className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
+                  isCompleted
+                    ? 'border-background bg-background text-emerald-ink hover:bg-surface'
+                    : 'border-teal-ink/45 bg-surface/80 text-transparent hover:border-teal-ink hover:bg-background/35 hover:text-teal-ink'
+                }`}
+              >
+                <Check
+                  size={13}
+                  strokeWidth={isCompleted ? 2.5 : 2.25}
+                  aria-hidden="true"
+                />
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id={`progress-card-${item.service.id}`}
+              onClick={() => onSelectItem(item)}
+              aria-pressed={isSelected}
+              className="flex min-w-0 flex-1 cursor-pointer flex-col rounded-r-2xl py-3 pl-2.5 pr-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                    isCompleted
+                      ? 'border-background/85 bg-background/90 text-emerald-ink'
+                      : statusStyle.chip
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 rounded-full bg-teal-ink"
+                  />
+                  {t(statusStyle.labelKey)}
+                </span>
+
+                {formattedDate && (
+                  <span
+                    className={`inline-flex items-center gap-1 text-[10.5px] font-medium ${
+                      isCompleted
+                        ? 'text-surface/80'
+                        : 'text-foreground/55'
+                    }`}
+                  >
+                    <Clock
+                      size={10}
+                      {...ICON_STROKE}
+                      aria-hidden="true"
+                    />
+                    <span>{formattedDate}</span>
+                  </span>
+                )}
+              </div>
+
+              <span
+                className={`mt-2 line-clamp-2 text-[13px] font-semibold leading-snug ${
+                  isCompleted
+                    ? isSelected
+                      ? 'text-surface/90 line-through decoration-background/80 decoration-[1.5px]'
+                      : 'text-surface/75 line-through decoration-background/70 decoration-[1.5px]'
+                    : 'text-emerald-ink'
+                }`}
+              >
+                {item.service.title}
+              </span>
+              <span
+                className={`mt-1 truncate text-[10.5px] font-medium ${
+                  isCompleted
+                    ? 'text-surface/70'
+                    : 'text-foreground/55'
+                }`}
+              >
+                {item.subcategory.title}
+              </span>
+            </button>
+            </div>
+          </div>
+        </li>
+    );
+  };
 
   return (
     <aside
@@ -227,139 +321,50 @@ export function ProgressSidebar({
 
         {cabinetTab === 'services' ? (
           <div className="flex flex-col px-3.5 pb-3.5 pt-3">
-            <div
-              role="group"
-              aria-label={t('progress.filters.aria')}
-              className="mb-3 flex flex-wrap items-center gap-1.5"
-            >
-              {(
-                [
-                  {
-                    key: 'all' as const,
-                    label: t('progress.filters.all'),
-                    count: items.length,
-                  },
-                  {
-                    key: 'in_progress' as const,
-                    label: t('map.status.inProgress'),
-                    count: inProgressCount,
-                  },
-                  {
-                    key: 'completed' as const,
-                    label: t('map.status.completed'),
-                    count: completedCount,
-                  },
-                ] as const
-              ).map((pill) => {
-                const active = statusFilter === pill.key;
-                return (
-                  <button
-                    key={pill.key}
-                    type="button"
-                    onClick={() => onChangeStatusFilter(pill.key)}
-                    aria-pressed={active}
-                    className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
-                      active
-                        ? 'border-teal-ink/35 bg-background/30 text-emerald-ink'
-                        : 'border-teal-ink/15 bg-background-soft text-foreground/70 hover:border-teal-ink/30 hover:text-emerald-ink'
-                    }`}
-                  >
-                    <span>{pill.label}</span>
-                    <span className="tabular-nums text-teal-ink">
-                      {pill.count}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {groupedSubcategories.length === 0 ? (
+            {items.length === 0 ? (
               <div className="rounded-2xl border border-teal-ink/10 bg-background-soft/80 p-4 text-center">
                 <p className="text-xs font-semibold text-emerald-ink">
-                  {items.length === 0
-                    ? t('progress.empty.title')
-                    : t('progress.empty.filteredTitle')}
+                  {t('progress.empty.title')}
                 </p>
                 <p className="mt-1 text-[11px] leading-relaxed text-foreground/65">
-                  {items.length === 0
-                    ? t('progress.empty.description')
-                    : t('progress.empty.filteredDescription')}
+                  {t('progress.empty.description')}
                 </p>
-                {items.length > 0 && statusFilter !== 'all' ? (
-                  <button
-                    type="button"
-                    onClick={() => onChangeStatusFilter('all')}
-                    className="mt-3 inline-flex cursor-pointer items-center gap-1 rounded-full border border-teal-ink/20 bg-surface px-3 py-1 text-[11px] font-semibold text-emerald-ink transition-colors hover:border-teal-ink/35"
-                  >
-                    {t('progress.filters.resetFilters')}
-                  </button>
-                ) : (
-                  <Link
-                    to="/map"
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-teal-ink/20 bg-teal-ink px-3.5 py-1.5 text-[11px] font-semibold text-surface transition-colors hover:bg-emerald-ink"
-                  >
-                    <Compass size={12} {...ICON_STROKE} aria-hidden="true" />
-                    <span>{t('progress.empty.openMap')}</span>
-                  </Link>
-                )}
+                <Link
+                  to="/map"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-teal-ink/20 bg-teal-ink px-3.5 py-1.5 text-[11px] font-semibold text-surface transition-colors hover:bg-emerald-ink"
+                >
+                  <Compass size={12} {...ICON_STROKE} aria-hidden="true" />
+                  <span>{t('progress.empty.openMap')}</span>
+                </Link>
               </div>
             ) : (
-              <ul className="flex max-h-[calc(100vh-17rem)] flex-col gap-1.5 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
-                {groupedSubcategories.map(({ subcategory, items: groupItems }) => {
-                  const SubIcon = subcategory.icon;
-                  const isOpen = openSubcategoryIds.has(subcategory.id);
-                  const hasSelectedCard = groupItems.some(
-                    (item) => item.service.id === selectedNodeId,
-                  );
-                  const isActiveBranch =
-                    activeSubcategoryId === subcategory.id || hasSelectedCard;
-
+              <div className="flex max-h-[calc(100vh-17rem)] flex-col gap-2 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
+                {groups.map((group) => {
+                  if (group.items.length === 0) return null;
+                  const isOpen = !closedGroups.has(group.key);
                   return (
-                    <li key={subcategory.id}>
+                    <section key={group.key}>
                       <button
                         type="button"
-                        onClick={() => {
-                          const willOpen = !isOpen;
-                          setOpenSubcategoryIds((current) => {
+                        onClick={() =>
+                          setClosedGroups((current) => {
                             const next = new Set(current);
-                            if (willOpen) {
-                              next.add(subcategory.id);
+                            if (next.has(group.key)) {
+                              next.delete(group.key);
                             } else {
-                              next.delete(subcategory.id);
+                              next.add(group.key);
                             }
                             return next;
-                          });
-                          if (willOpen && groupItems[0]) {
-                            onSelectSubcategoryBranch(
-                              groupItems[0].category.id,
-                              subcategory.id,
-                            );
-                          }
-                        }}
+                          })
+                        }
                         aria-expanded={isOpen}
-                        className={`flex w-full cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-2 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
-                          isActiveBranch
-                            ? 'border-teal-ink/25 bg-background/20 text-emerald-ink'
-                            : isOpen
-                              ? 'border-teal-ink/20 bg-surface text-emerald-ink'
-                              : 'border-teal-ink/10 bg-background-soft/75 text-foreground/80 hover:border-teal-ink/25 hover:bg-background-soft hover:text-emerald-ink'
-                        }`}
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-xl border border-teal-ink/10 bg-background-soft/75 px-2.5 py-2 text-left text-emerald-ink transition-colors duration-150 hover:border-teal-ink/25 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                       >
-                        <SubIcon
-                          size={16}
-                          {...ICON_STROKE}
-                          aria-hidden="true"
-                          className={`shrink-0 ${
-                            isActiveBranch || isOpen
-                              ? 'text-teal-ink'
-                              : 'text-foreground/60'
-                          }`}
-                        />
                         <span className="min-w-0 flex-1 truncate text-xs font-semibold">
-                          {subcategory.title}
+                          {t(group.labelKey)}
                         </span>
                         <span className="shrink-0 rounded-full border border-teal-ink/15 bg-surface px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-teal-ink">
-                          {groupItems.length}
+                          {group.items.length}
                         </span>
                         <ChevronDown
                           size={14}
@@ -374,7 +379,7 @@ export function ProgressSidebar({
                       <AnimatePresence initial={false}>
                         {isOpen && (
                           <motion.div
-                            key={`accordion-${subcategory.id}`}
+                            key={`group-${group.key}`}
                             initial={
                               prefersReducedMotion
                                 ? false
@@ -410,149 +415,16 @@ export function ProgressSidebar({
                             }
                             className="overflow-hidden"
                           >
-                            <ul className="flex flex-col gap-2 pb-1.5 pl-2 pr-1 pt-2">
-                              {groupItems.map((item) => {
-                                const isSelected =
-                                  selectedNodeId === item.service.id;
-                                const isCompleted = item.status === 'completed';
-                                const formattedDate = formatStepDate(
-                                  item.updatedAt,
-                                  i18n.language,
-                                );
-                                const statusStyle =
-                                  SERVICE_STATUS_STYLES[item.status];
-
-                                const cardClass = isCompleted
-                                  ? isSelected
-                                    ? 'border-[var(--edge-active)] bg-teal-ink text-surface ring-2 ring-[var(--edge-active)] ring-offset-2 ring-offset-surface shadow-[0_4px_14px_-4px_var(--edge-active-halo)]'
-                                    : 'border-teal-ink/80 bg-teal-ink/75 text-surface hover:border-teal-ink hover:bg-teal-ink/90'
-                                  : isSelected
-                                    ? 'border-[var(--edge-active)] bg-background/35 text-emerald-ink ring-2 ring-[var(--edge-active)] ring-offset-2 ring-offset-surface shadow-[0_4px_14px_-6px_var(--edge-active-halo)]'
-                                    : 'border-teal-ink/20 bg-background/20 text-emerald-ink hover:border-teal-ink/35 hover:bg-background/30';
-
-                                return (
-                                  <li key={item.service.id}>
-                                    <div
-                                      className={`flex w-full flex-col rounded-2xl border transition-all duration-150 ${cardClass}`}
-                                    >
-                                      <div className="flex items-stretch">
-                                      <div className="flex shrink-0 items-start py-3 pl-3">
-                                        <button
-                                          type="button"
-                                          onClick={() =>
-                                            onChangeStepStatus(
-                                              item.service.id,
-                                              isCompleted
-                                                ? 'in_progress'
-                                                : 'completed',
-                                            )
-                                          }
-                                          aria-pressed={isCompleted}
-                                          aria-label={
-                                            isCompleted
-                                              ? t('map.details.moveToInProgress')
-                                              : t('map.details.markCompleted')
-                                          }
-                                          title={
-                                            isCompleted
-                                              ? t('map.details.moveToInProgress')
-                                              : t('map.details.markCompleted')
-                                          }
-                                          className={`flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
-                                            isCompleted
-                                              ? 'border-background bg-background text-emerald-ink hover:bg-surface'
-                                              : 'border-teal-ink/45 bg-surface/80 text-transparent hover:border-teal-ink hover:bg-background/35 hover:text-teal-ink'
-                                          }`}
-                                        >
-                                          <Check
-                                            size={13}
-                                            strokeWidth={isCompleted ? 2.5 : 2.25}
-                                            aria-hidden="true"
-                                          />
-                                        </button>
-                                      </div>
-
-                                      <button
-                                        type="button"
-                                        id={`progress-card-${item.service.id}`}
-                                        onClick={() => onSelectItem(item)}
-                                        aria-pressed={isSelected}
-                                        className="flex min-w-0 flex-1 cursor-pointer flex-col rounded-r-2xl py-3 pl-2.5 pr-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
-                                      >
-                                        <div className="flex items-center justify-between gap-2">
-                                          <span
-                                            className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
-                                              isCompleted
-                                                ? 'border-background/85 bg-background/90 text-emerald-ink'
-                                                : statusStyle.chip
-                                            }`}
-                                          >
-                                            <span
-                                              aria-hidden="true"
-                                              className="h-1.5 w-1.5 rounded-full bg-teal-ink"
-                                            />
-                                            {t(statusStyle.labelKey)}
-                                          </span>
-
-                                          {formattedDate && (
-                                            <span
-                                              className={`inline-flex items-center gap-1 text-[10.5px] font-medium ${
-                                                isCompleted
-                                                  ? 'text-surface/80'
-                                                  : 'text-foreground/55'
-                                              }`}
-                                            >
-                                              <Clock
-                                                size={10}
-                                                {...ICON_STROKE}
-                                                aria-hidden="true"
-                                              />
-                                              <span>{formattedDate}</span>
-                                            </span>
-                                          )}
-                                        </div>
-
-                                        <span
-                                          className={`mt-2 line-clamp-2 text-[13px] font-semibold leading-snug ${
-                                            isCompleted
-                                              ? isSelected
-                                                ? 'text-surface/90 line-through decoration-background/80 decoration-[1.5px]'
-                                                : 'text-surface/75 line-through decoration-background/70 decoration-[1.5px]'
-                                              : 'text-emerald-ink'
-                                          }`}
-                                        >
-                                          {item.service.title}
-                                        </span>
-                                      </button>
-                                      </div>
-
-                                      <button
-                                        type="button"
-                                        onClick={() => onOpenTrainer(item)}
-                                        className="mx-3 mb-3 inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-full border border-teal-ink/20 bg-surface/90 px-3 py-1 text-[11px] font-semibold text-teal-ink transition-colors duration-150 hover:border-teal-ink/40 hover:text-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
-                                      >
-                                        <img
-                                          src="/kompi-search.webp"
-                                          alt=""
-                                          draggable={false}
-                                          className="h-5 w-5 shrink-0 object-contain"
-                                        />
-                                        <span className="truncate">
-                                          {t('trainer.card.button')}
-                                        </span>
-                                      </button>
-                                    </div>
-                                  </li>
-                                );
-                              })}
+                            <ul className="flex flex-col gap-2 pb-1.5 pt-2">
+                              {group.items.map(renderCard)}
                             </ul>
                           </motion.div>
                         )}
                       </AnimatePresence>
-                    </li>
+                    </section>
                   );
                 })}
-              </ul>
+              </div>
             )}
           </div>
         ) : (

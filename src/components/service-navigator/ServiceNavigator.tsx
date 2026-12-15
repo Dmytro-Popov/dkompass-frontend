@@ -7,7 +7,6 @@ import {
   Info,
   MousePointerClick,
   RotateCcw,
-  Route,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -62,6 +61,7 @@ import {
 import { useIsMobile } from "./useIsMobile";
 import { fetchFlowList, type FlowSummary } from "../../api/flowApi";
 import { FlowPanel } from "../flows/FlowPanel";
+import { FlowsMenu } from "../flows/FlowsMenu";
 import { HelpChatPanel } from "../flows/HelpChatPanel";
 
 export interface ServiceNavigatorProps {
@@ -331,8 +331,19 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
         });
 
         const targetServiceId = serviceParamRef.current;
-        const deepLinked = targetServiceId
-          ? findServiceLocation(nextCategories, targetServiceId)
+        // The link may carry a node id or a database id (from the help chat).
+        const deepLinkedNodeId = targetServiceId
+          ? (nextCategories
+              .flatMap((category) => category.subcategories)
+              .flatMap((subcategory) => subcategory.nodes)
+              .find(
+                (node) =>
+                  node.id === targetServiceId ||
+                  node.mongoId === targetServiceId,
+              )?.id ?? targetServiceId)
+          : null;
+        const deepLinked = deepLinkedNodeId
+          ? findServiceLocation(nextCategories, deepLinkedNodeId)
           : null;
 
         if (deepLinked) {
@@ -663,9 +674,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     // Keep the category list visible, so the user can see other categories exist.
     setIsSidebarPinned(true);
     openSidebarAccordion(categoryId);
-    if (!isWideDesktop()) {
-      setIsDetailsSidebarOpen(false);
-    }
+    // On a wide screen the right panel opens together with the choice.
+    setIsDetailsSidebarOpen(isWideDesktop());
     if (isAuthenticated && token) {
       void saveNavigationSelection(token, categoryId, null).catch(
         (error: unknown) => {
@@ -734,6 +744,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     setExpandedGroupIds([]);
     setSelectedNodeId(null);
     setIsMobileInfoOpen(false);
+    if (isWideDesktop()) setIsDetailsSidebarOpen(true);
     if (isAuthenticated && token) {
       void saveNavigationSelection(token, nextCategoryId, subcategoryId).catch(
         (error: unknown) => {
@@ -753,7 +764,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     setExpandedGroupIds([]);
     setSelectedNodeId(null);
     setExpandedSidebarCategoryIds([]);
-    setIsDetailsSidebarOpen(false);
+    setIsDetailsSidebarOpen(isWideDesktop());
     setIsMobileInfoOpen(false);
   };
 
@@ -852,6 +863,22 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     setActiveFlowKey(flowKey);
     setRightPanel("flow");
   };
+
+  // A link like /map?flow=<key> (from the help chat on the profile page).
+  const flowParam = searchParams.get("flow");
+  useEffect(() => {
+    if (!flowParam) return;
+    openFlow(flowParam);
+    setSearchParams(
+      (currentParams) => {
+        const nextParams = new URLSearchParams(currentParams);
+        nextParams.delete("flow");
+        return nextParams;
+      },
+      { replace: true },
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [flowParam]);
 
   const openHelp = () => {
     setIsHelpStarted(true);
@@ -1202,7 +1229,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
 
               <div className="relative flex min-w-0 flex-1 flex-col">
                 {categories.length > 0 && (
-                  <div className="absolute right-0 top-0 z-30 hidden w-72 lg:block xl:w-80">
+                  <div className="absolute right-0 top-0 z-[36] hidden w-72 lg:block xl:w-80">
                     <ServiceSearch
                       categories={categories}
                       onSelect={handleSearchSelect}
@@ -1257,46 +1284,6 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                     <div className="min-w-0 flex-1">
                       {selectedSubcategory && treeLayout ? (
                         <div className="flex flex-col">
-                          {flowsForSubcategory.length > 0 && (
-                            <div
-                              role="group"
-                              aria-label={t("flows.banner.label")}
-                              className="mb-4 flex gap-3 overflow-x-auto pb-1"
-                            >
-                              {flowsForSubcategory.map((flow) => {
-                                const isOpen =
-                                  rightPanel === "flow" &&
-                                  activeFlowKey === flow.key;
-                                return (
-                                  <button
-                                    key={flow.key}
-                                    type="button"
-                                    onClick={() => openFlow(flow.key)}
-                                    aria-pressed={isOpen}
-                                    className={`flex min-w-64 flex-1 cursor-pointer items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
-                                      isOpen
-                                        ? "border-teal-ink bg-teal-ink/10"
-                                        : "border-teal-ink/20 bg-teal-ink/5 hover:bg-teal-ink/10"
-                                    }`}
-                                  >
-                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-ink/10 text-teal-ink">
-                                      <Route size={16} aria-hidden="true" />
-                                    </span>
-                                    <span className="min-w-0 flex-1">
-                                      <span className="block text-[11px] font-semibold uppercase tracking-wide text-teal-ink/70">
-                                        {startedFlowKeys.includes(flow.key)
-                                          ? t("flows.banner.continue")
-                                          : t("flows.banner.label")}
-                                      </span>
-                                      <span className="line-clamp-2 text-sm font-semibold leading-snug text-emerald-ink">
-                                        {flow.title}
-                                      </span>
-                                    </span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          )}
                           <div className="relative overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
                             <DesktopServiceTree
                               category={selectedSubcategory}
@@ -1307,18 +1294,28 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                               expandedGroupIds={expandedGroupIds}
                               groupStats={groupStats}
                               onSelectNode={handleSelectNode}
+                              topLeft={
+                                <FlowsMenu
+                                  flows={flowsForSubcategory}
+                                  startedFlowKeys={startedFlowKeys}
+                                  openFlowKey={
+                                    rightPanel === "flow" ? activeFlowKey : null
+                                  }
+                                  onOpenFlow={openFlow}
+                                />
+                              }
                             />
+                            <p className="pointer-events-none absolute bottom-3 left-3 z-20 flex items-center gap-2 rounded-full border border-teal-ink/10 bg-surface/90 px-3 py-1.5 text-xs font-medium text-foreground/60 backdrop-blur-sm">
+                              <MousePointerClick
+                                size={14}
+                                {...ICON_STROKE}
+                                aria-hidden="true"
+                                className="text-teal-ink/70"
+                              />
+                              {t("map.navigator.selectStepHint")}
+                            </p>
                           </div>
 
-                          <p className="mt-3 flex items-center gap-2 text-xs font-medium text-foreground/55">
-                            <MousePointerClick
-                              size={14}
-                              {...ICON_STROKE}
-                              aria-hidden="true"
-                              className="text-teal-ink/70"
-                            />
-                            {t("map.navigator.selectStepHint")}
-                          </p>
                         </div>
                       ) : selectedCategory && situationTreeLayout ? (
                         <div className="flex flex-col">
@@ -1348,7 +1345,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                         key={flowKey}
                         className={
                           rightPanel === "flow" && activeFlowKey === flowKey
-                            ? "sticky top-[88px] w-[22rem] shrink-0 self-start lg:w-[26rem]"
+                            ? "w-[22rem] shrink-0 self-stretch lg:w-[26rem]"
                             : "hidden"
                         }
                       >
@@ -1378,8 +1375,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                             : "hidden"
                         }
                       >
-                        {/* Not taller than the tree column next to it (but never tiny). */}
-                        <div className="sticky top-[88px] flex min-h-[22rem] max-h-[min(calc(100dvh-112px),100%)] flex-col">
+                        {/* Same height as the tree field next to it. */}
+                        <div className="flex h-full min-h-[480px] flex-col">
                         <HelpChatPanel
                           onClose={() => setRightPanel("details")}
                           initialQuestion={helpQuestion}
@@ -1400,6 +1397,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                       }
                     >
                       <DesktopDetailsSidebar
+                        onOpenHelp={openHelp}
                         backAction={
                           returnToFlow &&
                           rightPanel === "details" &&

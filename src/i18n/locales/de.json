@@ -683,6 +683,9 @@
       "done": "Leistung ist erledigt",
       "loginToTrack": "Melden Sie sich an, um Leistungen zu verfolgen.",
       "backToGuide": "Zurück zur Anleitung"
+    },
+    "menu": {
+      "button": "Fertige Abläufe"
     }
   },
   "help": {
@@ -713,6 +716,10 @@
       "marriage": "Ich möchte heiraten",
       "child": "Kind, Kita und Schule",
       "citizenship": "Ich möchte die deutsche Staatsangehörigkeit"
+    },
+    "hint": {
+      "title": "Brauchen Sie Hilfe?",
+      "action": "Ich helfe Ihnen, die passende Leistung zu finden."
     }
   }
 }
