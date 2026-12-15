@@ -85,6 +85,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     if (!token) throw new Error('Not signed in');
 
     await deleteProfile(token);
+    // A cleared profile means the starting state: German is the default.
+    void i18n.changeLanguage('de');
     setStored({ ownerId: userId, profile: EMPTY_PROFILE });
   }
 

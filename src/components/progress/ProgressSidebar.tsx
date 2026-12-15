@@ -61,6 +61,7 @@ export interface ProgressSidebarProps {
   onChangeStatusFilter: (filter: ProgressStatusFilter) => void;
   onSelectSubcategoryBranch: (categoryId: string, subcategoryId: string) => void;
   onSelectItem: (item: TrackedServiceItem) => void;
+  onOpenTrainer: (item: TrackedServiceItem) => void;
   onChangeStepStatus: (stepId: string, nextStatus: UserStepStatus) => void;
 }
 
@@ -72,6 +73,7 @@ export function ProgressSidebar({
   onChangeStatusFilter,
   onSelectSubcategoryBranch,
   onSelectItem,
+  onOpenTrainer,
   onChangeStepStatus,
 }: ProgressSidebarProps) {
   const { t } = useTranslation();
@@ -431,8 +433,9 @@ export function ProgressSidebar({
                                 return (
                                   <li key={item.service.id}>
                                     <div
-                                      className={`flex w-full items-stretch rounded-2xl border transition-all duration-150 ${cardClass}`}
+                                      className={`flex w-full flex-col rounded-2xl border transition-all duration-150 ${cardClass}`}
                                     >
+                                      <div className="flex items-stretch">
                                       <div className="flex shrink-0 items-start py-3 pl-3">
                                         <button
                                           type="button"
@@ -519,6 +522,23 @@ export function ProgressSidebar({
                                           }`}
                                         >
                                           {item.service.title}
+                                        </span>
+                                      </button>
+                                      </div>
+
+                                      <button
+                                        type="button"
+                                        onClick={() => onOpenTrainer(item)}
+                                        className="mx-3 mb-3 inline-flex min-h-8 cursor-pointer items-center gap-2 rounded-full border border-teal-ink/20 bg-surface/90 px-3 py-1 text-[11px] font-semibold text-teal-ink transition-colors duration-150 hover:border-teal-ink/40 hover:text-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                                      >
+                                        <img
+                                          src="/kompi-search.webp"
+                                          alt=""
+                                          draggable={false}
+                                          className="h-5 w-5 shrink-0 object-contain"
+                                        />
+                                        <span className="truncate">
+                                          {t('trainer.card.button')}
                                         </span>
                                       </button>
                                     </div>
