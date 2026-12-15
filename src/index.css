@@ -580,6 +580,30 @@
   }
 }
 
+@utility landing-visual-float-down {
+  transition:
+    translate 320ms var(--ease-out),
+    scale 320ms var(--ease-out),
+    box-shadow 320ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      translate: 0 10px;
+      scale: 1.015;
+      box-shadow: 0 24px 50px color-mix(in srgb, var(--shadow-ink) 18%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: box-shadow 180ms ease;
+
+    &:hover {
+      translate: none;
+      scale: none;
+    }
+  }
+}
+
 @utility landing-arrow-nudge {
   transition: translate 180ms var(--ease-out);
 
