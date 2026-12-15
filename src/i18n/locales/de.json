@@ -211,6 +211,7 @@
       "markNotCompleted": "Als nicht erledigt markieren",
       "markCompleted": "Als erledigt markieren",
       "startWorking": "In Bearbeitung nehmen",
+      "addToCabinet": "Zu meinem Bereich hinzufügen",
       "removeFromInProgress": "Aus Bearbeitung entfernen",
       "openInCabinet": "Zu meinem Bereich",
       "moveToInProgress": "Zurück in Bearbeitung",

@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
-  Check,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
@@ -1100,7 +1099,7 @@ export function DesktopDetailsSidebar({
                 status === "pending" ? "in_progress" : "not_started";
               const collapsedLabel =
                 status === "pending"
-                  ? t("map.details.startWorking")
+                  ? t("map.details.addToCabinet")
                   : status === "in_progress"
                     ? t("map.details.openInCabinet")
                     : t("map.details.markNotCompleted");
@@ -1169,32 +1168,18 @@ export function DesktopDetailsSidebar({
           ) : (
             <div className="flex shrink-0 flex-col gap-2 bg-surface px-5 py-3.5">
               {status === "pending" && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => onChangeStepStatus(node, "in_progress")}
-                    className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-teal-ink/20 bg-background/25 px-5 py-2.5 text-sm font-semibold text-emerald-ink transition-all duration-150 hover:bg-background/40 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
-                  >
-                    <Play
-                      size={ICON_SIZE.sm}
-                      {...ICON_STROKE}
-                      aria-hidden="true"
-                    />
-                    <span>{t("map.details.startWorking")}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onChangeStepStatus(node, "completed")}
-                    className="flex min-h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-teal-ink/20 bg-background/25 px-5 py-2 text-sm font-semibold text-emerald-ink transition-all duration-150 hover:bg-background/40 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
-                  >
-                    <Check
-                      size={ICON_SIZE.sm}
-                      {...ICON_STROKE}
-                      aria-hidden="true"
-                    />
-                    <span>{t("map.details.markCompleted")}</span>
-                  </button>
-                </>
+                <button
+                  type="button"
+                  onClick={() => onChangeStepStatus(node, "in_progress")}
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-teal-ink/20 bg-background/25 px-5 py-2.5 text-sm font-semibold text-emerald-ink transition-all duration-150 hover:bg-background/40 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                >
+                  <Play
+                    size={ICON_SIZE.sm}
+                    {...ICON_STROKE}
+                    aria-hidden="true"
+                  />
+                  <span>{t("map.details.addToCabinet")}</span>
+                </button>
               )}
               {status === "in_progress" && (
                 <>
