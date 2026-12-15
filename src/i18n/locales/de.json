@@ -695,11 +695,23 @@
       "placeholder": "Beschreiben Sie, was Sie brauchen …",
       "send": "Senden",
       "close": "Chat schließen",
-      "notConnected": "Dieser Chat ist noch nicht mit der Suche verbunden. Nutzen Sie bis dahin das Suchfeld oben.",
-      "disclaimer": "KI kann Fehler machen. Prüfen Sie die Angaben in den amtlichen Quellen."
+      "disclaimer": "KI kann Fehler machen. Prüfen Sie die Angaben in den amtlichen Quellen.",
+      "faqTitle": "Häufige Fragen",
+      "guide": "Ablauf",
+      "thinking": "Kompi denkt nach …",
+      "error": "Kompi ist gerade nicht erreichbar. Versuchen Sie es später noch einmal oder nutzen Sie das Suchfeld oben.",
+      "errorBusy": "Zu viele Anfragen. Bitte warten Sie einige Minuten."
     },
     "search": {
       "ask": "Kompi fragen"
+    },
+    "faq": {
+      "moved": "Ich bin gerade umgezogen",
+      "permit": "Ich brauche eine Aufenthaltserlaubnis",
+      "job": "Ich habe meine Arbeit verloren",
+      "marriage": "Ich möchte heiraten",
+      "child": "Kind, Kita und Schule",
+      "citizenship": "Ich möchte die deutsche Staatsangehörigkeit"
     }
   }
 }
