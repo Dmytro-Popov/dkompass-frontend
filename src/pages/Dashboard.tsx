@@ -898,7 +898,8 @@ export function Dashboard() {
             aria-label={t('map.navigator.home')}
             className="group flex min-h-11 items-center gap-2 justify-self-start rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:gap-3"
           >
-            <BrandLogo />
+            {/* <BrandLogo /> */}
+            <img src="/public/logo.png" width={200} alt="logo" />
             <span className="flex items-baseline gap-2">
               <span
                 className={`hidden h-3.5 w-px self-center bg-teal-ink/15 sm:block ${

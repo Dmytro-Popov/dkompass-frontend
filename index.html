@@ -2,10 +2,23 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any" />
-    <link rel="icon" href="/favicon.ico?v=2" sizes="48x48" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/favicon-96x96.png?v=3"
+      sizes="96x96"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+    <link rel="shortcut icon" href="/favicon.ico?v=3" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="/apple-touch-icon.png?v=3"
+    />
+    <meta name="apple-mobile-web-app-title" content="DKompass" />
+    <link rel="manifest" href="/site.webmanifest?v=3" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dkompass | Your service map</title>
+    <title>DKompass | Your service map</title>
     <meta
       name="description"
       content="dkompass guides you through relocation steps and essential services in Germany."
@@ -18,16 +31,16 @@
     />
     <script>
       try {
-        var pref = localStorage.getItem('dkompass.theme');
+        var pref = localStorage.getItem("dkompass.theme");
         var isDark =
-          pref === 'dark' ||
-          ((pref === null || pref === 'system') &&
+          pref === "dark" ||
+          ((pref === null || pref === "system") &&
             window.matchMedia &&
-            window.matchMedia('(prefers-color-scheme: dark)').matches);
+            window.matchMedia("(prefers-color-scheme: dark)").matches);
         var root = document.documentElement;
-        root.classList.toggle('dark', isDark);
-        root.dataset.theme = isDark ? 'dark' : 'light';
-        root.style.colorScheme = isDark ? 'dark' : 'light';
+        root.classList.toggle("dark", isDark);
+        root.dataset.theme = isDark ? "dark" : "light";
+        root.style.colorScheme = isDark ? "dark" : "light";
       } catch (_) {}
     </script>
   </head>
