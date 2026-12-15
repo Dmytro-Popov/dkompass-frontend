@@ -992,7 +992,7 @@ function WhyFolderPanelContent({
     : 'bg-teal-ink text-surface hover:bg-emerald-ink';
 
   return (
-    <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
+    <div className="why-panel-grid grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
       {/* Left column: feature story, bullets & CTA */}
       <div className="lg:col-span-7">
         <div
@@ -1003,18 +1003,18 @@ function WhyFolderPanelContent({
         </div>
 
         <h3
-          className={`mt-3 text-2xl leading-[1.12] font-extrabold tracking-tight sm:text-3xl lg:text-[2.35rem] ${headingClass}`}
+          className={`why-panel-heading mt-3 text-2xl leading-[1.12] font-extrabold tracking-tight sm:text-3xl lg:text-[2.35rem] ${headingClass}`}
         >
           {t(`landing.why.cards.${card.key}.tagline`)}
         </h3>
 
         <p
-          className={`mt-4 max-w-xl text-sm leading-relaxed sm:text-base ${descriptionClass}`}
+          className={`why-panel-desc mt-4 max-w-xl text-sm leading-relaxed sm:text-base ${descriptionClass}`}
         >
           {t(`landing.why.cards.${card.key}.description`)}
         </p>
 
-        <ul className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <ul className="why-panel-bullets mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {bullets.map((bullet) => (
             <li
               key={bullet}
@@ -1030,7 +1030,7 @@ function WhyFolderPanelContent({
           ))}
         </ul>
 
-        <div className="mt-8">
+        <div className="why-panel-cta mt-8">
           {isSizer ? (
             <span
               className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold ${ctaClass}`}
@@ -1053,7 +1053,7 @@ function WhyFolderPanelContent({
       {/* Right column: contrasting rounded visual preview frame */}
       <div className="lg:col-span-5">
         <div
-          className={`relative flex aspect-[4/3.6] w-full flex-col items-center justify-center overflow-hidden rounded-[1.5rem] p-6 text-center shadow-[0_14px_34px_color-mix(in_srgb,var(--shadow-ink)_16%,transparent)] sm:aspect-[4/3.6] sm:p-8 ${card.visualCardClass}`}
+          className={`why-visual-card relative flex aspect-[4/3.6] w-full flex-col items-center justify-center overflow-hidden rounded-[1.5rem] p-6 text-center shadow-[0_14px_34px_color-mix(in_srgb,var(--shadow-ink)_16%,transparent)] sm:aspect-[4/3.6] sm:p-8 ${card.visualCardClass}`}
         >
           {/* Decorative brand-token geometric accents */}
           <div
@@ -1177,7 +1177,7 @@ function WhyFoldersSection() {
   return (
     <section
       id="why-dkompass"
-      className="scroll-mt-24 bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-10 xl:px-14"
+      className="why-section scroll-mt-24 bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-10 xl:px-14"
     >
       <div className="mx-auto max-w-[92rem]">
         <motion.div
@@ -1187,10 +1187,10 @@ function WhyFoldersSection() {
           <span className="inline-flex items-center rounded-full border border-teal-ink/15 bg-mint-soft/75 px-3.5 py-1 text-xs font-bold tracking-wider text-teal-ink uppercase">
             {t('landing.why.eyebrow')}
           </span>
-          <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-4xl">
+          <h2 className="why-section-title mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-4xl">
             {t('landing.why.title')}
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
+          <p className="why-section-desc mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
             {t('landing.why.description')}
           </p>
         </motion.div>
@@ -1198,7 +1198,7 @@ function WhyFoldersSection() {
         {/* Stacked File-Folder Showcase */}
         <motion.div
           {...getRevealMotion(shouldReduceMotion, 0.06, 0.1)}
-          className="mt-12"
+          className="why-showcase mt-12"
         >
           {/* Top 4 folder tabs inset past the top corner radii + concave fillets */}
           <LayoutGroup id="why-folder-tabs">
@@ -1283,7 +1283,7 @@ function WhyFoldersSection() {
             role="tabpanel"
             id={`why-folder-panel-${activeCard.key}`}
             aria-labelledby={`why-folder-tab-${activeCard.key}`}
-            className={`relative z-10 overflow-hidden rounded-xl p-6 shadow-[0_24px_60px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)] transition-colors duration-200 ease-[var(--ease-out)] sm:rounded-[1.25rem] sm:p-10 lg:p-12 ${activeCard.surfaceClass}`}
+            className={`why-panel relative z-10 overflow-hidden rounded-xl p-6 shadow-[0_24px_60px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)] transition-colors duration-200 ease-[var(--ease-out)] sm:rounded-[1.25rem] sm:p-10 lg:p-12 ${activeCard.surfaceClass}`}
           >
             <div className="grid">
               {WHY_CARDS.map((card) => (
@@ -2104,16 +2104,6 @@ export function LandingPage() {
                 aria-label="Footer navigation"
                 className="flex flex-wrap items-center gap-4 text-sm font-semibold text-emerald-ink"
               >
-                <a
-                  href="#why-dkompass"
-                  onClick={(event) => {
-                    event.preventDefault();
-                    scrollTo('#why-dkompass');
-                  }}
-                  className="rounded-full py-1 landing-press hover:text-teal-ink focus-ink"
-                >
-                  {t('landing.footer.about')}
-                </a>
                 <a
                   href="#datenschutz"
                   onClick={(event) => event.preventDefault()}
