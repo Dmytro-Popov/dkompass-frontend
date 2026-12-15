@@ -685,6 +685,26 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
       setExpandedSidebarCategoryIds((current) =>
         current.filter((id) => id !== categoryId),
       );
+      if (categoryId === selectedCategoryId && selectedSubcategoryId !== null) {
+        setRightPanel("details");
+        setSelectedSubcategoryId(null);
+        setExpandedGroupIds([]);
+        setSelectedNodeId(null);
+        setIsMobileInfoOpen(false);
+        if (!isWideDesktop()) {
+          setIsDetailsSidebarOpen(false);
+        }
+        if (isAuthenticated && token) {
+          void saveNavigationSelection(token, categoryId, null).catch(
+            (error: unknown) => {
+              if (error instanceof ProgressApiError && error.status === 401) {
+                logoutRef.current();
+                setProgressSaveError(i18n.t("auth.errors.sessionExpired"));
+              }
+            },
+          );
+        }
+      }
       return;
     }
 
