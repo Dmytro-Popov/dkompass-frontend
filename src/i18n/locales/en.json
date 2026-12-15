@@ -695,11 +695,23 @@
       "placeholder": "Describe what you need…",
       "send": "Send",
       "close": "Close chat",
-      "notConnected": "This chat is not connected to the search yet. For now, please use the search field at the top.",
-      "disclaimer": "AI can make mistakes. Check the information in the official sources."
+      "disclaimer": "AI can make mistakes. Check the information in the official sources.",
+      "faqTitle": "Common questions",
+      "guide": "Guide",
+      "thinking": "Kompi is thinking…",
+      "error": "Kompi is not available right now. Try again later or use the search field at the top.",
+      "errorBusy": "Too many requests. Please wait a few minutes."
     },
     "search": {
       "ask": "Ask Kompi"
+    },
+    "faq": {
+      "moved": "I just moved",
+      "permit": "I need a residence permit",
+      "job": "I lost my job",
+      "marriage": "I want to get married",
+      "child": "Child, daycare and school",
+      "citizenship": "I want German citizenship"
     }
   }
 }
