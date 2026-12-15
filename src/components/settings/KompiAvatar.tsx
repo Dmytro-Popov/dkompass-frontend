@@ -3,16 +3,18 @@ import { useTranslation } from 'react-i18next';
 
 interface KompiAvatarProps {
   size: number;
+  // Image to show instead of the default Kompi.
+  src?: string;
 }
 
 // Kompi is a placeholder image for now: the final character comes later.
-export function KompiAvatar({ size }: KompiAvatarProps) {
+export function KompiAvatar({ size, src = '/kompi-search.webp' }: KompiAvatarProps) {
   const { t } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
 
   return (
     <motion.img
-      src="/kompi-search.webp"
+      src={src}
       alt={t('settings.kompi.alt')}
       draggable={false}
       animate={prefersReducedMotion ? undefined : { y: [0, -3, 0] }}

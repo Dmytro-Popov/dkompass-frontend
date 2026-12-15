@@ -875,11 +875,13 @@ export function Dashboard() {
     });
 
   return (
-    <main className="relative isolate min-h-screen overflow-x-clip bg-background-soft text-foreground">
+    <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-background-soft text-foreground">
       {/* ───────────── Top bar (matching /map) ───────────── */}
       <SiteHeader active="dashboard" />
 
       <TranslationNotice notice={isAuthenticated ? graphNotice : null} lang={lang} />
+
+      <main className="flex-1">
 
       {progressSaveError && (
         <div
@@ -1666,8 +1668,9 @@ export function Dashboard() {
           </div>
         </>
       )}
+      </main>
       <FloatingHelp isHidden={isTrainerPaneOpen} />
-    </main>
+    </div>
   );
 }
 

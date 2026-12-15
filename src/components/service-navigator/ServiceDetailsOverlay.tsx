@@ -697,7 +697,7 @@ export function ServiceDetailsOverlay({
                 {documents.length > 0 && (
                   <div className="mt-6 rounded-2xl border border-teal-ink/10 bg-background-soft/80 p-4 sm:p-5">
                     <div className="mb-3 flex items-center justify-between gap-2">
-                      <h3 className="flex items-center gap-2 text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+                      <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
                         <FileText size={ICON_SIZE.sm} {...ICON_STROKE} className="text-teal-ink" aria-hidden="true" />
                         {t('map.details.documents')}
                       </h3>
@@ -726,7 +726,7 @@ export function ServiceDetailsOverlay({
                   <div className="mt-6 space-y-4 border-t border-teal-ink/10 pt-5">
                     {node.extraSections.map((section) => (
                       <div key={section.title}>
-                        <h3 className="text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+                        <h3 className="text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
                           <HighlightedText text={section.title} words={highlightWords} />
                         </h3>
                         <p className="mt-1.5 text-sm font-normal leading-relaxed text-foreground/75">
@@ -739,7 +739,7 @@ export function ServiceDetailsOverlay({
 
                 {node.intentExamples && node.intentExamples.length > 0 && (
                   <div className="mt-6 border-t border-teal-ink/10 pt-5">
-                    <h3 className="mb-3 text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+                    <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
                       {t('map.details.questions')}
                     </h3>
                     <ul className="space-y-2">
@@ -768,7 +768,7 @@ export function ServiceDetailsOverlay({
                 {!isAuthenticated ? (
                   <Link
                     to="/login"
-                    className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-teal-ink/20 bg-teal-ink px-5 py-2.5 text-center text-sm font-semibold text-surface shadow-[0_2px_10px_color-mix(in_srgb,var(--teal-ink)_25%,transparent)] transition-all duration-150 hover:bg-emerald-ink active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                    className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[1.375rem] border border-teal-ink/20 bg-teal-ink px-5 py-2.5 text-center text-sm font-semibold text-surface shadow-[0_2px_10px_color-mix(in_srgb,var(--teal-ink)_25%,transparent)] transition-all duration-150 hover:bg-emerald-ink active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                   >
                     <LogIn size={ICON_SIZE.sm} {...ICON_STROKE} aria-hidden="true" className="shrink-0" />
                     <span>{t('map.details.loginToSaveProgress')}</span>

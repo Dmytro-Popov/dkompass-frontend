@@ -662,6 +662,8 @@
       "continue": "Fortsetzen"
     },
     "panel": {
+      "summaryTitle": "Leistungen in diesem Ablauf",
+      "takeScenarioToWork": "Gesamten Ablauf in Bearbeitung nehmen",
       "label": "Schritt für Schritt",
       "loading": "Wird geladen …",
       "error": "Der Ablauf konnte nicht geladen werden.",
@@ -690,7 +692,8 @@
   },
   "help": {
     "card": {
-      "title": "Brauchen Sie Hilfe bei der Suche nach einer Leistung?",
+      "title": "Leistung nicht gefunden?",
+      "subtitle": "Vielleicht kann Kompi helfen",
       "action": "Kompi fragen"
     },
     "panel": {
@@ -699,6 +702,7 @@
       "placeholder": "Beschreiben Sie, was Sie brauchen …",
       "send": "Senden",
       "close": "Chat schließen",
+      "clear": "Chatverlauf löschen",
       "disclaimer": "KI kann Fehler machen. Prüfen Sie die Angaben in den amtlichen Quellen.",
       "faqTitle": "Häufige Fragen",
       "guide": "Ablauf",

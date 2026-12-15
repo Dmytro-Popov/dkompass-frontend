@@ -32,6 +32,8 @@ import { DesktopServiceTree } from "./DesktopServiceTree";
 import { DesktopSidebar } from "./DesktopSidebar";
 import { SiteHeader } from "../SiteHeader";
 import { TranslationNotice } from "../TranslationNotice";
+import { KompiHelper } from "./KompiHelper";
+import { PanelResizeHandle } from "./PanelResizeHandle";
 import { StatusLegend } from "./MapChrome";
 import { MobileServiceTree } from "./MobileServiceTree";
 import { ServiceDetailsOverlay } from "./ServiceDetailsOverlay";
@@ -206,6 +208,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     string[]
   >([]);
   const [isDetailsSidebarOpen, setIsDetailsSidebarOpen] = useState(false);
+  // Width of the right panels, chosen by dragging; null = default.
+  const [rightPanelWidth, setRightPanelWidth] = useState<number | null>(null);
   const [isMobileInfoOpen, setIsMobileInfoOpen] = useState(false);
   // Ready-made guides (flows) and what the right column shows on desktop.
   const [flows, setFlows] = useState<FlowSummary[]>([]);
@@ -760,11 +764,15 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     setExpandedGroupIds([]);
     setSelectedNodeId(null);
     setExpandedSidebarCategoryIds([]);
-    setIsDetailsSidebarOpen(isWideDesktop());
+    // Nothing is selected on the home view, so the right panel stays closed.
+    setIsDetailsSidebarOpen(false);
     setIsMobileInfoOpen(false);
   };
 
   const isHomeView = selectedCategoryId === null;
+  // The details panel is expanded, or a guide (flow) is open. The chat is not "open" here.
+  const isRightPanelOpen =
+    rightPanel === "flow" || (rightPanel === "details" && isDetailsSidebarOpen);
   // Marks are shown only while the card opened from search is still selected.
   const highlightWords =
     searchHighlight && searchHighlight.nodeId === resolvedSelectedNode?.id
@@ -820,6 +828,66 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
   const takeFlowServiceToWork = (mongoId: string) => {
     const node = findNodeByMongoId(mongoId);
     if (node) changeStepStatus(node, "in_progress");
+  };
+
+  // Takes every service of a guide into work. The requests go one after
+  // another, so the last answer of the server holds the whole chain.
+  const takeFlowServicesToWork = async (mongoIds: string[]) => {
+    if (!isAuthenticated || !token) return;
+    const nodes = mongoIds
+      .map((mongoId) => findNodeByMongoId(mongoId))
+      .filter((node): node is ServiceNode => Boolean(node))
+      .filter((node) => {
+        const status = getServiceStatus(node, completedStepIds, inProgressStepIds);
+        return status !== "in_progress" && status !== "completed";
+      });
+    if (nodes.length === 0) return;
+
+    const prevCompleted = new Set(completedStepIds);
+    const prevInProgress = new Set(inProgressStepIds);
+    setProgressSaveError(null);
+    setProgressState((current) => {
+      const nextInProgress = new Set(
+        current?.token === token ? current.inProgressStepIds : EMPTY_STEP_SET,
+      );
+      for (const node of nodes) nextInProgress.add(node.id);
+      return {
+        token,
+        completedStepIds:
+          current?.token === token ? current.completedStepIds : EMPTY_STEP_SET,
+        inProgressStepIds: nextInProgress,
+      };
+    });
+
+    try {
+      let updated: Awaited<ReturnType<typeof setStepStatus>> | null = null;
+      for (const node of nodes) {
+        updated = await setStepStatus(token, node.id, "in_progress");
+      }
+      if (updated && tokenRef.current === token) {
+        setProgressState({
+          token,
+          completedStepIds: new Set(updated.completedSteps),
+          inProgressStepIds: new Set(updated.inProgressSteps),
+        });
+      }
+    } catch (error: unknown) {
+      setProgressState((current) =>
+        current?.token !== token
+          ? current
+          : {
+              token,
+              completedStepIds: prevCompleted,
+              inProgressStepIds: prevInProgress,
+            },
+      );
+      if (error instanceof ProgressApiError && error.status === 401) {
+        logoutRef.current();
+        setProgressSaveError(i18n.t("auth.errors.sessionExpired"));
+        return;
+      }
+      setProgressSaveError(i18n.t("map.errors.progressSaveFailed"));
+    }
   };
 
   // The tree follows the guide: show the service of the current step
@@ -987,8 +1055,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
   };
 
   return (
-    <main
-      className={`relative isolate min-h-screen overflow-x-clip bg-background-soft text-foreground ${className ?? ""}`}
+    <div
+      className={`relative isolate flex min-h-screen flex-col overflow-x-clip md:h-dvh md:min-h-0 bg-background-soft text-foreground ${className ?? ""}`}
     >
       {/* ───────────── Top bar ───────────── */}
       <SiteHeader active="map">
@@ -1003,6 +1071,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
       </SiteHeader>
 
       <TranslationNotice notice={graphNotice} lang={lang} />
+
+      <main className="flex min-h-0 flex-1 flex-col md:overflow-y-auto">
 
       {progressSaveError && (
         <div
@@ -1094,8 +1164,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
       ) : (
         <>
           {/* ───────────── Desktop: full-bleed split workspace ───────────── */}
-          <div className="hidden w-full flex-col md:flex md:px-6 md:py-6 lg:px-8">
-            <div className="flex w-full items-start gap-6 lg:gap-8">
+          <div className="hidden min-h-0 w-full flex-1 flex-col md:flex md:px-6 md:py-6 lg:px-8">
+            <div className="flex min-h-0 w-full flex-1 items-stretch gap-6 lg:gap-8">
               <DesktopSidebar
                 categories={categories}
                 selectedCategoryId={selectedCategoryId}
@@ -1108,7 +1178,6 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                 onSelectCategory={handleDesktopSelectCategory}
                 onSelectSubcategory={selectSubcategory}
                 getCategoryCompleteCount={categoryCompleteCount}
-                getSubcategoryCompleteCount={subcategoryCompleteCount}
                 onOpenHelp={() => {
                   // Show the left panel too, so it is clear that something happened.
                   setIsSidebarPinned(true);
@@ -1117,9 +1186,19 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                 }}
               />
 
-              <div className="relative flex min-w-0 flex-1 flex-col">
+              <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
                 {categories.length > 0 && (
-                  <div className="absolute right-0 top-0 z-[36] hidden w-72 lg:block xl:w-80">
+                  <div
+                    className={`absolute right-0 z-[36] hidden w-72 lg:block xl:w-80 ${
+                      // Sit level with the description; no description = top.
+                      isHomeView ||
+                      (selectedSubcategory
+                        ? selectedSubcategory.description
+                        : selectedCategory?.description)
+                        ? "top-12"
+                        : "top-0"
+                    }`}
+                  >
                     <ServiceSearch
                       categories={categories}
                       onSelect={handleSearchSelect}
@@ -1128,7 +1207,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                   </div>
                 )}
                 <section
-                  className="min-w-0"
+                  className="flex min-h-0 min-w-0 flex-1 flex-col"
                   aria-labelledby={
                     selectedSubcategory && treeLayout
                       ? "desktop-pathway-heading"
@@ -1146,8 +1225,22 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                       >
                         {selectedSubcategory.title}
                       </h1>
-                      <p className="mt-2 line-clamp-2 max-w-2xl text-sm font-normal leading-relaxed text-foreground/65">
+                      <p className="mt-2 max-w-2xl text-sm font-normal leading-relaxed text-foreground/65 lg:mr-80 xl:mr-96">
                         {selectedSubcategory.description}
+                      </p>
+                    </div>
+                  )}
+
+                  {isHomeView && (
+                    <div className="mb-5 min-w-0 max-w-3xl">
+                      <h1
+                        id="life-situations-heading"
+                        className="text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance"
+                      >
+                        {t("map.sidebar.heading")}
+                      </h1>
+                      <p className="mt-2 max-w-[66ch] text-sm font-normal leading-relaxed text-foreground/65 lg:mr-80 xl:mr-96">
+                        {t("map.sidebar.intro")}
                       </p>
                     </div>
                   )}
@@ -1163,18 +1256,34 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                           {selectedCategory.title}
                         </h1>
                         {selectedCategory.description && (
-                          <p className="mt-2 line-clamp-2 max-w-2xl text-sm font-normal leading-relaxed text-foreground/65">
+                          <p className="mt-2 max-w-2xl text-sm font-normal leading-relaxed text-foreground/65 lg:mr-80 xl:mr-96">
                             {selectedCategory.description}
                           </p>
                         )}
                       </div>
                     )}
 
-                  <div className="flex w-full items-start gap-6 lg:gap-8">
-                    <div className="min-w-0 flex-1">
+                  <div className="relative flex min-h-0 w-full flex-1 items-stretch gap-6 lg:gap-8">
+                    {/* Panel collapsed: Kompi under it, looks left. Chat open: hidden. */}
+                    {rightPanel === "details" && !isDetailsSidebarOpen && (
+                      <KompiHelper
+                        isPanelOpen={false}
+                        placement="rail"
+                        onOpen={openHelp}
+                      />
+                    )}
+                    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+                      {/* Panel open: Kompi on the tree field, looks right. */}
+                      {isRightPanelOpen && (
+                        <KompiHelper
+                          isPanelOpen
+                          placement="field"
+                          onOpen={openHelp}
+                        />
+                      )}
                       {selectedSubcategory && treeLayout ? (
-                        <div className="flex flex-col">
-                          <div className="relative overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
+                        <div className="flex min-h-0 flex-1 flex-col">
+                          <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
                             <DesktopServiceTree
                               category={selectedSubcategory}
                               layout={treeLayout}
@@ -1195,21 +1304,13 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                                 />
                               }
                             />
-                            <p className="pointer-events-none absolute bottom-3 left-3 z-20 flex items-center gap-2 rounded-full border border-teal-ink/10 bg-surface/90 px-3 py-1.5 text-xs font-medium text-foreground/60 backdrop-blur-sm">
-                              <MousePointerClick
-                                size={14}
-                                {...ICON_STROKE}
-                                aria-hidden="true"
-                                className="text-teal-ink/70"
-                              />
-                              {t("map.navigator.selectStepHint")}
-                            </p>
+                            <TreeHint />
                           </div>
 
                         </div>
                       ) : selectedCategory && situationTreeLayout ? (
-                        <div className="flex flex-col">
-                          <div className="relative overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
+                        <div className="flex min-h-0 flex-1 flex-col">
+                          <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
                             <DesktopServiceTree
                               category={selectedCategory}
                               layout={situationTreeLayout}
@@ -1218,6 +1319,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                               selectedNodeId={selectedCategory.id}
                               onSelectNode={handleSelectNode}
                             />
+                            <TreeHint />
                           </div>
                         </div>
                       ) : isHomeView ? (
@@ -1235,10 +1337,19 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                         key={flowKey}
                         className={
                           rightPanel === "flow" && activeFlowKey === flowKey
-                            ? "w-[22rem] shrink-0 self-stretch lg:w-[26rem]"
+                            ? "relative w-[22rem] shrink-0 self-stretch lg:w-[26rem]"
                             : "hidden"
                         }
+                        style={
+                          rightPanelWidth ? { width: rightPanelWidth } : undefined
+                        }
                       >
+                        {rightPanel === "flow" && activeFlowKey === flowKey && (
+                          <PanelResizeHandle
+                            width={rightPanelWidth}
+                            onWidthChange={setRightPanelWidth}
+                          />
+                        )}
                         <FlowPanel
                           flowKey={flowKey}
                           lang={lang}
@@ -1248,6 +1359,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                           }
                           onFocusService={focusFlowService}
                           onTakeToWork={takeFlowServiceToWork}
+                          onTakeAllToWork={takeFlowServicesToWork}
                           isAuthenticated={isAuthenticated}
                           resolveService={resolveFlowService}
                           onOpenService={(mongoId) =>
@@ -1261,12 +1373,21 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                       <div
                         className={
                           rightPanel === "help"
-                            ? "w-[22rem] shrink-0 self-stretch lg:w-[26rem]"
+                            ? "relative w-[22rem] shrink-0 self-stretch lg:w-[26rem]"
                             : "hidden"
                         }
+                        style={
+                          rightPanelWidth ? { width: rightPanelWidth } : undefined
+                        }
                       >
+                        {rightPanel === "help" && (
+                          <PanelResizeHandle
+                            width={rightPanelWidth}
+                            onWidthChange={setRightPanelWidth}
+                          />
+                        )}
                         {/* Same height as the tree field next to it. */}
-                        <div className="flex h-full min-h-[480px] flex-col">
+                        <div className="absolute inset-0 flex flex-col">
                         <HelpChatPanel
                           onClose={() => setRightPanel("details")}
                           initialQuestion={helpQuestion}
@@ -1287,7 +1408,6 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                       }
                     >
                       <DesktopDetailsSidebar
-                        onOpenHelp={openHelp}
                         backAction={
                           returnToFlow &&
                           rightPanel === "details" &&
@@ -1325,6 +1445,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                           setDetailsRetryKey((key) => key + 1);
                         }}
                         onChangeStepStatus={changeStepStatus}
+                        customWidth={rightPanelWidth}
+                        onCustomWidthChange={setRightPanelWidth}
                       />
                     </div>
                   </div>
@@ -1659,7 +1781,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
           )}
         </>
       )}
-    </main>
+      </main>
+    </div>
   );
 }
 
@@ -1703,22 +1826,10 @@ function LandingPage({
   ] as const;
 
   return (
-    <div>
-      <div className="mb-5 min-w-0 max-w-3xl">
-        <h1
-          id="life-situations-heading"
-          className="text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance"
-        >
-          {t("map.sidebar.heading")}
-        </h1>
-        <p className="mt-2 max-w-[66ch] text-sm font-normal leading-relaxed text-foreground/65">
-          {t("map.sidebar.intro")}
-        </p>
-      </div>
-
+    <div className="flex min-h-0 flex-1 flex-col">
       <section
         aria-labelledby="life-situations-heading"
-        className="rounded-3xl border border-teal-ink/15 bg-surface px-4 py-8 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] sm:px-8 sm:py-10"
+        className="flex-1 rounded-3xl border border-teal-ink/15 bg-surface px-4 py-8 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] sm:px-8 sm:py-10"
       >
         <div className="mx-auto max-w-4xl">
           <div className="relative mx-auto mt-8 hidden min-h-[560px] max-w-3xl md:block">
@@ -1779,5 +1890,21 @@ function LandingPage({
         </div>
       </section>
     </div>
+  );
+}
+
+// The hint belongs to the tree field: it is shown whenever a tree is shown.
+function TreeHint() {
+  const { t } = useTranslation();
+  return (
+    <p className="pointer-events-none absolute bottom-3 left-3 z-20 flex items-center gap-2 rounded-full border border-teal-ink/10 bg-surface/90 px-3 py-1.5 text-xs font-medium text-foreground/60 backdrop-blur-sm">
+      <MousePointerClick
+        size={14}
+        {...ICON_STROKE}
+        aria-hidden="true"
+        className="text-teal-ink/70"
+      />
+      {t("map.navigator.selectStepHint")}
+    </p>
   );
 }
