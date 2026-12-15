@@ -211,6 +211,7 @@
       "markNotCompleted": "Позначити як невиконане",
       "markCompleted": "Позначити як виконане",
       "startWorking": "Узяти в роботу",
+      "addToCabinet": "Додати до кабінету",
       "removeFromInProgress": "Прибрати з роботи",
       "openInCabinet": "Перейти до кабінету",
       "moveToInProgress": "Повернути в роботу",

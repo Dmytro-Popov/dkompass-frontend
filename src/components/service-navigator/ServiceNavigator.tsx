@@ -206,9 +206,9 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     null,
   );
   const [isSidebarPinned, setIsSidebarPinned] = useState(false);
-  // const [expandedSidebarCategoryIds, setExpandedSidebarCategoryIds] = useState<
-  //   string[]
-  // >([]);
+  const [expandedSidebarCategoryIds, setExpandedSidebarCategoryIds] = useState<
+    string[]
+  >([]);
   const [isDetailsSidebarOpen, setIsDetailsSidebarOpen] = useState(false);
   const [isMobileInfoOpen, setIsMobileInfoOpen] = useState(false);
   // Ready-made guides (flows) and what the right column shows on desktop.
@@ -351,11 +351,11 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
           setSelectedSubcategoryId(deepLinked.subcategoryId);
           setExpandedGroupIds(deepLinked.groupPath);
           setSelectedNodeId(deepLinked.nodeId);
-          // setExpandedSidebarCategoryIds((current) =>
-          //   current.includes(deepLinked.categoryId)
-          //     ? current
-          //     : [...current, deepLinked.categoryId],
-          // );
+          setExpandedSidebarCategoryIds((current) =>
+            current.includes(deepLinked.categoryId)
+              ? current
+              : [...current, deepLinked.categoryId],
+          );
           setIsMobileInfoOpen(false);
           if (!isMobileRef.current) {
             setIsDetailsSidebarOpen(true);
@@ -389,11 +389,11 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
             setSelectedSubcategoryId(savedSubcategory.id);
             setExpandedGroupIds(saved.groupPath);
             setSelectedNodeId(saved.nodeId);
-            // setExpandedSidebarCategoryIds((current) =>
-            //   current.includes(savedCategory.id)
-            //     ? current
-            //     : [...current, savedCategory.id],
-            // );
+            setExpandedSidebarCategoryIds((current) =>
+              current.includes(savedCategory.id)
+                ? current
+                : [...current, savedCategory.id],
+            );
           }
         }
         hasRestoredSelectionRef.current = true;
@@ -658,11 +658,11 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     });
   };
 
-  // const openSidebarAccordion = (categoryId: string) => {
-  //   setExpandedSidebarCategoryIds((current) =>
-  //     current.includes(categoryId) ? current : [...current, categoryId],
-  //   );
-  // };
+  const openSidebarAccordion = (categoryId: string) => {
+    setExpandedSidebarCategoryIds((current) =>
+      current.includes(categoryId) ? current : [...current, categoryId],
+    );
+  };
 
   const selectCategory = (categoryId: string) => {
     setRightPanel("details");
@@ -673,7 +673,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     setIsMobileInfoOpen(false);
     // Keep the category list visible, so the user can see other categories exist.
     setIsSidebarPinned(true);
-    // openSidebarAccordion(categoryId);
+    openSidebarAccordion(categoryId);
     // On a wide screen the right panel opens together with the choice.
     setIsDetailsSidebarOpen(isWideDesktop());
     if (isAuthenticated && token) {
@@ -688,34 +688,57 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     }
   };
 
-  // const handleDesktopSelectCategory = (categoryId: string) => {
-  //   const isAccordionOpen = expandedSidebarCategoryIds.includes(categoryId);
+  const handleDesktopSelectCategory = (categoryId: string) => {
+    const isAccordionOpen = expandedSidebarCategoryIds.includes(categoryId);
 
-  //   if (isSidebarPinned && isAccordionOpen) {
-  //     setExpandedSidebarCategoryIds((current) =>
-  //       current.filter((id) => id !== categoryId),
-  //     );
-  //     return;
-  //   }
+    if (isSidebarPinned && isAccordionOpen) {
+      setExpandedSidebarCategoryIds((current) =>
+        current.filter((id) => id !== categoryId),
+      );
+      if (categoryId === selectedCategoryId && selectedSubcategoryId !== null) {
+        setRightPanel("details");
+        setSelectedSubcategoryId(null);
+        setExpandedGroupIds([]);
+        setSelectedNodeId(null);
+        setIsMobileInfoOpen(false);
+        if (!isWideDesktop()) {
+          setIsDetailsSidebarOpen(false);
+        }
+        if (isAuthenticated && token) {
+          void saveNavigationSelection(token, categoryId, null).catch(
+            (error: unknown) => {
+              if (error instanceof ProgressApiError && error.status === 401) {
+                logoutRef.current();
+                setProgressSaveError(i18n.t("auth.errors.sessionExpired"));
+              }
+            },
+          );
+        }
+      }
+      return;
+    }
 
-  //   openSidebarAccordion(categoryId);
+    openSidebarAccordion(categoryId);
 
-  //   if (categoryId === selectedCategoryId && selectedSubcategoryId !== null) {
-  //     setIsSidebarPinned(true);
-  //     if (!isWideDesktop()) {
-  //       setIsDetailsSidebarOpen(false);
-  //     }
-  //     return;
-  //   }
+    if (categoryId === selectedCategoryId) {
+      setIsSidebarPinned(true);
+      if (!isWideDesktop()) {
+        setIsDetailsSidebarOpen(false);
+      }
+      return;
+    }
 
-  //   selectCategory(categoryId);
-  // };
+    selectCategory(categoryId);
+  };
 
   const selectSubcategory = (subcategoryId: string, categoryId?: string) => {
     setRightPanel("details");
     const nextCategoryId = categoryId ?? selectedCategoryId;
     if (nextCategoryId && nextCategoryId !== selectedCategoryId) {
       setSelectedCategoryId(nextCategoryId);
+    }
+    if (nextCategoryId) {
+      openSidebarAccordion(nextCategoryId);
     }
     setSelectedSubcategoryId(subcategoryId);
     setExpandedGroupIds([]);
@@ -740,7 +763,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     setSelectedSubcategoryId(null);
     setExpandedGroupIds([]);
     setSelectedNodeId(null);
-    // setExpandedSidebarCategoryIds([]);
+    setExpandedSidebarCategoryIds([]);
     setIsDetailsSidebarOpen(isWideDesktop());
     setIsMobileInfoOpen(false);
   };
@@ -816,6 +839,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     setSelectedSubcategoryId(location.subcategoryId);
     setExpandedGroupIds(location.groupPath);
     setSelectedNodeId(location.nodeId);
+    openSidebarAccordion(location.categoryId);
   };
 
   const openFlowService = (mongoId: string, flowKey: string) => {
@@ -826,6 +850,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     setSelectedSubcategoryId(location.subcategoryId);
     setExpandedGroupIds(location.groupPath);
     setSelectedNodeId(location.nodeId);
+    openSidebarAccordion(location.categoryId);
     setReturnToFlow({ flowKey, nodeId: location.nodeId });
     setRightPanel("details");
     openDetailsSidebar();
@@ -874,7 +899,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     setExpandedGroupIds(location.groupPath);
     setSelectedNodeId(location.nodeId);
     setRightPanel("details");
-    // openSidebarAccordion(location.categoryId);
+    openSidebarAccordion(location.categoryId);
     setSearchHighlight({
       nodeId: location.nodeId,
       words: getSearchWords(query),
@@ -1185,11 +1210,12 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                 categories={categories}
                 selectedCategoryId={selectedCategoryId}
                 selectedSubcategoryId={selectedSubcategoryId}
+                expandedCategoryIds={expandedSidebarCategoryIds}
                 isHomeActive={isHomeView}
                 isPinned={isSidebarPinned}
                 onTogglePin={handleToggleLeftSidebar}
                 onSelectHome={selectHome}
-                onSelectCategory={selectCategory}
+                onSelectCategory={handleDesktopSelectCategory}
                 onSelectSubcategory={selectSubcategory}
                 getCategoryCompleteCount={categoryCompleteCount}
                 getSubcategoryCompleteCount={subcategoryCompleteCount}
@@ -1299,6 +1325,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                               layout={situationTreeLayout}
                               completedStepIds={completedStepIds}
                               inProgressStepIds={inProgressStepIds}
+                              selectedNodeId={selectedCategory.id}
                               onSelectNode={handleSelectNode}
                             />
                           </div>
