@@ -211,6 +211,7 @@
       "markNotCompleted": "Mark as not completed",
       "markCompleted": "Mark as completed",
       "startWorking": "Start working",
+      "addToCabinet": "Add to my workspace",
       "removeFromInProgress": "Remove from in progress",
       "openInCabinet": "Go to my workspace",
       "moveToInProgress": "Move back to in progress",
