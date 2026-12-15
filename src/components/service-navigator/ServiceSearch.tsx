@@ -1,4 +1,4 @@
-import { Search, X } from 'lucide-react';
+import { Search, Sparkles, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { searchCatalog, type CatalogLang } from '../../api/catalogApi';
@@ -32,12 +32,15 @@ type DeepState =
 export interface ServiceSearchProps {
   categories: readonly ServiceCategory[];
   onSelect: (serviceId: string, query: string) => void;
+  // When set, the list ends with "Ask Kompi" (opens the help chat).
+  onAskKompi?: (query: string) => void;
   className?: string;
 }
 
 export function ServiceSearch({
   categories,
   onSelect,
+  onAskKompi,
   className = '',
 }: ServiceSearchProps) {
   const { t, i18n } = useTranslation();
@@ -279,6 +282,24 @@ export function ServiceSearch({
               </>
             )}
           </div>
+
+          {onAskKompi && (
+            <div className="mt-1 border-t border-teal-ink/10 pt-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  onAskKompi(query.trim());
+                  setQuery('');
+                  setIsOpen(false);
+                  resetDeep();
+                }}
+                className="flex w-full cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-left text-xs font-semibold text-teal-ink hover:bg-background-soft"
+              >
+                <Sparkles size={14} aria-hidden="true" />
+                {t('help.search.ask')}
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

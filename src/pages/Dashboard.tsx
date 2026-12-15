@@ -38,7 +38,6 @@ import {
   type UserStepStatus,
 } from '../api/progressApi';
 import { useAuth } from '../auth/useAuth';
-import { BrandLogo } from '../components/BrandLogo';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { TranslationNotice } from '../components/TranslationNotice';

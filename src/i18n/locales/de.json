@@ -653,5 +653,53 @@
       "tree": "Baum",
       "trainer": "Training"
     }
+  },
+  "flows": {
+    "banner": {
+      "label": "Fertiger Ablauf",
+      "start": "Starten",
+      "continue": "Fortsetzen"
+    },
+    "panel": {
+      "label": "Schritt für Schritt",
+      "loading": "Wird geladen …",
+      "error": "Der Ablauf konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "close": "Ablauf schließen",
+      "aiTranslated": "KI-Übersetzung",
+      "step": "Schritt {{n}}",
+      "next": "Weiter",
+      "back": "Zurück",
+      "restart": "Von vorn beginnen",
+      "basedOn": "Dieser Schritt beruht auf der Leistung",
+      "openService": "Details ansehen",
+      "source": "Quelle: {{host}}",
+      "verifiedAt": "Geprüft am {{date}}",
+      "fetchedAt": "PVOG-Daten vom {{date}}",
+      "disclaimer": "KI kann Fehler machen. Prüfen Sie Fristen und Unterlagen in den verlinkten amtlichen Quellen.",
+      "takeToWork": "Leistung in Bearbeitung nehmen",
+      "inWork": "Leistung ist in Bearbeitung",
+      "done": "Leistung ist erledigt",
+      "loginToTrack": "Melden Sie sich an, um Leistungen zu verfolgen.",
+      "backToGuide": "Zurück zur Anleitung"
+    }
+  },
+  "help": {
+    "card": {
+      "title": "Brauchen Sie Hilfe bei der Suche nach einer Leistung?",
+      "action": "Kompi fragen"
+    },
+    "panel": {
+      "title": "Hilfe bei der Suche",
+      "greeting": "Hallo! Ich bin Kompi. Beschreiben Sie in eigenen Worten, was Sie brauchen, und ich helfe Ihnen, die passende Leistung zu finden.",
+      "placeholder": "Beschreiben Sie, was Sie brauchen …",
+      "send": "Senden",
+      "close": "Chat schließen",
+      "notConnected": "Dieser Chat ist noch nicht mit der Suche verbunden. Nutzen Sie bis dahin das Suchfeld oben.",
+      "disclaimer": "KI kann Fehler machen. Prüfen Sie die Angaben in den amtlichen Quellen."
+    },
+    "search": {
+      "ask": "Kompi fragen"
+    }
   }
 }

@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import {
+  ArrowLeft,
   ArrowRight,
   Check,
   ChevronLeft,
@@ -101,6 +102,8 @@ const OVERVIEW_STATUS_ORDER: readonly ServiceStatus[] = [
 type ScrollSectionTarget = "top" | "links" | "documents" | "extra";
 
 export interface DesktopDetailsSidebarProps {
+  /** Optional "back" button at the top (e.g. back to a guide). */
+  backAction?: { label: string; onClick: () => void };
   /** Words to mark in the card text (set when it was opened from search). */
   highlightWords?: readonly string[];
   category: ServiceCategory | null;
@@ -120,6 +123,7 @@ export interface DesktopDetailsSidebarProps {
 }
 
 export function DesktopDetailsSidebar({
+  backAction,
   highlightWords = NO_HIGHLIGHT,
   category,
   subcategory,
@@ -472,6 +476,17 @@ export function DesktopDetailsSidebar({
         ref={cardRef}
         className="flex max-h-[calc(100dvh-112px)] w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]"
       >
+        {backAction && isExpanded && (
+          <button
+            type="button"
+            onClick={backAction.onClick}
+            className="flex shrink-0 cursor-pointer items-center gap-1.5 border-b border-teal-ink/10 px-[15px] py-2.5 text-left text-sm font-semibold text-teal-ink hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-teal-ink"
+          >
+            <ArrowLeft size={15} aria-hidden="true" />
+            {backAction.label}
+          </button>
+        )}
+
         {/* ───────────── Header ───────────── */}
         <div className="flex shrink-0 items-start gap-3 px-[15px] py-4">
           {!isExpanded ? (
