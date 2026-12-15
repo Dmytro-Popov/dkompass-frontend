@@ -194,7 +194,8 @@ const ScrollExpand = ({
     const stage = stageRef.current;
     if (!root || !track || !stage) return;
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reduceMotion = motionQuery.matches;
 
     let raf = 0;
     let current = 0;
@@ -266,11 +267,17 @@ const ScrollExpand = ({
       applyProgress(current);
     };
 
+    const onMotionChange = () => {
+      reduceMotion = motionQuery.matches;
+      onResize();
+    };
+
     onResize();
 
     const scroller = useWindowScroll ? window : root;
     scroller.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
+    motionQuery.addEventListener('change', onMotionChange);
     const ro = new ResizeObserver(onResize);
     ro.observe(root);
 
@@ -278,6 +285,7 @@ const ScrollExpand = ({
       if (raf) cancelAnimationFrame(raf);
       scroller.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      motionQuery.removeEventListener('change', onMotionChange);
       ro.disconnect();
     };
   }, [applyProgress, useWindowScroll]);

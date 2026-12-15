@@ -46,6 +46,10 @@
   --radius-card-lg: 2rem;
   --radius-drawer: 1rem;
   --radius-pill: 9999px;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .dark {
@@ -127,6 +131,21 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+  }
+
+  html.lenis-active {
+    scroll-behavior: auto;
+  }
+
+  html.lenis-active,
+  html.lenis-active body {
+    height: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
 
   body {
@@ -370,4 +389,177 @@
 @utility scrollbar-ink {
   scrollbar-width: thin;
   scrollbar-color: var(--teal-ink) transparent;
+}
+
+/* ------------------------------------------------------------------
+   Landing page motion & micro-interaction utilities (emil-design-eng).
+   Scoped strictly to LandingPage.tsx without touching /map styles.
+   ------------------------------------------------------------------ */
+
+@utility landing-press {
+  transition:
+    translate 180ms var(--ease-out),
+    scale 160ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      translate: 0 -1.5px;
+    }
+  }
+
+  &:active {
+    scale: 0.96;
+    translate: 0 0.5px;
+    transition-duration: 80ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      opacity 150ms ease;
+
+    &:hover,
+    &:active {
+      translate: none;
+      scale: none;
+    }
+  }
+}
+
+@utility landing-press-round {
+  transition:
+    scale 180ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    opacity 160ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      scale: 1.08;
+    }
+  }
+
+  &:active {
+    scale: 0.93;
+    transition-duration: 80ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease,
+      opacity 150ms ease;
+
+    &:hover,
+    &:active {
+      scale: none;
+    }
+  }
+}
+
+@utility landing-card-hover {
+  transition:
+    translate 220ms var(--ease-out),
+    box-shadow 220ms var(--ease-out),
+    border-color 200ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      translate: 0 -4px;
+      box-shadow: 0 14px 32px color-mix(in srgb, var(--shadow-ink) 10%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+
+    &:hover {
+      translate: none;
+    }
+  }
+}
+
+@utility landing-step-card {
+  transition:
+    translate 200ms var(--ease-out),
+    scale 160ms var(--ease-out),
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
+
+  &:active {
+    scale: 0.98;
+    transition-duration: 80ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+
+    &:active {
+      translate: none;
+      scale: none;
+    }
+  }
+}
+
+@utility landing-folder-tab {
+  transition:
+    translate 180ms var(--ease-out),
+    scale 150ms var(--ease-out),
+    opacity 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    &[data-inactive="true"]:hover {
+      translate: 0 -6px;
+      opacity: 1;
+    }
+  }
+
+  &:active {
+    scale: 0.98;
+    transition-duration: 80ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 150ms ease;
+
+    &[data-inactive="true"]:hover,
+    &:active {
+      translate: none;
+      scale: none;
+    }
+  }
+}
+
+@utility landing-arrow-nudge {
+  transition: translate 180ms var(--ease-out);
+
+  @media (hover: hover) and (pointer: fine) {
+    .group:hover & {
+      translate: 4px 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    .group:hover & {
+      translate: none;
+    }
+  }
 }

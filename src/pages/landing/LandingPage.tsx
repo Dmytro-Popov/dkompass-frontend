@@ -1,5 +1,7 @@
 import {
   AnimatePresence,
+  LayoutGroup,
+  MotionConfig,
   animate,
   motion,
   type PanInfo,
@@ -45,8 +47,66 @@ import { ThemeSwitcher } from '../../components/ThemeSwitcher';
 import { UserMenu } from '../../components/auth/UserMenu';
 import Grainient from '../../components/landing/Grainient';
 import ScrollExpand from '../../components/landing/ScrollExpand';
+import { useLandingLenis } from '../../components/landing/useLandingLenis';
 
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const EASE_OUT: [number, number, number, number] = [0.23, 1, 0.32, 1];
+const CAROUSEL_SPRING = {
+  type: 'spring' as const,
+  stiffness: 260,
+  damping: 24,
+  mass: 0.9,
+};
+const INDICATOR_SPRING = {
+  type: 'spring' as const,
+  stiffness: 380,
+  damping: 30,
+};
+
+function getRevealMotion(
+  shouldReduceMotion: boolean,
+  delay = 0,
+  amount = 0.15,
+) {
+  const viewport = {
+    once: true,
+    amount,
+    margin: '0px 0px -72px 0px',
+  } as const;
+
+  if (shouldReduceMotion) {
+    return {
+      initial: { opacity: 0 },
+      whileInView: { opacity: 1 },
+      viewport,
+      transition: { duration: 0.16, ease: 'easeOut' as const },
+    };
+  }
+
+  return {
+    initial: { opacity: 0, transform: 'translateY(20px)' },
+    whileInView: { opacity: 1, transform: 'translateY(0px)' },
+    viewport,
+    transition: { duration: 0.55, delay, ease: EASE_OUT },
+  };
+}
+
+function useFinePointer() {
+  const [isFine, setIsFine] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      : true,
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const onChange = () => setIsFine(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  return isFine;
+}
 const CTA_GRAINIENT_COLORS = [
   'var(--grainient-1)',
   'var(--grainient-2)',
@@ -245,6 +305,7 @@ function AnimatedCounter({ target }: { target: number }) {
 function HeroKompiStage() {
   const { t } = useTranslation();
   const shouldReduceMotion = useReducedMotion();
+  const isFinePointer = useFinePointer();
   const stageRef = useRef<HTMLDivElement>(null);
 
   const rawX = useMotionValue(0);
@@ -287,9 +348,17 @@ function HeroKompiStage() {
       ref={stageRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      initial={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.94, y: 16 }}
-      animate={shouldReduceMotion ? undefined : { opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.55, delay: 0.15, ease: EASE_OUT }}
+      initial={
+        shouldReduceMotion
+          ? undefined
+          : { opacity: 0, transform: 'translateY(16px) scale(0.95)' }
+      }
+      animate={
+        shouldReduceMotion
+          ? undefined
+          : { opacity: 1, transform: 'translateY(0px) scale(1)' }
+      }
+      transition={{ duration: 0.5, delay: 0.12, ease: EASE_OUT }}
       className="relative flex h-80 w-full max-w-[24rem] items-center justify-center sm:h-[25rem] sm:max-w-[29rem] lg:h-[clamp(28rem,36vw,38rem)] lg:max-w-[clamp(30rem,39vw,42rem)]"
     >
       {/* Organic pastel backdrop */}
@@ -377,7 +446,11 @@ function HeroKompiStage() {
                   ? undefined
                   : { type: 'spring', stiffness: 280, damping: 20 }
               }
-              whileHover={shouldReduceMotion ? undefined : { scale: 1.06, rotate: -3 }}
+              whileHover={
+                isFinePointer && !shouldReduceMotion
+                  ? { scale: 1.06, rotate: -3 }
+                  : undefined
+              }
               whileTap={shouldReduceMotion ? undefined : { scale: 0.96, rotate: 2 }}
               className="w-64 cursor-pointer object-contain drop-shadow-[0_18px_28px_color-mix(in_srgb,var(--shadow-ink)_16%,transparent)] select-none sm:w-80 lg:w-[clamp(24rem,31vw,34rem)]"
             />
@@ -515,9 +588,9 @@ function MobilePhonesShowcase() {
   });
 
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 170,
-    damping: 24,
-    mass: 0.25,
+    stiffness: 260,
+    damping: 32,
+    mass: 0.2,
   });
 
   const leftX = useTransform(smoothProgress, [0, 1], ['-6%', '-112%']);
@@ -637,9 +710,9 @@ function StepNumberCircle({
 }) {
   return (
     <span
-      className={`relative flex items-center justify-center rounded-full border-2 text-base font-extrabold tabular-nums transition-all duration-300 ${sizeClass} ${
+      className={`relative flex items-center justify-center rounded-full border-2 text-base font-extrabold tabular-nums transition-[transform,background-color,border-color,color,box-shadow] duration-200 ease-[var(--ease-out)] ${sizeClass} ${
         isHovered
-          ? 'scale-110 border-teal-ink bg-teal-ink text-surface shadow-[0_8px_22px_color-mix(in_srgb,var(--teal-ink)_32%,transparent)] ring-4 ring-mint-soft'
+          ? 'border-teal-ink bg-teal-ink text-surface shadow-[0_8px_22px_color-mix(in_srgb,var(--teal-ink)_32%,transparent)] ring-4 ring-mint-soft motion-safe:scale-110'
           : isPassed
             ? 'border-teal-ink/40 bg-mint-soft text-teal-ink'
             : 'border-teal-ink/25 bg-surface text-teal-ink'
@@ -711,22 +784,29 @@ function HowItWorksStepCardBody({
 
 function HowItWorksSection() {
   const { t } = useTranslation();
+  const shouldReduceMotion = Boolean(useReducedMotion());
+  const isFinePointer = useFinePointer();
   const [hoveredStep, setHoveredStep] = useState<number | null>(null);
 
   const lineFill =
     hoveredStep === null ? 0 : hoveredStep / (HOW_IT_WORKS_STEPS.length - 1);
 
   const getStepHandlers = (index: number) => ({
-    onMouseEnter: () => setHoveredStep(index),
-    onMouseLeave: () =>
-      setHoveredStep((prev) => (prev === index ? null : prev)),
+    onMouseEnter: () => {
+      if (isFinePointer) setHoveredStep(index);
+    },
+    onMouseLeave: () => {
+      if (isFinePointer) {
+        setHoveredStep((prev) => (prev === index ? null : prev));
+      }
+    },
     onFocus: () => setHoveredStep(index),
     onBlur: () => setHoveredStep((prev) => (prev === index ? null : prev)),
   });
 
   const getStepCardClass = (isHovered: boolean) =>
     isHovered
-      ? '-translate-y-1.5 border-teal-ink/35 bg-mint-soft shadow-[0_16px_36px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]'
+      ? 'border-teal-ink/35 bg-mint-soft shadow-[0_16px_36px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] motion-safe:-translate-y-1.5'
       : 'border-teal-ink/15 bg-surface shadow-[0_4px_18px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent)]';
 
   return (
@@ -735,7 +815,10 @@ function HowItWorksSection() {
       className="scroll-mt-24 bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-10 xl:px-14"
     >
       <div className="mx-auto max-w-[92rem]">
-        <div className="mx-auto max-w-3xl text-center">
+        <motion.div
+          {...getRevealMotion(shouldReduceMotion)}
+          className="mx-auto max-w-3xl text-center"
+        >
           <span className="inline-flex items-center rounded-full border border-teal-ink/15 bg-mint-soft/75 px-3.5 py-1 text-xs font-bold tracking-wider text-teal-ink uppercase">
             {t('landing.howItWorks.eyebrow')}
           </span>
@@ -745,7 +828,7 @@ function HowItWorksSection() {
           <p className="mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
             {t('landing.howItWorks.description')}
           </p>
-        </div>
+        </motion.div>
 
         <div className="mt-12 sm:mt-14">
           {/* Desktop (lg+): horizontal line + 4 equal-height interactive cards */}
@@ -758,16 +841,20 @@ function HowItWorksSection() {
               <div
                 aria-hidden="true"
                 style={{ transform: `scaleX(${lineFill})` }}
-                className="pointer-events-none absolute top-1/2 right-[12.5%] left-[12.5%] h-[3px] origin-left -translate-y-1/2 rounded-full bg-teal-ink transition-transform duration-300 ease-out"
+                className="pointer-events-none absolute top-1/2 right-[12.5%] left-[12.5%] h-[3px] origin-left -translate-y-1/2 rounded-full bg-teal-ink transition-transform duration-200 ease-[var(--ease-in-out)]"
               />
               <div className="relative z-10 grid grid-cols-4 gap-6 xl:gap-8">
                 {HOW_IT_WORKS_STEPS.map((step, index) => (
                   <div
                     key={step.key}
-                    onMouseEnter={() => setHoveredStep(index)}
-                    onMouseLeave={() =>
-                      setHoveredStep((prev) => (prev === index ? null : prev))
-                    }
+                    onMouseEnter={() => {
+                      if (isFinePointer) setHoveredStep(index);
+                    }}
+                    onMouseLeave={() => {
+                      if (isFinePointer) {
+                        setHoveredStep((prev) => (prev === index ? null : prev));
+                      }
+                    }}
                     className="flex justify-center"
                   >
                     <StepNumberCircle
@@ -785,16 +872,17 @@ function HowItWorksSection() {
               {HOW_IT_WORKS_STEPS.map((step, index) => {
                 const isHovered = hoveredStep === index;
                 return (
-                  <article
+                  <motion.article
                     key={step.key}
+                    {...getRevealMotion(shouldReduceMotion, index * 0.075)}
                     tabIndex={0}
                     {...getStepHandlers(index)}
-                    className={`relative flex flex-col overflow-hidden rounded-3xl border p-6 transition-all duration-200 focus-ink xl:p-7 ${getStepCardClass(
+                    className={`relative flex flex-col overflow-hidden rounded-3xl border p-6 landing-step-card focus-ink xl:p-7 ${getStepCardClass(
                       isHovered,
                     )}`}
                   >
                     <HowItWorksStepCardBody step={step} isHovered={isHovered} />
-                  </article>
+                  </motion.article>
                 );
               })}
             </div>
@@ -809,18 +897,26 @@ function HowItWorksSection() {
             <div
               aria-hidden="true"
               style={{ transform: `scaleY(${lineFill})` }}
-              className="pointer-events-none absolute top-6 bottom-6 left-5 w-[3px] origin-top -translate-x-1/2 rounded-full bg-teal-ink transition-transform duration-300 ease-out"
+              className="pointer-events-none absolute top-6 bottom-6 left-5 w-[3px] origin-top -translate-x-1/2 rounded-full bg-teal-ink transition-transform duration-200 ease-[var(--ease-in-out)]"
             />
             <ol className="relative space-y-5">
               {HOW_IT_WORKS_STEPS.map((step, index) => {
                 const isHovered = hoveredStep === index;
                 return (
-                  <li key={step.key} className="flex items-start gap-4">
+                  <motion.li
+                    key={step.key}
+                    {...getRevealMotion(shouldReduceMotion, index * 0.075)}
+                    className="flex items-start gap-4"
+                  >
                     <div
-                      onMouseEnter={() => setHoveredStep(index)}
-                      onMouseLeave={() =>
-                        setHoveredStep((prev) => (prev === index ? null : prev))
-                      }
+                      onMouseEnter={() => {
+                        if (isFinePointer) setHoveredStep(index);
+                      }}
+                      onMouseLeave={() => {
+                        if (isFinePointer) {
+                          setHoveredStep((prev) => (prev === index ? null : prev));
+                        }
+                      }}
                       className="relative z-10 mt-1 shrink-0"
                     >
                       <StepNumberCircle
@@ -836,13 +932,13 @@ function HowItWorksSection() {
                       onClick={() =>
                         setHoveredStep((prev) => (prev === index ? null : index))
                       }
-                      className={`relative flex flex-1 flex-col overflow-hidden rounded-3xl border p-5 transition-all duration-200 focus-ink ${getStepCardClass(
+                      className={`relative flex flex-1 flex-col overflow-hidden rounded-3xl border p-5 landing-step-card focus-ink ${getStepCardClass(
                         isHovered,
                       )}`}
                     >
                       <HowItWorksStepCardBody step={step} isHovered={isHovered} />
                     </article>
-                  </li>
+                  </motion.li>
                 );
               })}
             </ol>
@@ -852,10 +948,10 @@ function HowItWorksSection() {
         <div className="mt-10 flex justify-center sm:mt-12">
           <Link
             to="/map"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-6 text-sm font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-ink"
+            className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-6 text-sm font-semibold text-surface landing-press hover:bg-emerald-ink focus-ink"
           >
             <span>{t('landing.howItWorks.cta')}</span>
-            <ArrowRight size={16} aria-hidden="true" />
+            <ArrowRight size={16} aria-hidden="true" className="landing-arrow-nudge" />
           </Link>
         </div>
       </div>
@@ -945,10 +1041,10 @@ function WhyFolderPanelContent({
           ) : (
             <Link
               to="/map"
-              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold shadow-[0_8px_20px_color-mix(in_srgb,var(--shadow-ink)_18%,transparent)] transition-all duration-150 focus-ink ${ctaClass}`}
+              className={`group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold shadow-[0_8px_20px_color-mix(in_srgb,var(--shadow-ink)_18%,transparent)] landing-press focus-ink ${ctaClass}`}
             >
               <span>{t('landing.why.cta')}</span>
-              <ArrowRight size={15} aria-hidden="true" />
+              <ArrowRight size={15} aria-hidden="true" className="landing-arrow-nudge" />
             </Link>
           )}
         </div>
@@ -1051,18 +1147,30 @@ function WhyFoldersSection() {
   const { t } = useTranslation();
   const shouldReduceMotion = Boolean(useReducedMotion());
   const [activeIndex, setActiveIndex] = useState(0);
+  const [tabDirection, setTabDirection] = useState<1 | -1>(1);
+  const [navSource, setNavSource] = useState<'pointer' | 'keyboard'>('pointer');
 
   const activeCard = WHY_CARDS[activeIndex];
+
+  const selectTab = (nextIndex: number, source: 'pointer' | 'keyboard') => {
+    setNavSource(source);
+    setTabDirection(nextIndex >= activeIndex ? 1 : -1);
+    setActiveIndex(nextIndex);
+  };
 
   const handleTabsKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'ArrowRight') {
       event.preventDefault();
-      setActiveIndex((prev) => (prev + 1) % WHY_CARDS.length);
+      const next = (activeIndex + 1) % WHY_CARDS.length;
+      setNavSource('keyboard');
+      setTabDirection(1);
+      setActiveIndex(next);
     } else if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      setActiveIndex(
-        (prev) => (prev - 1 + WHY_CARDS.length) % WHY_CARDS.length,
-      );
+      const next = (activeIndex - 1 + WHY_CARDS.length) % WHY_CARDS.length;
+      setNavSource('keyboard');
+      setTabDirection(-1);
+      setActiveIndex(next);
     }
   };
 
@@ -1072,7 +1180,10 @@ function WhyFoldersSection() {
       className="scroll-mt-24 bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-10 xl:px-14"
     >
       <div className="mx-auto max-w-[92rem]">
-        <div className="mx-auto max-w-3xl text-center">
+        <motion.div
+          {...getRevealMotion(shouldReduceMotion)}
+          className="mx-auto max-w-3xl text-center"
+        >
           <span className="inline-flex items-center rounded-full border border-teal-ink/15 bg-mint-soft/75 px-3.5 py-1 text-xs font-bold tracking-wider text-teal-ink uppercase">
             {t('landing.why.eyebrow')}
           </span>
@@ -1082,77 +1193,97 @@ function WhyFoldersSection() {
           <p className="mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
             {t('landing.why.description')}
           </p>
-        </div>
+        </motion.div>
 
         {/* Stacked File-Folder Showcase */}
-        <div className="mt-12">
+        <motion.div
+          {...getRevealMotion(shouldReduceMotion, 0.06, 0.1)}
+          className="mt-12"
+        >
           {/* Top 4 folder tabs inset past the top corner radii + concave fillets */}
-          <div
-            role="tablist"
-            aria-label={t('landing.why.title')}
-            onKeyDown={handleTabsKeyDown}
-            className="grid grid-cols-4 items-end gap-1.5 px-6 sm:gap-2 sm:px-8"
-          >
-            {WHY_CARDS.map((card, index) => {
-              const isActive = index === activeIndex;
-              return (
-                <button
-                  key={card.key}
-                  type="button"
-                  role="tab"
-                  id={`why-folder-tab-${card.key}`}
-                  aria-selected={isActive}
-                  aria-controls={`why-folder-panel-${card.key}`}
-                  onClick={() => setActiveIndex(index)}
-                  className={`relative flex cursor-pointer items-center gap-1.5 rounded-t-xl px-2.5 text-left transition-all duration-200 focus-ink sm:gap-2 sm:rounded-t-2xl sm:px-5 ${
-                    card.surfaceClass
-                  } ${card.tabTextClass} ${
-                    isActive
-                      ? 'z-20 -mb-[1px] pt-2.5 pb-2.5 sm:pt-3 sm:pb-3'
-                      : 'z-0 -mb-2.5 pt-2 pb-4 opacity-90 shadow-[inset_0_-8px_14px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)] hover:-translate-y-1.5 hover:opacity-100 sm:pt-2.5 sm:pb-5'
-                  }`}
-                >
-                  {isActive && (
-                    <>
-                      <svg
+          <LayoutGroup id="why-folder-tabs">
+            <div
+              role="tablist"
+              aria-label={t('landing.why.title')}
+              onKeyDown={handleTabsKeyDown}
+              className="grid grid-cols-4 items-end gap-1.5 px-6 sm:gap-2 sm:px-8"
+            >
+              {WHY_CARDS.map((card, index) => {
+                const isActive = index === activeIndex;
+                return (
+                  <button
+                    key={card.key}
+                    type="button"
+                    role="tab"
+                    id={`why-folder-tab-${card.key}`}
+                    aria-selected={isActive}
+                    aria-controls={`why-folder-panel-${card.key}`}
+                    data-inactive={!isActive ? 'true' : undefined}
+                    onClick={() => selectTab(index, 'pointer')}
+                    className={`relative flex cursor-pointer items-center gap-1.5 rounded-t-xl px-2.5 text-left landing-folder-tab focus-ink sm:gap-2 sm:rounded-t-2xl sm:px-5 ${
+                      card.surfaceClass
+                    } ${card.tabTextClass} ${
+                      isActive
+                        ? 'z-20 -mb-[1px] pt-2.5 pb-2.5 sm:pt-3 sm:pb-3'
+                        : 'z-0 -mb-2.5 pt-2 pb-4 opacity-90 shadow-[inset_0_-8px_14px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)] sm:pt-2.5 sm:pb-5'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="why-folder-active-indicator"
                         aria-hidden="true"
-                        viewBox="0 0 12 13"
-                        className={`pointer-events-none absolute bottom-0 -left-2.5 h-[11px] w-2.5 sm:-left-3 sm:h-[13px] sm:w-3 ${card.filletTextClass}`}
-                      >
-                        <path
-                          d="M12 0 A12 12 0 0 1 0 12 L0 13 L12 13 Z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                      <svg
-                        aria-hidden="true"
-                        viewBox="0 0 12 13"
-                        className={`pointer-events-none absolute right-[-10px] bottom-0 h-[11px] w-2.5 sm:-right-3 sm:h-[13px] sm:w-3 ${card.filletTextClass}`}
-                      >
-                        <path
-                          d="M0 0 A12 12 0 0 0 12 12 L12 13 L0 13 Z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                    </>
-                  )}
-                  <span className="shrink-0 text-[10px] font-bold opacity-65 tabular-nums sm:text-xs">
-                    {card.number}
-                  </span>
-                  <span className="truncate text-[11px] font-bold sm:text-sm">
-                    {t(`landing.why.cards.${card.key}.tabLabel`)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+                        transition={
+                          shouldReduceMotion || navSource === 'keyboard'
+                            ? { duration: 0.08 }
+                            : INDICATOR_SPRING
+                        }
+                        className={`pointer-events-none absolute inset-x-3 top-1.5 h-[3px] rounded-full sm:inset-x-5 ${
+                          card.isDark ? 'bg-background' : 'bg-teal-ink'
+                        }`}
+                      />
+                    )}
+                    {isActive && (
+                      <>
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 12 13"
+                          className={`pointer-events-none absolute bottom-0 -left-2.5 h-[11px] w-2.5 sm:-left-3 sm:h-[13px] sm:w-3 ${card.filletTextClass}`}
+                        >
+                          <path
+                            d="M12 0 A12 12 0 0 1 0 12 L0 13 L12 13 Z"
+                            fill="currentColor"
+                          />
+                        </svg>
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 12 13"
+                          className={`pointer-events-none absolute right-[-10px] bottom-0 h-[11px] w-2.5 sm:-right-3 sm:h-[13px] sm:w-3 ${card.filletTextClass}`}
+                        >
+                          <path
+                            d="M0 0 A12 12 0 0 0 12 12 L12 13 L0 13 Z"
+                            fill="currentColor"
+                          />
+                        </svg>
+                      </>
+                    )}
+                    <span className="shrink-0 text-[10px] font-bold opacity-65 tabular-nums sm:text-xs">
+                      {card.number}
+                    </span>
+                    <span className="truncate text-[11px] font-bold sm:text-sm">
+                      {t(`landing.why.cards.${card.key}.tabLabel`)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </LayoutGroup>
 
           {/* Active folder panel body with uniform clean corners and CSS Grid height lock */}
           <div
             role="tabpanel"
             id={`why-folder-panel-${activeCard.key}`}
             aria-labelledby={`why-folder-tab-${activeCard.key}`}
-            className={`relative z-10 overflow-hidden rounded-xl p-6 shadow-[0_24px_60px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)] transition-colors duration-200 sm:rounded-[1.25rem] sm:p-10 lg:p-12 ${activeCard.surfaceClass}`}
+            className={`relative z-10 overflow-hidden rounded-xl p-6 shadow-[0_24px_60px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)] transition-colors duration-200 ease-[var(--ease-out)] sm:rounded-[1.25rem] sm:p-10 lg:p-12 ${activeCard.surfaceClass}`}
           >
             <div className="grid">
               {WHY_CARDS.map((card) => (
@@ -1165,20 +1296,43 @@ function WhyFoldersSection() {
                 </div>
               ))}
 
-              <AnimatePresence mode="wait">
+              <AnimatePresence initial={false} custom={tabDirection}>
                 <motion.div
                   key={activeCard.key}
-                  initial={
-                    shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }
-                  }
-                  animate={
-                    shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }
-                  }
-                  exit={
-                    shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }
-                  }
+                  custom={tabDirection}
+                  variants={{
+                    enter: (dir: number) =>
+                      shouldReduceMotion || navSource === 'keyboard'
+                        ? { opacity: 0 }
+                        : {
+                            opacity: 0,
+                            filter: 'blur(3px)',
+                            transform: `translateX(${dir * 22}px)`,
+                          },
+                    center: {
+                      opacity: 1,
+                      filter: 'blur(0px)',
+                      transform: 'translateX(0px)',
+                    },
+                    exit: (dir: number) =>
+                      shouldReduceMotion || navSource === 'keyboard'
+                        ? { opacity: 0, transition: { duration: 0.08 } }
+                        : {
+                            opacity: 0,
+                            filter: 'blur(3px)',
+                            transform: `translateX(${dir * -14}px)`,
+                            transition: { duration: 0.12, ease: EASE_OUT },
+                          },
+                  }}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
                   transition={{
-                    duration: shouldReduceMotion ? 0.12 : 0.24,
+                    duration: shouldReduceMotion
+                      ? 0.12
+                      : navSource === 'keyboard'
+                        ? 0.08
+                        : 0.28,
                     ease: EASE_OUT,
                   }}
                   className="col-start-1 row-start-1"
@@ -1188,7 +1342,7 @@ function WhyFoldersSection() {
               </AnimatePresence>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
@@ -1197,26 +1351,33 @@ function WhyFoldersSection() {
 export function LandingPage() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
-  const shouldReduceMotion = useReducedMotion();
+  const shouldReduceMotion = Boolean(useReducedMotion());
+  const { scrollTo, isLenisActive } = useLandingLenis();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeExampleIndex, setActiveExampleIndex] = useState(0);
   const [slideDirection, setSlideDirection] = useState<1 | -1>(1);
+  const [carouselSource, setCarouselSource] = useState<'pointer' | 'keyboard'>(
+    'pointer',
+  );
 
   const totalExamples = EXAMPLE_ITEMS.length;
   const activeExample = EXAMPLE_ITEMS[activeExampleIndex];
 
-  function goPrev() {
+  function goPrev(source: 'pointer' | 'keyboard' = 'pointer') {
+    setCarouselSource(source);
     setSlideDirection(-1);
     setActiveExampleIndex((prev) => (prev - 1 + totalExamples) % totalExamples);
   }
 
-  function goNext() {
+  function goNext(source: 'pointer' | 'keyboard' = 'pointer') {
+    setCarouselSource(source);
     setSlideDirection(1);
     setActiveExampleIndex((prev) => (prev + 1) % totalExamples);
   }
 
-  function goTo(index: number) {
+  function goTo(index: number, source: 'pointer' | 'keyboard' = 'pointer') {
     if (index === activeExampleIndex) return;
+    setCarouselSource(source);
     setSlideDirection(index > activeExampleIndex ? 1 : -1);
     setActiveExampleIndex(index);
   }
@@ -1225,695 +1386,756 @@ export function LandingPage() {
     _event: MouseEvent | TouchEvent | PointerEvent,
     info: PanInfo,
   ) {
-    if (info.offset.x < -50 || info.velocity.x < -300) {
-      goNext();
-    } else if (info.offset.x > 50 || info.velocity.x > 300) {
-      goPrev();
+    if (info.offset.x < -45 || info.velocity.x < -250) {
+      goNext('pointer');
+    } else if (info.offset.x > 45 || info.velocity.x > 250) {
+      goPrev('pointer');
     }
   }
 
   function handleCarouselKeyDown(event: ReactKeyboardEvent<HTMLDivElement>) {
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
-      goPrev();
+      goPrev('keyboard');
     } else if (event.key === 'ArrowRight') {
       event.preventDefault();
-      goNext();
+      goNext('keyboard');
     }
   }
 
-  const revealMotion = shouldReduceMotion
-    ? {}
-    : {
-        initial: { opacity: 0, y: 18 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, amount: 0.2 },
-        transition: { duration: 0.5, ease: EASE_OUT },
-      };
+  const revealMotion = getRevealMotion(shouldReduceMotion);
 
   const heroMotion = (delay = 0) =>
     shouldReduceMotion
       ? {}
       : {
-          initial: { opacity: 0, y: 16 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.5, delay, ease: EASE_OUT },
+          initial: { opacity: 0, transform: 'translateY(14px)' },
+          animate: { opacity: 1, transform: 'translateY(0px)' },
+          transition: { duration: 0.45, delay, ease: EASE_OUT },
         };
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-background-soft text-emerald-ink antialiased">
-      {/* ───────────── Block 1: Header (DesktopSidebar-inspired floating bar) ───────────── */}
-      <header className="pointer-events-none sticky top-3 z-40 px-4 sm:top-4 sm:px-6 lg:px-10 xl:px-14">
-        <div className="mx-auto max-w-[92rem]">
-          <nav
-            aria-label={t('landing.nav.primaryAria')}
-            className="pointer-events-auto flex h-14 items-center justify-between gap-3 rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface/15 px-2.5 shadow-[0_8px_28px_-10px_color-mix(in_srgb,var(--shadow-ink)_12%,transparent)] backdrop-blur-md sm:px-3.5 md:h-16"
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen overflow-x-clip bg-background-soft text-emerald-ink antialiased">
+        {/* ───────────── Block 1: Header (DesktopSidebar-inspired floating bar) ───────────── */}
+        <header className="pointer-events-none sticky top-3 z-40 px-4 sm:top-4 sm:px-6 lg:px-10 xl:px-14">
+          <div className="relative mx-auto max-w-[92rem]">
+            <nav
+              aria-label={t('landing.nav.primaryAria')}
+              className="pointer-events-auto flex h-14 items-center justify-between gap-3 rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface/15 px-2.5 shadow-[0_8px_28px_-10px_color-mix(in_srgb,var(--shadow-ink)_12%,transparent)] backdrop-blur-md sm:px-3.5 md:h-16"
+            >
+              <div className="flex items-center gap-3">
+                <Link
+                  to="/"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    scrollTo(0);
+                  }}
+                  aria-label={t('landing.nav.homeAria')}
+                  className="group inline-flex min-h-10 shrink-0 items-center rounded-2xl border border-teal-ink/10 bg-mint-soft/60 px-2.5 py-1 backdrop-blur-sm landing-press hover:bg-mint-soft/85 focus-ink sm:min-h-11 sm:px-3"
+                >
+                  <BrandLogo />
+                </Link>
+                <span
+                  aria-hidden="true"
+                  className="hidden h-6 w-px bg-teal-ink/15 sm:block"
+                />
+              </div>
+
+              <div className="hidden items-center gap-2.5 lg:flex">
+                <ThemeSwitcher />
+                <LanguageSwitcher />
+
+                {!isAuthenticated ? (
+                  <>
+                    <Link
+                      to="/login"
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-3.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] landing-press hover:bg-background-soft focus-ink"
+                    >
+                      <LogIn size={14} aria-hidden="true" className="shrink-0 text-teal-ink" />
+                      <span>{t('landing.nav.login')}</span>
+                    </Link>
+
+                    <Link
+                      to="/register"
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-3.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] landing-press hover:bg-background-soft focus-ink"
+                    >
+                      <UserPlus size={14} aria-hidden="true" className="shrink-0 text-teal-ink" />
+                      <span>{t('landing.nav.register')}</span>
+                    </Link>
+
+                    <Link
+                      to="/map"
+                      className="group inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-4 text-xs font-semibold text-surface shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] landing-press hover:bg-emerald-ink focus-ink"
+                    >
+                      <span>{t('landing.nav.startFree')}</span>
+                      <ArrowRight size={14} aria-hidden="true" className="landing-arrow-nudge" />
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/map"
+                      className="group inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-4 text-xs font-semibold text-surface shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] landing-press hover:bg-emerald-ink focus-ink"
+                    >
+                      <span>{t('landing.nav.startFree')}</span>
+                      <ArrowRight size={14} aria-hidden="true" className="landing-arrow-nudge" />
+                    </Link>
+                    <UserMenu />
+                  </>
+                )}
+              </div>
+
+              <div className="flex items-center gap-2 lg:hidden">
+                <ThemeSwitcher />
+                <LanguageSwitcher />
+                {isAuthenticated && <UserMenu />}
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen((prev) => !prev)}
+                  aria-expanded={mobileMenuOpen}
+                  aria-label={
+                    mobileMenuOpen ? t('landing.nav.closeMenu') : t('landing.nav.openMenu')
+                  }
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] landing-press hover:bg-mint-soft/40 focus-ink"
+                >
+                  {mobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+                </button>
+              </div>
+            </nav>
+
+            <AnimatePresence>
+              {mobileMenuOpen && (
+                <motion.div
+                  initial={
+                    shouldReduceMotion
+                      ? { opacity: 0 }
+                      : {
+                          opacity: 0,
+                          transform: 'translateY(-8px) scale(0.97)',
+                          clipPath: 'inset(0 0 100% 0 round 1.5rem)',
+                        }
+                  }
+                  animate={
+                    shouldReduceMotion
+                      ? { opacity: 1 }
+                      : {
+                          opacity: 1,
+                          transform: 'translateY(0px) scale(1)',
+                          clipPath: 'inset(0 0 0% 0 round 1.5rem)',
+                        }
+                  }
+                  exit={
+                    shouldReduceMotion
+                      ? { opacity: 0, transition: { duration: 0.12 } }
+                      : {
+                          opacity: 0,
+                          transform: 'translateY(-6px) scale(0.98)',
+                          clipPath: 'inset(0 0 100% 0 round 1.5rem)',
+                          transition: { duration: 0.14, ease: EASE_OUT },
+                        }
+                  }
+                  transition={{
+                    duration: shouldReduceMotion ? 0.14 : 0.2,
+                    ease: EASE_OUT,
+                  }}
+                  style={{ transformOrigin: 'top right' }}
+                  className="pointer-events-auto absolute inset-x-0 top-full mt-2 overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface/92 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] backdrop-blur-md lg:hidden"
+                >
+                  <div className="flex flex-col gap-2.5 px-4 py-4 sm:px-5">
+                    {!isAuthenticated && (
+                      <div className="grid grid-cols-2 gap-2">
+                        <Link
+                          to="/login"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-teal-ink/15 bg-background-soft px-4 text-xs font-semibold text-emerald-ink landing-press hover:bg-mint-soft/40 focus-ink"
+                        >
+                          <LogIn size={14} aria-hidden="true" className="text-teal-ink" />
+                          <span>{t('landing.nav.login')}</span>
+                        </Link>
+                        <Link
+                          to="/register"
+                          onClick={() => setMobileMenuOpen(false)}
+                          className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-teal-ink/15 bg-background-soft px-4 text-xs font-semibold text-emerald-ink landing-press hover:bg-mint-soft/40 focus-ink"
+                        >
+                          <UserPlus size={14} aria-hidden="true" className="text-teal-ink" />
+                          <span>{t('landing.nav.register')}</span>
+                        </Link>
+                      </div>
+                    )}
+
+                    <Link
+                      to="/map"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="group inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-5 text-sm font-semibold text-surface shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] landing-press hover:bg-emerald-ink focus-ink"
+                    >
+                      <span>{t('landing.nav.startFree')}</span>
+                      <ArrowRight size={16} aria-hidden="true" className="landing-arrow-nudge" />
+                    </Link>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </header>
+
+        <main>
+          {/* ───────────── Block 2: Hero ───────────── */}
+          <section className="relative overflow-hidden bg-background-soft px-4 pt-10 pb-12 sm:px-6 sm:pt-14 sm:pb-16 lg:flex lg:min-h-[clamp(600px,86svh,880px)] lg:items-center lg:px-10 lg:py-12 xl:px-14">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-24 left-1/2 h-80 w-80 -translate-x-[120%] rounded-full bg-mint-soft/80 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute top-12 right-0 h-72 w-72 translate-x-1/4 rounded-full bg-sky-pill/35 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-peach/25 blur-3xl"
+            />
+
+            <div className="relative mx-auto grid w-full max-w-[92rem] grid-cols-1 items-center gap-10 px-2.5 sm:px-3.5 lg:grid-cols-12 lg:gap-12">
+              <div className="text-center lg:col-span-6 lg:text-left">
+                <motion.div
+                  {...heroMotion(0)}
+                  className="mb-4 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+                >
+                  <span className="font-script-brutal -rotate-2 text-2xl font-bold text-teal-ink sm:text-3xl">
+                    {t('landing.hero.eyebrow')}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-ink/20 bg-acid-yellow/80 px-3.5 py-1 text-xs font-bold text-emerald-ink">
+                    <Compass size={14} aria-hidden="true" className="text-teal-ink" />
+                    {t('landing.hero.badge')}
+                  </span>
+                </motion.div>
+
+                <motion.h1
+                  {...heroMotion(0.06)}
+                  className="text-[clamp(2.1rem,3.6vw,4.25rem)] leading-[1.06] font-extrabold tracking-tight text-emerald-ink"
+                >
+                  {t('landing.hero.title')}
+                </motion.h1>
+
+                <motion.p
+                  {...heroMotion(0.12)}
+                  className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-foreground/80 sm:text-lg lg:mx-0 2xl:max-w-2xl 2xl:text-xl"
+                >
+                  {t('landing.hero.description')}
+                </motion.p>
+
+                <motion.div
+                  {...heroMotion(0.18)}
+                  className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row sm:gap-4 lg:justify-start"
+                >
+                  <Link
+                    to="/map"
+                    className="group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-7 text-sm font-semibold text-surface shadow-[0_6px_18px_color-mix(in_srgb,var(--shadow-ink)_12%,transparent)] landing-press hover:bg-emerald-ink focus-ink sm:w-auto 2xl:min-h-13 2xl:px-8 2xl:text-base"
+                  >
+                    <span>{t('landing.hero.primaryCta')}</span>
+                    <ArrowRight size={16} aria-hidden="true" className="landing-arrow-nudge" />
+                  </Link>
+                </motion.div>
+              </div>
+
+              <div className="flex justify-center lg:col-span-6 lg:justify-end">
+                <HeroKompiStage />
+              </div>
+            </div>
+          </section>
+
+          {/* ───────────── Block 2.5: Mobile Phones Fan-Out Showcase ───────────── */}
+          <MobilePhonesShowcase />
+
+          {/* ───────────── Block 3: Product Showcase ───────────── */}
+          <section
+            id="product-showcase"
+            className="relative bg-background-soft pt-4 pb-16 sm:pb-24"
           >
-            <div className="flex items-center gap-3">
+            <motion.div {...revealMotion} className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-ink/15 bg-mint-soft/75 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-teal-ink">
+                {t('landing.showcase.eyebrow')}
+              </span>
+              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-3xl lg:text-4xl">
+                {t('landing.showcase.title')}
+              </h2>
+              <p className="mx-auto mt-2 max-w-2xl text-sm text-foreground/75 sm:text-base">
+                {t('landing.showcase.subtitle')}
+              </p>
+            </motion.div>
+
+            {/* Mobile & Tablet: clean static card */}
+            <motion.div
+              {...getRevealMotion(shouldReduceMotion, 0.06)}
+              className="mx-auto mt-8 max-w-5xl px-4 sm:px-6 lg:hidden"
+            >
+              <div className="overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_20px_50px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]">
+                <div className="flex items-center justify-between border-b border-teal-ink/10 bg-background-soft px-4 py-3 sm:px-6">
+                  <div className="flex items-center gap-1.5" aria-hidden="true">
+                    <span className="h-2.5 w-2.5 rounded-full bg-peach" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-pill" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-background" />
+                  </div>
+                  <span className="text-xs font-semibold text-foreground/65">
+                    {t('landing.showcase.windowLabel')}
+                  </span>
+                  <span className="w-10" aria-hidden="true" />
+                </div>
+                <img
+                  src="/landing/map_page.png"
+                  alt={t('landing.showcase.windowLabel')}
+                  loading="lazy"
+                  className="block h-auto w-full object-cover"
+                />
+              </div>
+            </motion.div>
+
+            {/* Desktop (lg+): ScrollExpand theater stage */}
+            <div className="mt-6 hidden lg:block">
+              <ScrollExpand
+                src="/landing/map_page.png"
+                alt={t('landing.showcase.windowLabel')}
+                imageFit="contain"
+                title={t('landing.showcase.expandTitle')}
+                titleClassName="text-peach"
+                scrollHint={t('landing.showcase.scrollHint')}
+                stageFrameClassName="rounded-[2rem] border border-teal-ink/25 bg-media-stage p-3 lg:rounded-[2.75rem] lg:p-5"
+                useWindowScroll
+                topOffset={88}
+                startWidth={48}
+                startHeight={58}
+                endWidth={100}
+                endHeight={100}
+                startRadius={28}
+                endRadius={22}
+                mediaZoom={1.16}
+                scrollDistance={0.75}
+                holdDistance={0.2}
+                smoothing={isLenisActive ? 0 : 0.12}
+                overlayScrim={0.42}
+                scrimMode="fadeOut"
+                scrimTone="dark"
+                overlayAlign="bottom"
+              >
+                <div className="flex w-full max-w-3xl flex-col items-center justify-between gap-3 rounded-2xl border border-teal-ink/20 bg-mint-soft/90 px-5 py-3.5 text-left text-emerald-ink shadow-[0_14px_34px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)] backdrop-blur-md sm:flex-row sm:gap-5 sm:rounded-full sm:px-6 sm:py-3">
+                  <div>
+                    <h3 className="text-sm font-extrabold tracking-tight text-emerald-ink sm:text-base">
+                      {t('landing.showcase.revealTitle')}
+                    </h3>
+                    <p className="mt-0.5 text-xs leading-snug text-foreground/80">
+                      {t('landing.showcase.revealDescription')}
+                    </p>
+                  </div>
+
+                  <Link
+                    to="/map"
+                    className="group inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-5 text-xs font-semibold text-surface landing-press hover:bg-emerald-ink focus-ink"
+                  >
+                    <span>{t('landing.showcase.revealCta')}</span>
+                    <ArrowRight size={14} aria-hidden="true" className="landing-arrow-nudge" />
+                  </Link>
+                </div>
+              </ScrollExpand>
+            </div>
+          </section>
+
+          {/* ───────────── Block 4: Facts & Numbers ───────────── */}
+          <section
+            id="facts"
+            className="bg-background-soft px-4 py-16 sm:px-6 sm:py-20 lg:px-10 xl:px-14"
+          >
+            <div className="mx-auto max-w-[92rem]">
+              <motion.div {...revealMotion} className="mx-auto max-w-2xl text-center">
+                <h2 className="text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-4xl">
+                  {t('landing.facts.title')}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
+                  {t('landing.facts.description')}
+                </p>
+              </motion.div>
+
+              <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
+                {FACT_ITEMS.map((item, index) => {
+                  const Icon = item.icon;
+                  return (
+                    <motion.div
+                      key={item.key}
+                      {...getRevealMotion(shouldReduceMotion, index * 0.075)}
+                      className="flex flex-col items-center rounded-3xl border border-teal-ink/15 bg-surface p-5 text-center shadow-[0_4px_18px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent)] landing-card-hover sm:p-7"
+                    >
+                      <span
+                        className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl ${item.badgeClass}`}
+                      >
+                        <Icon size={20} aria-hidden="true" />
+                      </span>
+                      <div className="mt-4 text-4xl font-extrabold tracking-tight text-emerald-ink sm:text-5xl">
+                        <AnimatedCounter target={item.value} />
+                      </div>
+                      <p className="mt-2 text-sm font-semibold text-foreground/80">
+                        {t(`landing.facts.items.${item.key}`)}
+                      </p>
+                    </motion.div>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+
+          {/* ───────────── Block 4.5: How It Works (4-step scroll progression) ───────────── */}
+          <HowItWorksSection />
+
+          {/* ───────────── Block 5: Service Graph Examples ───────────── */}
+          <section
+            id="examples"
+            className="bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-10 xl:px-14"
+          >
+            <div className="mx-auto max-w-[92rem]">
+              <motion.div {...revealMotion} className="mx-auto max-w-3xl text-center">
+                <span className="inline-flex items-center rounded-full border border-teal-ink/15 bg-sky-pill/45 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-ink">
+                  {t('landing.examples.eyebrow')}
+                </span>
+                <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-4xl">
+                  {t('landing.examples.title')}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
+                  {t('landing.examples.description')}
+                </p>
+              </motion.div>
+
+              <motion.div
+                {...getRevealMotion(shouldReduceMotion, 0.06)}
+                role="region"
+                aria-roledescription="carousel"
+                aria-label={t('landing.examples.title')}
+                tabIndex={0}
+                onKeyDown={handleCarouselKeyDown}
+                className="mt-10 focus-ink sm:mt-14"
+              >
+                {/* Card stage with protruding edge-mounted navigation arrows */}
+                <div className="relative">
+                  {/* Desktop circular navigation arrows attached to card edges */}
+                  <button
+                    type="button"
+                    onClick={() => goPrev('pointer')}
+                    aria-label={t('landing.examples.prevSlide')}
+                    className="absolute top-1/2 -left-6 z-20 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-teal-ink text-surface shadow-[0_10px_24px_color-mix(in_srgb,var(--shadow-ink)_20%,transparent)] ring-4 ring-background-soft landing-press-round hover:bg-emerald-ink focus-ink md:inline-flex lg:-left-7 lg:h-14 lg:w-14"
+                  >
+                    <ArrowLeft size={20} aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => goNext('pointer')}
+                    aria-label={t('landing.examples.nextSlide')}
+                    className="absolute top-1/2 -right-6 z-20 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-teal-ink text-surface shadow-[0_10px_24px_color-mix(in_srgb,var(--shadow-ink)_20%,transparent)] ring-4 ring-background-soft landing-press-round hover:bg-emerald-ink focus-ink md:inline-flex lg:-right-7 lg:h-14 lg:w-14"
+                  >
+                    <ArrowRight size={20} aria-hidden="true" />
+                  </button>
+
+                  {/* Full-width active slide with CSS Grid height lock across all 3 slides */}
+                  <div className="grid overflow-hidden rounded-[2rem]">
+                    {EXAMPLE_ITEMS.map((item) => (
+                      <div
+                        key={item.key}
+                        aria-hidden="true"
+                        className="pointer-events-none invisible col-start-1 row-start-1 grid items-center gap-6 rounded-[2rem] border border-teal-ink/20 p-6 select-none sm:p-8 md:px-12 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-12"
+                      >
+                        <ExampleSlideBody example={item} isSizer />
+                      </div>
+                    ))}
+
+                    <AnimatePresence initial={false} custom={slideDirection}>
+                      <motion.article
+                        key={activeExample.key}
+                        custom={slideDirection}
+                        variants={{
+                          enter: (dir: number) =>
+                            shouldReduceMotion || carouselSource === 'keyboard'
+                              ? { opacity: 0, x: 0, scale: 1 }
+                              : { opacity: 0, x: `${dir * 26}%`, scale: 0.96 },
+                          center: { opacity: 1, x: '0%', scale: 1 },
+                          exit: (dir: number) =>
+                            shouldReduceMotion || carouselSource === 'keyboard'
+                              ? {
+                                  opacity: 0,
+                                  x: 0,
+                                  scale: 1,
+                                  transition: { duration: 0.08 },
+                                }
+                              : {
+                                  opacity: 0,
+                                  x: `${dir * -18}%`,
+                                  scale: 0.97,
+                                  pointerEvents: 'none' as const,
+                                  transition: { duration: 0.22, ease: EASE_OUT },
+                                },
+                        }}
+                        initial="enter"
+                        animate="center"
+                        exit="exit"
+                        transition={
+                          shouldReduceMotion
+                            ? { duration: 0.14 }
+                            : carouselSource === 'keyboard'
+                              ? { duration: 0.08, ease: EASE_OUT }
+                              : CAROUSEL_SPRING
+                        }
+                        drag={shouldReduceMotion ? false : 'x'}
+                        dragConstraints={{ left: 0, right: 0 }}
+                        dragElastic={0.22}
+                        dragTransition={{ bounceStiffness: 380, bounceDamping: 30 }}
+                        onDragEnd={handleDragEnd}
+                        style={{ touchAction: 'pan-y' }}
+                        className={`col-start-1 row-start-1 grid h-full items-center gap-6 rounded-[2rem] border border-teal-ink/20 p-6 shadow-[0_18px_46px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] sm:p-8 md:px-12 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-12 ${activeExample.cardBgClass}`}
+                      >
+                        <ExampleSlideBody example={activeExample} />
+                      </motion.article>
+                    </AnimatePresence>
+                  </div>
+                </div>
+
+                {/* Bottom pagination & mobile arrow controls */}
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3 px-4">
+                  <button
+                    type="button"
+                    onClick={() => goPrev('pointer')}
+                    aria-label={t('landing.examples.prevSlide')}
+                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-teal-ink text-surface landing-press-round hover:bg-emerald-ink focus-ink md:hidden"
+                  >
+                    <ArrowLeft size={16} aria-hidden="true" />
+                  </button>
+
+                  <LayoutGroup id="examples-pills">
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      {EXAMPLE_ITEMS.map((item, index) => {
+                        const isActive = index === activeExampleIndex;
+                        return (
+                          <button
+                            key={item.key}
+                            type="button"
+                            onClick={() => goTo(index, 'pointer')}
+                            aria-current={isActive ? 'true' : undefined}
+                            aria-label={t('landing.examples.goToSlide', {
+                              number: index + 1,
+                              title: t(`landing.examples.${item.key}.title`),
+                            })}
+                            className={`relative inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-xs font-bold landing-press focus-ink ${
+                              isActive
+                                ? 'border-teal-ink text-surface'
+                                : 'border-teal-ink/20 bg-surface text-emerald-ink hover:bg-mint-soft/50'
+                            }`}
+                          >
+                            {isActive && (
+                              <motion.span
+                                layoutId="examples-active-pill"
+                                aria-hidden="true"
+                                transition={
+                                  shouldReduceMotion || carouselSource === 'keyboard'
+                                    ? { duration: 0.08 }
+                                    : INDICATOR_SPRING
+                                }
+                                className="absolute inset-0 rounded-full bg-teal-ink shadow-[0_2px_8px_color-mix(in_srgb,var(--teal-ink)_22%,transparent)]"
+                              />
+                            )}
+                            <span className="relative z-10 tabular-nums">0{index + 1}</span>
+                            <span className="relative z-10 hidden sm:inline">
+                              · {t(`landing.examples.${item.key}.badge`)}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </LayoutGroup>
+
+                  <button
+                    type="button"
+                    onClick={() => goNext('pointer')}
+                    aria-label={t('landing.examples.nextSlide')}
+                    className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-teal-ink text-surface landing-press-round hover:bg-emerald-ink focus-ink md:hidden"
+                  >
+                    <ArrowRight size={16} aria-hidden="true" />
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+          </section>
+
+          {/* ───────────── Block 6: Why DKompass (Interactive Folders) ───────────── */}
+          <WhyFoldersSection />
+
+          {/* ───────────── Block 7: Final CTA ───────────── */}
+          <section
+            id="get-started"
+            className="bg-background-soft px-3 py-12 sm:px-5 sm:py-16 lg:px-8 lg:py-20"
+          >
+            <motion.div
+              {...getRevealMotion(shouldReduceMotion, 0, 0.1)}
+              className="relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[2rem] bg-media-stage px-6 py-16 text-center text-on-media shadow-[0_24px_60px_color-mix(in_srgb,var(--shadow-ink)_20%,transparent)] sm:min-h-[440px] sm:px-12 sm:py-24 lg:min-h-[clamp(520px,70vh,780px)] lg:rounded-[2.75rem]"
+            >
+              <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+                <Grainient
+                  colors={CTA_GRAINIENT_COLORS}
+                  angle={55}
+                  flow={0.25}
+                  silk={0.16}
+                  grainAmount={0.06}
+                  type="linear"
+                  bands={1}
+                  softness={1}
+                  scale={1}
+                  speed={1}
+                  grainSize={1.2}
+                  grainAnimated
+                  contrast={0.68}
+                  saturation={0.72}
+                  variation={0}
+                  interactive
+                  stir={0.65}
+                  clickSwirl
+                  intro
+                  lightMode={false}
+                />
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-media-scrim"
+              />
+
+              <div className="relative z-10 mx-auto max-w-2xl">
+                <h2 className="text-3xl font-extrabold tracking-tight text-on-media sm:text-4xl lg:text-5xl">
+                  {t('landing.cta.title')}
+                </h2>
+                <p className="mt-4 text-base leading-relaxed text-on-media/90 sm:text-lg">
+                  {t('landing.cta.description')}
+                </p>
+                <div className="mt-8 flex justify-center">
+                  <Link
+                    to="/map"
+                    className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-teal-ink/25 bg-background px-8 text-sm font-bold text-emerald-ink landing-press hover:bg-mint-soft focus-ink"
+                  >
+                    <span>{t('landing.cta.button')}</span>
+                    <ArrowRight size={16} aria-hidden="true" className="landing-arrow-nudge" />
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          </section>
+
+          {/* ───────────── Block 8: News ───────────── */}
+          <section
+            id="news"
+            className="bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
+          >
+            <div className="mx-auto max-w-6xl">
+              <motion.div {...revealMotion} className="mx-auto max-w-2xl text-center">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-ink/15 bg-amber-soft/75 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-ink">
+                  <Newspaper size={13} aria-hidden="true" className="text-teal-ink" />
+                  {t('landing.news.eyebrow')}
+                </span>
+                <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-4xl">
+                  {t('landing.news.title')}
+                </h2>
+                <p className="mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
+                  {t('landing.news.description')}
+                </p>
+              </motion.div>
+
+              <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+                {(['card1', 'card2'] as const).map((cardKey, index) => (
+                  <motion.article
+                    key={cardKey}
+                    {...getRevealMotion(shouldReduceMotion, index * 0.08)}
+                    className="flex flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_6px_22px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent)] landing-card-hover"
+                  >
+                    <div className="flex aspect-[16/9] w-full flex-col items-center justify-center border-b border-teal-ink/10 bg-mint-soft/35 p-6 text-center">
+                      <ImageIcon size={24} aria-hidden="true" className="text-teal-ink" />
+                      <span className="mt-2 text-xs font-bold text-emerald-ink">
+                        {t('landing.news.coverPlaceholder')}
+                      </span>
+                    </div>
+
+                    <div className="flex flex-1 flex-col justify-between p-6">
+                      <div>
+                        <h3 className="text-lg font-extrabold text-emerald-ink sm:text-xl">
+                          {t(`landing.news.${cardKey}.title`)}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-foreground/75">
+                          {t(`landing.news.${cardKey}.description`)}
+                        </p>
+                      </div>
+
+                      <div className="mt-5">
+                        <a
+                          href={`#news-${index + 1}`}
+                          onClick={(event) => event.preventDefault()}
+                          className="group inline-flex items-center gap-1.5 rounded-full text-sm font-bold text-teal-ink landing-press hover:text-emerald-ink focus-ink"
+                        >
+                          <span>{t('landing.news.readMore')}</span>
+                          <ArrowRight size={15} aria-hidden="true" className="landing-arrow-nudge" />
+                        </a>
+                      </div>
+                    </div>
+                  </motion.article>
+                ))}
+              </div>
+            </div>
+          </section>
+        </main>
+
+        {/* ───────────── Block 9: Footer ───────────── */}
+        <footer className="border-t border-teal-ink/10 bg-background-soft px-4 py-10 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="space-y-2">
               <Link
                 to="/"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'auto' : 'smooth' });
-                }}
+                onClick={() => scrollTo(0)}
                 aria-label={t('landing.nav.homeAria')}
-                className="group inline-flex min-h-10 shrink-0 items-center rounded-2xl border border-teal-ink/10 bg-mint-soft/60 px-2.5 py-1 backdrop-blur-sm transition-colors duration-150 hover:bg-mint-soft/85 focus-ink sm:min-h-11 sm:px-3"
+                className="group inline-flex items-center rounded-full landing-press focus-ink"
               >
                 <BrandLogo />
               </Link>
-              <span
-                aria-hidden="true"
-                className="hidden h-6 w-px bg-teal-ink/15 sm:block"
-              />
-            </div>
-
-            <div className="hidden items-center gap-2.5 lg:flex">
-              <ThemeSwitcher />
-              <LanguageSwitcher />
-
-              {!isAuthenticated ? (
-                <>
-                  <Link
-                    to="/login"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-3.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors duration-150 hover:bg-background-soft focus-ink"
-                  >
-                    <LogIn size={14} aria-hidden="true" className="shrink-0 text-teal-ink" />
-                    <span>{t('landing.nav.login')}</span>
-                  </Link>
-
-                  <Link
-                    to="/register"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-3.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors duration-150 hover:bg-background-soft focus-ink"
-                  >
-                    <UserPlus size={14} aria-hidden="true" className="shrink-0 text-teal-ink" />
-                    <span>{t('landing.nav.register')}</span>
-                  </Link>
-
-                  <Link
-                    to="/map"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-4 text-xs font-semibold text-surface shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] transition-colors duration-150 hover:bg-emerald-ink focus-ink"
-                  >
-                    <span>{t('landing.nav.startFree')}</span>
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link
-                    to="/map"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-4 text-xs font-semibold text-surface shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] transition-colors duration-150 hover:bg-emerald-ink focus-ink"
-                  >
-                    <span>{t('landing.nav.startFree')}</span>
-                    <ArrowRight size={14} aria-hidden="true" />
-                  </Link>
-                  <UserMenu />
-                </>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2 lg:hidden">
-              <ThemeSwitcher />
-              <LanguageSwitcher />
-              {isAuthenticated && <UserMenu />}
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((prev) => !prev)}
-                aria-expanded={mobileMenuOpen}
-                aria-label={
-                  mobileMenuOpen ? t('landing.nav.closeMenu') : t('landing.nav.openMenu')
-                }
-                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors hover:bg-mint-soft/40 focus-ink"
-              >
-                {mobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
-              </button>
-            </div>
-          </nav>
-
-          <AnimatePresence>
-            {mobileMenuOpen && (
-              <motion.div
-                initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
-                animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
-                exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                transition={{ duration: 0.2, ease: EASE_OUT }}
-                className="pointer-events-auto mt-2 overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface/92 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] backdrop-blur-md lg:hidden"
-              >
-                <div className="flex flex-col gap-2.5 px-4 py-4 sm:px-5">
-                  {!isAuthenticated && (
-                    <div className="grid grid-cols-2 gap-2">
-                      <Link
-                        to="/login"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-teal-ink/15 bg-background-soft px-4 text-xs font-semibold text-emerald-ink transition-colors hover:bg-mint-soft/40 focus-ink"
-                      >
-                        <LogIn size={14} aria-hidden="true" className="text-teal-ink" />
-                        <span>{t('landing.nav.login')}</span>
-                      </Link>
-                      <Link
-                        to="/register"
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-teal-ink/15 bg-background-soft px-4 text-xs font-semibold text-emerald-ink transition-colors hover:bg-mint-soft/40 focus-ink"
-                      >
-                        <UserPlus size={14} aria-hidden="true" className="text-teal-ink" />
-                        <span>{t('landing.nav.register')}</span>
-                      </Link>
-                    </div>
-                  )}
-
-                  <Link
-                    to="/map"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-5 text-sm font-semibold text-surface shadow-[0_2px_8px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] transition-colors duration-150 hover:bg-emerald-ink focus-ink"
-                  >
-                    <span>{t('landing.nav.startFree')}</span>
-                    <ArrowRight size={16} aria-hidden="true" />
-                  </Link>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </header>
-
-      <main>
-        {/* ───────────── Block 2: Hero ───────────── */}
-        <section className="relative overflow-hidden bg-background-soft px-4 pt-10 pb-12 sm:px-6 sm:pt-14 sm:pb-16 lg:flex lg:min-h-[clamp(600px,86svh,880px)] lg:items-center lg:px-10 lg:py-12 xl:px-14">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-24 left-1/2 h-80 w-80 -translate-x-[120%] rounded-full bg-mint-soft/80 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute top-12 right-0 h-72 w-72 translate-x-1/4 rounded-full bg-sky-pill/35 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-peach/25 blur-3xl"
-          />
-
-          <div className="relative mx-auto grid w-full max-w-[92rem] grid-cols-1 items-center gap-10 px-2.5 sm:px-3.5 lg:grid-cols-12 lg:gap-12">
-            <div className="text-center lg:col-span-6 lg:text-left">
-              <motion.div
-                {...heroMotion(0)}
-                className="mb-4 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
-              >
-                <span className="font-script-brutal -rotate-2 text-2xl font-bold text-teal-ink sm:text-3xl">
-                  {t('landing.hero.eyebrow')}
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-ink/20 bg-acid-yellow/80 px-3.5 py-1 text-xs font-bold text-emerald-ink">
-                  <Compass size={14} aria-hidden="true" className="text-teal-ink" />
-                  {t('landing.hero.badge')}
-                </span>
-              </motion.div>
-
-              <motion.h1
-                {...heroMotion(0.08)}
-                className="text-[clamp(2.1rem,3.6vw,4.25rem)] leading-[1.06] font-extrabold tracking-tight text-emerald-ink"
-              >
-                {t('landing.hero.title')}
-              </motion.h1>
-
-              <motion.p
-                {...heroMotion(0.16)}
-                className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-foreground/80 sm:text-lg lg:mx-0 2xl:max-w-2xl 2xl:text-xl"
-              >
-                {t('landing.hero.description')}
-              </motion.p>
-
-              <motion.div
-                {...heroMotion(0.24)}
-                className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row sm:gap-4 lg:justify-start"
-              >
-                <Link
-                  to="/map"
-                  className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-teal-ink bg-teal-ink px-7 text-sm font-semibold text-surface shadow-[0_6px_18px_color-mix(in_srgb,var(--shadow-ink)_12%,transparent)] transition-colors duration-150 hover:bg-emerald-ink focus-ink sm:w-auto 2xl:min-h-13 2xl:px-8 2xl:text-base"
-                >
-                  <span>{t('landing.hero.primaryCta')}</span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </motion.div>
-            </div>
-
-            <div className="flex justify-center lg:col-span-6 lg:justify-end">
-              <HeroKompiStage />
-            </div>
-          </div>
-        </section>
-
-        {/* ───────────── Block 2.5: Mobile Phones Fan-Out Showcase ───────────── */}
-        <MobilePhonesShowcase />
-
-        {/* ───────────── Block 3: Product Showcase ───────────── */}
-        <section
-          id="product-showcase"
-          className="relative bg-background-soft pt-4 pb-16 sm:pb-24"
-        >
-          <motion.div {...revealMotion} className="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-ink/15 bg-mint-soft/75 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-teal-ink">
-              {t('landing.showcase.eyebrow')}
-            </span>
-            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-3xl lg:text-4xl">
-              {t('landing.showcase.title')}
-            </h2>
-            <p className="mx-auto mt-2 max-w-2xl text-sm text-foreground/75 sm:text-base">
-              {t('landing.showcase.subtitle')}
-            </p>
-          </motion.div>
-
-          {/* Mobile & Tablet: clean static card */}
-          <motion.div {...revealMotion} className="mx-auto mt-8 max-w-5xl px-4 sm:px-6 lg:hidden">
-            <div className="overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_20px_50px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]">
-              <div className="flex items-center justify-between border-b border-teal-ink/10 bg-background-soft px-4 py-3 sm:px-6">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full bg-peach" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-amber-pill" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-background" />
-                </div>
-                <span className="text-xs font-semibold text-foreground/65">
-                  {t('landing.showcase.windowLabel')}
-                </span>
-                <span className="w-10" aria-hidden="true" />
-              </div>
-              <img
-                src="/landing/map_page.png"
-                alt={t('landing.showcase.windowLabel')}
-                loading="lazy"
-                className="block h-auto w-full object-cover"
-              />
-            </div>
-          </motion.div>
-
-          {/* Desktop (lg+): ScrollExpand theater stage */}
-          <div className="mt-6 hidden lg:block">
-            <ScrollExpand
-              src="/landing/map_page.png"
-              alt={t('landing.showcase.windowLabel')}
-              imageFit="contain"
-              title={t('landing.showcase.expandTitle')}
-              titleClassName="text-peach"
-              scrollHint={t('landing.showcase.scrollHint')}
-              stageFrameClassName="rounded-[2rem] border border-teal-ink/25 bg-media-stage p-3 lg:rounded-[2.75rem] lg:p-5"
-              useWindowScroll
-              topOffset={88}
-              startWidth={48}
-              startHeight={58}
-              endWidth={100}
-              endHeight={100}
-              startRadius={28}
-              endRadius={22}
-              mediaZoom={1.16}
-              scrollDistance={0.75}
-              holdDistance={0.2}
-              smoothing={0.12}
-              overlayScrim={0.42}
-              scrimMode="fadeOut"
-              scrimTone="dark"
-              overlayAlign="bottom"
-            >
-              <div className="flex w-full max-w-3xl flex-col items-center justify-between gap-3 rounded-2xl border border-teal-ink/20 bg-mint-soft/90 px-5 py-3.5 text-left text-emerald-ink shadow-[0_14px_34px_color-mix(in_srgb,var(--shadow-ink)_14%,transparent)] backdrop-blur-md sm:flex-row sm:gap-5 sm:rounded-full sm:px-6 sm:py-3">
-                <div>
-                  <h3 className="text-sm font-extrabold tracking-tight text-emerald-ink sm:text-base">
-                    {t('landing.showcase.revealTitle')}
-                  </h3>
-                  <p className="mt-0.5 text-xs leading-snug text-foreground/80">
-                    {t('landing.showcase.revealDescription')}
-                  </p>
-                </div>
-
-                <Link
-                  to="/map"
-                  className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-teal-ink bg-teal-ink px-5 text-xs font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-ink"
-                >
-                  <span>{t('landing.showcase.revealCta')}</span>
-                  <ArrowRight size={14} aria-hidden="true" />
-                </Link>
-              </div>
-            </ScrollExpand>
-          </div>
-        </section>
-
-        {/* ───────────── Block 4: Facts & Numbers ───────────── */}
-        <section
-          id="facts"
-          className="bg-background-soft px-4 py-16 sm:px-6 sm:py-20 lg:px-10 xl:px-14"
-        >
-          <motion.div {...revealMotion} className="mx-auto max-w-[92rem]">
-            <div className="mx-auto max-w-2xl text-center">
-              <h2 className="text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-4xl">
-                {t('landing.facts.title')}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
-                {t('landing.facts.description')}
+              <p className="max-w-sm text-xs leading-relaxed text-foreground/70 sm:text-sm">
+                {t('landing.footer.tagline')}
               </p>
             </div>
 
-            <div className="mt-10 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-              {FACT_ITEMS.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.key}
-                    className="flex flex-col items-center rounded-3xl border border-teal-ink/15 bg-surface p-5 text-center shadow-[0_4px_18px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent)] transition-transform duration-200 hover:-translate-y-0.5 sm:p-7"
-                  >
-                    <span
-                      className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl ${item.badgeClass}`}
-                    >
-                      <Icon size={20} aria-hidden="true" />
-                    </span>
-                    <div className="mt-4 text-4xl font-extrabold tracking-tight text-emerald-ink sm:text-5xl">
-                      <AnimatedCounter target={item.value} />
-                    </div>
-                    <p className="mt-2 text-sm font-semibold text-foreground/80">
-                      {t(`landing.facts.items.${item.key}`)}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
-        </section>
-
-        {/* ───────────── Block 4.5: How It Works (4-step scroll progression) ───────────── */}
-        <HowItWorksSection />
-
-        {/* ───────────── Block 5: Service Graph Examples ───────────── */}
-        <section
-          id="examples"
-          className="bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-10 xl:px-14"
-        >
-          <div className="mx-auto max-w-[92rem]">
-            <motion.div {...revealMotion} className="mx-auto max-w-3xl text-center">
-              <span className="inline-flex items-center rounded-full border border-teal-ink/15 bg-sky-pill/45 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-ink">
-                {t('landing.examples.eyebrow')}
-              </span>
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-4xl">
-                {t('landing.examples.title')}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
-                {t('landing.examples.description')}
-              </p>
-            </motion.div>
-
-            <div
-              role="region"
-              aria-roledescription="carousel"
-              aria-label={t('landing.examples.title')}
-              tabIndex={0}
-              onKeyDown={handleCarouselKeyDown}
-              className="mt-10 focus-ink sm:mt-14"
-            >
-              {/* Card stage with protruding edge-mounted navigation arrows */}
-              <div className="relative">
-                {/* Desktop circular navigation arrows attached to card edges */}
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  aria-label={t('landing.examples.prevSlide')}
-                  className="absolute top-1/2 -left-6 z-20 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-teal-ink text-surface shadow-[0_10px_24px_color-mix(in_srgb,var(--shadow-ink)_20%,transparent)] ring-4 ring-background-soft transition-all duration-150 hover:scale-105 hover:bg-emerald-ink focus-ink md:inline-flex lg:-left-7 lg:h-14 lg:w-14"
-                >
-                  <ArrowLeft size={20} aria-hidden="true" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={goNext}
-                  aria-label={t('landing.examples.nextSlide')}
-                  className="absolute top-1/2 -right-6 z-20 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-teal-ink text-surface shadow-[0_10px_24px_color-mix(in_srgb,var(--shadow-ink)_20%,transparent)] ring-4 ring-background-soft transition-all duration-150 hover:scale-105 hover:bg-emerald-ink focus-ink md:inline-flex lg:-right-7 lg:h-14 lg:w-14"
-                >
-                  <ArrowRight size={20} aria-hidden="true" />
-                </button>
-
-                {/* Full-width active slide with CSS Grid height lock across all 3 slides */}
-                <div className="grid">
-                  {EXAMPLE_ITEMS.map((item) => (
-                    <div
-                      key={item.key}
-                      aria-hidden="true"
-                      className="pointer-events-none invisible col-start-1 row-start-1 grid items-center gap-6 rounded-[2rem] border border-teal-ink/20 p-6 select-none sm:p-8 md:px-12 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-12"
-                    >
-                      <ExampleSlideBody example={item} isSizer />
-                    </div>
-                  ))}
-
-                  <AnimatePresence mode="wait" custom={slideDirection}>
-                    <motion.article
-                      key={activeExample.key}
-                      custom={slideDirection}
-                      initial={
-                        shouldReduceMotion
-                          ? { opacity: 0 }
-                          : { opacity: 0, x: slideDirection * 48 }
-                      }
-                      animate={
-                        shouldReduceMotion ? { opacity: 1 } : { opacity: 1, x: 0 }
-                      }
-                      exit={
-                        shouldReduceMotion
-                          ? { opacity: 0 }
-                          : { opacity: 0, x: slideDirection * -48 }
-                      }
-                      transition={{
-                        duration: shouldReduceMotion ? 0.15 : 0.3,
-                        ease: EASE_OUT,
-                      }}
-                      drag={shouldReduceMotion ? false : 'x'}
-                      dragConstraints={{ left: 0, right: 0 }}
-                      dragElastic={0.18}
-                      onDragEnd={handleDragEnd}
-                      style={{ touchAction: 'pan-y' }}
-                      className={`col-start-1 row-start-1 grid h-full items-center gap-6 rounded-[2rem] border border-teal-ink/20 p-6 shadow-[0_18px_46px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] sm:p-8 md:px-12 lg:grid-cols-12 lg:gap-12 lg:px-14 lg:py-12 ${activeExample.cardBgClass}`}
-                    >
-                      <ExampleSlideBody example={activeExample} />
-                    </motion.article>
-                  </AnimatePresence>
-                </div>
-              </div>
-
-              {/* Bottom pagination & mobile arrow controls */}
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3 px-4">
-                <button
-                  type="button"
-                  onClick={goPrev}
-                  aria-label={t('landing.examples.prevSlide')}
-                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-teal-ink text-surface transition-colors duration-150 hover:bg-emerald-ink focus-ink md:hidden"
-                >
-                  <ArrowLeft size={16} aria-hidden="true" />
-                </button>
-
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  {EXAMPLE_ITEMS.map((item, index) => {
-                    const isActive = index === activeExampleIndex;
-                    return (
-                      <button
-                        key={item.key}
-                        type="button"
-                        onClick={() => goTo(index)}
-                        aria-current={isActive ? 'true' : undefined}
-                        aria-label={t('landing.examples.goToSlide', {
-                          number: index + 1,
-                          title: t(`landing.examples.${item.key}.title`),
-                        })}
-                        className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold transition-all duration-200 focus-ink ${
-                          isActive
-                            ? 'border-teal-ink bg-teal-ink px-4 text-surface shadow-[0_2px_8px_color-mix(in_srgb,var(--teal-ink)_22%,transparent)]'
-                            : 'border-teal-ink/20 bg-surface text-emerald-ink hover:bg-mint-soft/50'
-                        }`}
-                      >
-                        <span className="tabular-nums">0{index + 1}</span>
-                        <span className="hidden sm:inline">
-                          · {t(`landing.examples.${item.key}.badge`)}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={goNext}
-                  aria-label={t('landing.examples.nextSlide')}
-                  className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-teal-ink text-surface transition-colors duration-150 hover:bg-emerald-ink focus-ink md:hidden"
-                >
-                  <ArrowRight size={16} aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ───────────── Block 6: Why DKompass (Interactive Folders) ───────────── */}
-        <WhyFoldersSection />
-
-        {/* ───────────── Block 7: Final CTA ───────────── */}
-        <section
-          id="get-started"
-          className="bg-background-soft px-3 py-12 sm:px-5 sm:py-16 lg:px-8 lg:py-20"
-        >
-          <motion.div
-            {...revealMotion}
-            className="relative flex min-h-[380px] w-full items-center justify-center overflow-hidden rounded-[2rem] bg-media-stage px-6 py-16 text-center text-on-media shadow-[0_24px_60px_color-mix(in_srgb,var(--shadow-ink)_20%,transparent)] sm:min-h-[440px] sm:px-12 sm:py-24 lg:min-h-[clamp(520px,70vh,780px)] lg:rounded-[2.75rem]"
-          >
-            <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-              <Grainient
-                colors={CTA_GRAINIENT_COLORS}
-                angle={55}
-                flow={0.25}
-                silk={0.16}
-                grainAmount={0.06}
-                type="linear"
-                bands={1}
-                softness={1}
-                scale={1}
-                speed={1}
-                grainSize={1.2}
-                grainAnimated
-                contrast={0.68}
-                saturation={0.72}
-                variation={0}
-                interactive
-                stir={0.65}
-                clickSwirl
-                intro
-                lightMode={false}
-              />
-            </div>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-media-scrim"
-            />
-
-            <div className="relative z-10 mx-auto max-w-2xl">
-              <h2 className="text-3xl font-extrabold tracking-tight text-on-media sm:text-4xl lg:text-5xl">
-                {t('landing.cta.title')}
-              </h2>
-              <p className="mt-4 text-base leading-relaxed text-on-media/90 sm:text-lg">
-                {t('landing.cta.description')}
-              </p>
-              <div className="mt-8 flex justify-center">
-                <Link
-                  to="/map"
-                  className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-teal-ink/25 bg-background px-8 text-sm font-bold text-emerald-ink transition-colors duration-150 hover:bg-mint-soft focus-ink"
-                >
-                  <span>{t('landing.cta.button')}</span>
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          </motion.div>
-        </section>
-
-        {/* ───────────── Block 8: News ───────────── */}
-        <section
-          id="news"
-          className="bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-8"
-        >
-          <div className="mx-auto max-w-6xl">
-            <motion.div {...revealMotion} className="mx-auto max-w-2xl text-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-teal-ink/15 bg-amber-soft/75 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-ink">
-                <Newspaper size={13} aria-hidden="true" className="text-teal-ink" />
-                {t('landing.news.eyebrow')}
-              </span>
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-emerald-ink sm:text-4xl">
-                {t('landing.news.title')}
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-foreground/75 sm:text-base">
-                {t('landing.news.description')}
-              </p>
-            </motion.div>
-
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
-              {(['card1', 'card2'] as const).map((cardKey, index) => (
-                <motion.article
-                  key={cardKey}
-                  {...revealMotion}
-                  className="flex flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_6px_22px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent)]"
-                >
-                  <div className="flex aspect-[16/9] w-full flex-col items-center justify-center border-b border-teal-ink/10 bg-mint-soft/35 p-6 text-center">
-                    <ImageIcon size={24} aria-hidden="true" className="text-teal-ink" />
-                    <span className="mt-2 text-xs font-bold text-emerald-ink">
-                      {t('landing.news.coverPlaceholder')}
-                    </span>
-                  </div>
-
-                  <div className="flex flex-1 flex-col justify-between p-6">
-                    <div>
-                      <h3 className="text-lg font-extrabold text-emerald-ink sm:text-xl">
-                        {t(`landing.news.${cardKey}.title`)}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-foreground/75">
-                        {t(`landing.news.${cardKey}.description`)}
-                      </p>
-                    </div>
-
-                    <div className="mt-5">
-                      <a
-                        href={`#news-${index + 1}`}
-                        onClick={(event) => event.preventDefault()}
-                        className="inline-flex items-center gap-1.5 rounded-full text-sm font-bold text-teal-ink transition-colors hover:text-emerald-ink focus-ink"
-                      >
-                        <span>{t('landing.news.readMore')}</span>
-                        <ArrowRight size={15} aria-hidden="true" />
-                      </a>
-                    </div>
-                  </div>
-                </motion.article>
-              ))}
-            </div>
-          </div>
-        </section>
-      </main>
-
-      {/* ───────────── Block 9: Footer ───────────── */}
-      <footer className="border-t border-teal-ink/10 bg-background-soft px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-2">
-            <Link
-              to="/"
-              onClick={() =>
-                window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'auto' : 'smooth' })
-              }
-              aria-label={t('landing.nav.homeAria')}
-              className="group inline-flex items-center rounded-full focus-ink"
-            >
-              <BrandLogo />
-            </Link>
-            <p className="max-w-sm text-xs leading-relaxed text-foreground/70 sm:text-sm">
-              {t('landing.footer.tagline')}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 md:items-end">
-            <nav
-              aria-label="Footer navigation"
-              className="flex flex-wrap items-center gap-4 text-sm font-semibold text-emerald-ink"
-            >
-              <a
-                href="#why-dkompass"
-                className="rounded-full py-1 transition-colors hover:text-teal-ink focus-ink"
+            <div className="flex flex-col gap-3 md:items-end">
+              <nav
+                aria-label="Footer navigation"
+                className="flex flex-wrap items-center gap-4 text-sm font-semibold text-emerald-ink"
               >
-                {t('landing.footer.about')}
-              </a>
-              <a
-                href="#datenschutz"
-                onClick={(event) => event.preventDefault()}
-                className="rounded-full py-1 transition-colors hover:text-teal-ink focus-ink"
-              >
-                {t('landing.footer.datenschutz')}
-              </a>
-              <a
-                href="#impressum"
-                onClick={(event) => event.preventDefault()}
-                className="rounded-full py-1 transition-colors hover:text-teal-ink focus-ink"
-              >
-                {t('landing.footer.impressum')}
-              </a>
-            </nav>
-            <p className="text-xs text-foreground/55">
-              {t('landing.footer.placeholderNote')}
-            </p>
+                <a
+                  href="#why-dkompass"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    scrollTo('#why-dkompass');
+                  }}
+                  className="rounded-full py-1 landing-press hover:text-teal-ink focus-ink"
+                >
+                  {t('landing.footer.about')}
+                </a>
+                <a
+                  href="#datenschutz"
+                  onClick={(event) => event.preventDefault()}
+                  className="rounded-full py-1 landing-press hover:text-teal-ink focus-ink"
+                >
+                  {t('landing.footer.datenschutz')}
+                </a>
+                <a
+                  href="#impressum"
+                  onClick={(event) => event.preventDefault()}
+                  className="rounded-full py-1 landing-press hover:text-teal-ink focus-ink"
+                >
+                  {t('landing.footer.impressum')}
+                </a>
+              </nav>
+              <p className="text-xs text-foreground/55">
+                {t('landing.footer.placeholderNote')}
+              </p>
+            </div>
           </div>
-        </div>
-      </footer>
-    </div>
+        </footer>
+      </div>
+    </MotionConfig>
   );
 }
