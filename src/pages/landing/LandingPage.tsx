@@ -39,7 +39,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
-import { BrandLogo } from '../../components/BrandLogo';
+import { SiteLogo } from '../../components/SiteLogo';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher';
 import { UserMenu } from '../../components/auth/UserMenu';
@@ -1362,7 +1362,7 @@ export function LandingPage() {
                 aria-label={t('landing.nav.homeAria')}
                 className="group inline-flex min-h-10 shrink-0 items-center rounded-2xl border border-teal-ink/10 bg-mint-soft/60 px-2.5 py-1 backdrop-blur-sm transition-colors duration-150 hover:bg-mint-soft/85 focus-ink sm:min-h-11 sm:px-3"
               >
-                <BrandLogo />
+                <SiteLogo />
               </Link>
               <span
                 aria-hidden="true"
@@ -1980,7 +1980,7 @@ export function LandingPage() {
               aria-label={t('landing.nav.homeAria')}
               className="group inline-flex items-center rounded-full focus-ink"
             >
-              <BrandLogo />
+              <SiteLogo />
             </Link>
             <p className="max-w-sm text-xs leading-relaxed text-foreground/70 sm:text-sm">
               {t('landing.footer.tagline')}
