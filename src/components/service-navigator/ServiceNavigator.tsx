@@ -7,6 +7,7 @@ import {
   Info,
   MousePointerClick,
   RotateCcw,
+  Route,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -59,6 +60,9 @@ import {
   getVisibleNodes,
 } from "./treeLayout";
 import { useIsMobile } from "./useIsMobile";
+import { fetchFlowList, type FlowSummary } from "../../api/flowApi";
+import { FlowPanel } from "../flows/FlowPanel";
+import { HelpChatPanel } from "../flows/HelpChatPanel";
 
 export interface ServiceNavigatorProps {
   className?: string;
@@ -202,16 +206,52 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     null,
   );
   const [isSidebarPinned, setIsSidebarPinned] = useState(false);
-  // const [expandedSidebarCategoryIds, setExpandedSidebarCategoryIds] = useState<
-  //   string[]
-  // >([]);
+  const [expandedSidebarCategoryIds, setExpandedSidebarCategoryIds] = useState<
+    string[]
+  >([]);
   const [isDetailsSidebarOpen, setIsDetailsSidebarOpen] = useState(false);
   const [isMobileInfoOpen, setIsMobileInfoOpen] = useState(false);
+  // Ready-made guides (flows) and what the right column shows on desktop.
+  const [flows, setFlows] = useState<FlowSummary[]>([]);
+  const [rightPanel, setRightPanel] = useState<"details" | "flow" | "help">(
+    "details",
+  );
+  // A started guide stays mounted (hidden), so it remembers its current step.
+  const [startedFlowKeys, setStartedFlowKeys] = useState<string[]>([]);
+  // The guide shown on the right. It stays the same even when a step moves
+  // the tree to another subcategory (the banner only shows for its own one).
+  const [activeFlowKey, setActiveFlowKey] = useState<string | null>(null);
+  const [isHelpStarted, setIsHelpStarted] = useState(false);
+  // A question from the search box for the help chat (new id = new question).
+  const [helpQuestion, setHelpQuestion] = useState<{
+    id: number;
+    text: string;
+  } | null>(null);
+  // Set when a service was opened from a guide: shows "back to the guide".
+  const [returnToFlow, setReturnToFlow] = useState<{
+    flowKey: string;
+    nodeId: string;
+  } | null>(null);
   // Words to mark in the card that was opened from search.
   const [searchHighlight, setSearchHighlight] = useState<{
     nodeId: string;
     words: string[];
   } | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchFlowList(lang)
+      .then((list) => {
+        if (!cancelled) setFlows(list);
+      })
+      .catch(() => {
+        // Guides are optional: without them the map works as before.
+        if (!cancelled) setFlows([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [lang]);
 
   const isMobile = useIsMobile();
   const prefersReducedMotion = useReducedMotion();
@@ -300,11 +340,11 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
           setSelectedSubcategoryId(deepLinked.subcategoryId);
           setExpandedGroupIds(deepLinked.groupPath);
           setSelectedNodeId(deepLinked.nodeId);
-          // setExpandedSidebarCategoryIds((current) =>
-          //   current.includes(deepLinked.categoryId)
-          //     ? current
-          //     : [...current, deepLinked.categoryId],
-          // );
+          setExpandedSidebarCategoryIds((current) =>
+            current.includes(deepLinked.categoryId)
+              ? current
+              : [...current, deepLinked.categoryId],
+          );
           setIsMobileInfoOpen(false);
           if (!isMobileRef.current) {
             setIsDetailsSidebarOpen(true);
@@ -338,11 +378,11 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
             setSelectedSubcategoryId(savedSubcategory.id);
             setExpandedGroupIds(saved.groupPath);
             setSelectedNodeId(saved.nodeId);
-            // setExpandedSidebarCategoryIds((current) =>
-            //   current.includes(savedCategory.id)
-            //     ? current
-            //     : [...current, savedCategory.id],
-            // );
+            setExpandedSidebarCategoryIds((current) =>
+              current.includes(savedCategory.id)
+                ? current
+                : [...current, savedCategory.id],
+            );
           }
         }
         hasRestoredSelectionRef.current = true;
@@ -399,6 +439,10 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     selectedCategory?.subcategories.find(
       (sub) => sub.id === selectedSubcategoryId,
     ) ?? null;
+  // A subcategory can have several guides.
+  const flowsForSubcategory = selectedSubcategory
+    ? flows.filter((flow) => flow.categoryKey === selectedSubcategory.id)
+    : [];
   const situationOverviewNodes = useMemo(
     () =>
       selectedCategory ? buildSituationOverviewNodes(selectedCategory) : [],
@@ -603,13 +647,14 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     });
   };
 
-  // const openSidebarAccordion = (categoryId: string) => {
-  //   setExpandedSidebarCategoryIds((current) =>
-  //     current.includes(categoryId) ? current : [...current, categoryId],
-  //   );
-  // };
+  const openSidebarAccordion = (categoryId: string) => {
+    setExpandedSidebarCategoryIds((current) =>
+      current.includes(categoryId) ? current : [...current, categoryId],
+    );
+  };
 
   const selectCategory = (categoryId: string) => {
+    setRightPanel("details");
     setSelectedCategoryId(categoryId);
     setSelectedSubcategoryId(null);
     setExpandedGroupIds([]);
@@ -617,7 +662,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     setIsMobileInfoOpen(false);
     // Keep the category list visible, so the user can see other categories exist.
     setIsSidebarPinned(true);
-    // openSidebarAccordion(categoryId);
+    openSidebarAccordion(categoryId);
     if (!isWideDesktop()) {
       setIsDetailsSidebarOpen(false);
     }
@@ -633,33 +678,57 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     }
   };
 
-  // const handleDesktopSelectCategory = (categoryId: string) => {
-  //   const isAccordionOpen = expandedSidebarCategoryIds.includes(categoryId);
+  const handleDesktopSelectCategory = (categoryId: string) => {
+    const isAccordionOpen = expandedSidebarCategoryIds.includes(categoryId);
 
-  //   if (isSidebarPinned && isAccordionOpen) {
-  //     setExpandedSidebarCategoryIds((current) =>
-  //       current.filter((id) => id !== categoryId),
-  //     );
-  //     return;
-  //   }
+    if (isSidebarPinned && isAccordionOpen) {
+      setExpandedSidebarCategoryIds((current) =>
+        current.filter((id) => id !== categoryId),
+      );
+      if (categoryId === selectedCategoryId && selectedSubcategoryId !== null) {
+        setRightPanel("details");
+        setSelectedSubcategoryId(null);
+        setExpandedGroupIds([]);
+        setSelectedNodeId(null);
+        setIsMobileInfoOpen(false);
+        if (!isWideDesktop()) {
+          setIsDetailsSidebarOpen(false);
+        }
+        if (isAuthenticated && token) {
+          void saveNavigationSelection(token, categoryId, null).catch(
+            (error: unknown) => {
+              if (error instanceof ProgressApiError && error.status === 401) {
+                logoutRef.current();
+                setProgressSaveError(i18n.t("auth.errors.sessionExpired"));
+              }
+            },
+          );
+        }
+      }
+      return;
+    }
 
-  //   openSidebarAccordion(categoryId);
+    openSidebarAccordion(categoryId);
 
-  //   if (categoryId === selectedCategoryId && selectedSubcategoryId !== null) {
-  //     setIsSidebarPinned(true);
-  //     if (!isWideDesktop()) {
-  //       setIsDetailsSidebarOpen(false);
-  //     }
-  //     return;
-  //   }
+    if (categoryId === selectedCategoryId) {
+      setIsSidebarPinned(true);
+      if (!isWideDesktop()) {
+        setIsDetailsSidebarOpen(false);
+      }
+      return;
+    }
 
-  //   selectCategory(categoryId);
-  // };
+    selectCategory(categoryId);
+  };
 
   const selectSubcategory = (subcategoryId: string, categoryId?: string) => {
+    setRightPanel("details");
     const nextCategoryId = categoryId ?? selectedCategoryId;
     if (nextCategoryId && nextCategoryId !== selectedCategoryId) {
       setSelectedCategoryId(nextCategoryId);
+    }
+    if (nextCategoryId) {
+      openSidebarAccordion(nextCategoryId);
     }
     setSelectedSubcategoryId(subcategoryId);
     setExpandedGroupIds([]);
@@ -678,11 +747,12 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
   };
 
   const selectHome = () => {
+    setRightPanel("details");
     setSelectedCategoryId(null);
     setSelectedSubcategoryId(null);
     setExpandedGroupIds([]);
     setSelectedNodeId(null);
-    // setExpandedSidebarCategoryIds([]);
+    setExpandedSidebarCategoryIds([]);
     setIsDetailsSidebarOpen(false);
     setIsMobileInfoOpen(false);
   };
@@ -716,9 +786,81 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
       return;
     }
     setSelectedNodeId(nodeId);
+    setRightPanel("details");
     if (!isMobile) {
       openDetailsSidebar();
     }
+  };
+
+  // A step of a guide points to a service by its _id.
+  const findNodeByMongoId = (mongoId: string) =>
+    categories
+      .flatMap((category) => category.subcategories)
+      .flatMap((subcategory) => subcategory.nodes)
+      .find((node) => node.mongoId === mongoId);
+
+  const resolveFlowService = (mongoId: string) => {
+    const node = findNodeByMongoId(mongoId);
+    return node
+      ? {
+          nodeId: node.id,
+          title: node.title,
+          status: getServiceStatus(node, completedStepIds, inProgressStepIds),
+        }
+      : null;
+  };
+
+  const takeFlowServiceToWork = (mongoId: string) => {
+    const node = findNodeByMongoId(mongoId);
+    if (node) changeStepStatus(node, "in_progress");
+  };
+
+  // The tree follows the guide: show the service of the current step
+  // without leaving the guide panel.
+  const focusFlowService = (mongoId: string | null) => {
+    const node = mongoId ? findNodeByMongoId(mongoId) : undefined;
+    const location = node ? findServiceLocation(categories, node.id) : null;
+    if (!location) {
+      setSelectedNodeId(null);
+      return;
+    }
+    setSelectedCategoryId(location.categoryId);
+    setSelectedSubcategoryId(location.subcategoryId);
+    setExpandedGroupIds(location.groupPath);
+    setSelectedNodeId(location.nodeId);
+    openSidebarAccordion(location.categoryId);
+  };
+
+  const openFlowService = (mongoId: string, flowKey: string) => {
+    const node = findNodeByMongoId(mongoId);
+    const location = node ? findServiceLocation(categories, node.id) : null;
+    if (!location) return;
+    setSelectedCategoryId(location.categoryId);
+    setSelectedSubcategoryId(location.subcategoryId);
+    setExpandedGroupIds(location.groupPath);
+    setSelectedNodeId(location.nodeId);
+    openSidebarAccordion(location.categoryId);
+    setReturnToFlow({ flowKey, nodeId: location.nodeId });
+    setRightPanel("details");
+    openDetailsSidebar();
+  };
+
+  const openFlow = (flowKey: string) => {
+    setStartedFlowKeys((keys) =>
+      keys.includes(flowKey) ? keys : [...keys, flowKey],
+    );
+    setActiveFlowKey(flowKey);
+    setRightPanel("flow");
+  };
+
+  const openHelp = () => {
+    setIsHelpStarted(true);
+    setRightPanel("help");
+  };
+
+  const askKompi = (text: string) => {
+    setHelpQuestion((current) => ({ id: (current?.id ?? 0) + 1, text }));
+    openHelp();
   };
 
   // Opens a service found via search: same steps as the ?service= deep link.
@@ -729,7 +871,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
     setSelectedSubcategoryId(location.subcategoryId);
     setExpandedGroupIds(location.groupPath);
     setSelectedNodeId(location.nodeId);
-    // openSidebarAccordion(location.categoryId);
+    setRightPanel("details");
+    openSidebarAccordion(location.categoryId);
     setSearchHighlight({
       nodeId: location.nodeId,
       words: getSearchWords(query),
@@ -927,13 +1070,6 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
               JD
             </span>
             */}
-            {categories.length > 0 && (
-              <ServiceSearch
-                categories={categories}
-                onSelect={handleSearchSelect}
-                className="hidden lg:block lg:w-56 xl:w-80"
-              />
-            )}
             <ThemeSwitcher />
             <LanguageSwitcher />
             <UserMenu />
@@ -1047,17 +1183,33 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                 categories={categories}
                 selectedCategoryId={selectedCategoryId}
                 selectedSubcategoryId={selectedSubcategoryId}
+                expandedCategoryIds={expandedSidebarCategoryIds}
                 isHomeActive={isHomeView}
                 isPinned={isSidebarPinned}
                 onTogglePin={handleToggleLeftSidebar}
                 onSelectHome={selectHome}
-                onSelectCategory={selectCategory}
+                onSelectCategory={handleDesktopSelectCategory}
                 onSelectSubcategory={selectSubcategory}
                 getCategoryCompleteCount={categoryCompleteCount}
                 getSubcategoryCompleteCount={subcategoryCompleteCount}
+                onOpenHelp={() => {
+                  // Show the left panel too, so it is clear that something happened.
+                  setIsSidebarPinned(true);
+                  if (!isWideDesktop()) setIsDetailsSidebarOpen(false);
+                  openHelp();
+                }}
               />
 
-              <div className="flex min-w-0 flex-1 flex-col">
+              <div className="relative flex min-w-0 flex-1 flex-col">
+                {categories.length > 0 && (
+                  <div className="absolute right-0 top-0 z-30 hidden w-72 lg:block xl:w-80">
+                    <ServiceSearch
+                      categories={categories}
+                      onSelect={handleSearchSelect}
+                      onAskKompi={askKompi}
+                    />
+                  </div>
+                )}
                 <section
                   className="min-w-0"
                   aria-labelledby={
@@ -1073,11 +1225,11 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                       {/* Breadcrumbs are temporarily disabled until their navigation is functional. */}
                       <h1
                         id="desktop-pathway-heading"
-                        className="mt-1.5 text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance"
+                        className="mt-1.5 lg:pr-80 xl:pr-96 text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance"
                       >
                         {selectedSubcategory.title}
                       </h1>
-                      <p className="mt-2 line-clamp-2 text-sm font-normal leading-relaxed text-foreground/65">
+                      <p className="mt-2 line-clamp-2 max-w-2xl text-sm font-normal leading-relaxed text-foreground/65">
                         {selectedSubcategory.description}
                       </p>
                     </div>
@@ -1089,12 +1241,12 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                       <div className="mb-5 min-w-0">
                         <h1
                           id="desktop-situation-heading"
-                          className="text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance"
+                          className="lg:pr-80 xl:pr-96 text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance"
                         >
                           {selectedCategory.title}
                         </h1>
                         {selectedCategory.description && (
-                          <p className="mt-2 line-clamp-3 text-sm font-normal leading-relaxed text-foreground/65">
+                          <p className="mt-2 line-clamp-2 max-w-2xl text-sm font-normal leading-relaxed text-foreground/65">
                             {selectedCategory.description}
                           </p>
                         )}
@@ -1105,6 +1257,46 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                     <div className="min-w-0 flex-1">
                       {selectedSubcategory && treeLayout ? (
                         <div className="flex flex-col">
+                          {flowsForSubcategory.length > 0 && (
+                            <div
+                              role="group"
+                              aria-label={t("flows.banner.label")}
+                              className="mb-4 flex gap-3 overflow-x-auto pb-1"
+                            >
+                              {flowsForSubcategory.map((flow) => {
+                                const isOpen =
+                                  rightPanel === "flow" &&
+                                  activeFlowKey === flow.key;
+                                return (
+                                  <button
+                                    key={flow.key}
+                                    type="button"
+                                    onClick={() => openFlow(flow.key)}
+                                    aria-pressed={isOpen}
+                                    className={`flex min-w-64 flex-1 cursor-pointer items-center gap-3 rounded-2xl border px-3.5 py-2.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
+                                      isOpen
+                                        ? "border-teal-ink bg-teal-ink/10"
+                                        : "border-teal-ink/20 bg-teal-ink/5 hover:bg-teal-ink/10"
+                                    }`}
+                                  >
+                                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-ink/10 text-teal-ink">
+                                      <Route size={16} aria-hidden="true" />
+                                    </span>
+                                    <span className="min-w-0 flex-1">
+                                      <span className="block text-[11px] font-semibold uppercase tracking-wide text-teal-ink/70">
+                                        {startedFlowKeys.includes(flow.key)
+                                          ? t("flows.banner.continue")
+                                          : t("flows.banner.label")}
+                                      </span>
+                                      <span className="line-clamp-2 text-sm font-semibold leading-snug text-emerald-ink">
+                                        {flow.title}
+                                      </span>
+                                    </span>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
                           <div className="relative overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
                             <DesktopServiceTree
                               category={selectedSubcategory}
@@ -1136,6 +1328,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                               layout={situationTreeLayout}
                               completedStepIds={completedStepIds}
                               inProgressStepIds={inProgressStepIds}
+                              selectedNodeId={selectedCategory.id}
                               onSelectNode={handleSelectNode}
                             />
                           </div>
@@ -1150,31 +1343,102 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                       ) : null}
                     </div>
 
-                    <DesktopDetailsSidebar
-                      highlightWords={highlightWords}
-                      category={selectedCategory}
-                      subcategory={selectedSubcategory}
-                      pathwayStatusCounts={pathwayStatusCounts}
-                      subcategoryCompletedCount={
-                        selectedSubcategory
-                          ? subcategoryCompleteCount(selectedSubcategory.nodes)
-                          : 0
+                    {startedFlowKeys.map((flowKey) => (
+                      <div
+                        key={flowKey}
+                        className={
+                          rightPanel === "flow" && activeFlowKey === flowKey
+                            ? "sticky top-[88px] w-[22rem] shrink-0 self-start lg:w-[26rem]"
+                            : "hidden"
+                        }
+                      >
+                        <FlowPanel
+                          flowKey={flowKey}
+                          lang={lang}
+                          onClose={() => setRightPanel("details")}
+                          isActive={
+                            rightPanel === "flow" && activeFlowKey === flowKey
+                          }
+                          onFocusService={focusFlowService}
+                          onTakeToWork={takeFlowServiceToWork}
+                          isAuthenticated={isAuthenticated}
+                          resolveService={resolveFlowService}
+                          onOpenService={(mongoId) =>
+                            openFlowService(mongoId, flowKey)
+                          }
+                        />
+                      </div>
+                    ))}
+
+                    {isHelpStarted && (
+                      <div
+                        className={
+                          rightPanel === "help"
+                            ? "w-[22rem] shrink-0 self-stretch lg:w-[26rem]"
+                            : "hidden"
+                        }
+                      >
+                        {/* Not taller than the tree column next to it (but never tiny). */}
+                        <div className="sticky top-[88px] flex min-h-[22rem] max-h-[min(calc(100dvh-112px),100%)] flex-col">
+                        <HelpChatPanel
+                          onClose={() => setRightPanel("details")}
+                          initialQuestion={helpQuestion}
+                          onOpenFlow={openFlow}
+                          onOpenService={(mongoId) => {
+                            // The help chat gives a database id; the tree uses node ids.
+                            const node = findNodeByMongoId(mongoId);
+                            if (node) handleSearchSelect(node.id, "");
+                          }}
+                        />
+                        </div>
+                      </div>
+                    )}
+
+                    <div
+                      className={
+                        rightPanel === "details" ? "contents" : "hidden"
                       }
-                      node={resolvedSelectedNode}
-                      status={selectedStatus}
-                      isLoadingDetails={isLoadingDetails}
-                      detailsError={detailsError}
-                      isExpanded={isDetailsSidebarOpen}
-                      isAuthenticated={isAuthenticated}
-                      onToggleExpanded={handleToggleDetailsSidebar}
-                      onExpand={openDetailsSidebar}
-                      onClearSelectedNode={() => setSelectedNodeId(null)}
-                      onRetryDetails={() => {
-                        setDetailsErrorState(null);
-                        setDetailsRetryKey((key) => key + 1);
-                      }}
-                      onChangeStepStatus={changeStepStatus}
-                    />
+                    >
+                      <DesktopDetailsSidebar
+                        backAction={
+                          returnToFlow &&
+                          rightPanel === "details" &&
+                          resolvedSelectedNode?.id === returnToFlow.nodeId
+                            ? {
+                                label: t("flows.panel.backToGuide"),
+                                onClick: () => {
+                                  setRightPanel("flow");
+                                  setReturnToFlow(null);
+                                },
+                              }
+                            : undefined
+                        }
+                        highlightWords={highlightWords}
+                        category={selectedCategory}
+                        subcategory={selectedSubcategory}
+                        pathwayStatusCounts={pathwayStatusCounts}
+                        subcategoryCompletedCount={
+                          selectedSubcategory
+                            ? subcategoryCompleteCount(
+                                selectedSubcategory.nodes,
+                              )
+                            : 0
+                        }
+                        node={resolvedSelectedNode}
+                        status={selectedStatus}
+                        isLoadingDetails={isLoadingDetails}
+                        detailsError={detailsError}
+                        isExpanded={isDetailsSidebarOpen}
+                        isAuthenticated={isAuthenticated}
+                        onToggleExpanded={handleToggleDetailsSidebar}
+                        onExpand={openDetailsSidebar}
+                        onRetryDetails={() => {
+                          setDetailsErrorState(null);
+                          setDetailsRetryKey((key) => key + 1);
+                        }}
+                        onChangeStepStatus={changeStepStatus}
+                      />
+                    </div>
                   </div>
                 </section>
               </div>

@@ -204,12 +204,14 @@
       "loading": "Loading details & documents…",
       "loadError": "Full details could not be loaded.",
       "retry": "Reload",
+      "description": "Description",
       "documents": "Required documents",
       "questions": "Typical questions",
       "dataAsOf": "Data as of: {{date}}",
       "markNotCompleted": "Mark as not completed",
       "markCompleted": "Mark as completed",
       "startWorking": "Start working",
+      "addToCabinet": "Add to my workspace",
       "removeFromInProgress": "Remove from in progress",
       "openInCabinet": "Go to my workspace",
       "moveToInProgress": "Move back to in progress",
@@ -595,6 +597,122 @@
       "datenschutz": "Datenschutz",
       "impressum": "Impressum",
       "placeholderNote": "Legal details will be added."
+    }
+  },
+  "trainer": {
+    "title": "Appointment preparation",
+    "back": "Details",
+    "disclaimer": "AI can make mistakes. Check important information in the official sources.",
+    "privacy": "The history is kept for 30 days. Do not enter real personal data: use invented names and dates.",
+    "cta": {
+      "title": "Preparing for an appointment at an office (Termin)?",
+      "text": "Kompi can help you prepare.",
+      "button": "Trainer"
+    },
+    "intake": {
+      "title": "Tell us about your appointment",
+      "intro": "A few questions so the preparation fits.",
+      "scheduledQuestion": "Is the appointment already scheduled?",
+      "scheduledYes": "Yes, I have a date",
+      "scheduledNo": "No, I am preparing ahead",
+      "whenQuestion": "When?",
+      "whenSoon": "Today or tomorrow",
+      "whenWeek": "This week",
+      "whenLater": "Later",
+      "needQuestion": "What do you need?",
+      "needExpect": "What to expect and which documents",
+      "needRoleplay": "Role-play",
+      "needVocab": "Useful words",
+      "needAll": "Everything",
+      "topicQuestion": "What is the appointment about? (optional)",
+      "topicPlaceholder": "For example: first visit, questions about documents",
+      "start": "Start",
+      "skip": "Skip and just ask a question",
+      "summaryScheduled": "Appointment scheduled",
+      "summaryWhen": "When",
+      "summaryNeed": "I need",
+      "summaryTopic": "Topic"
+    },
+    "inputPlaceholder": "Write a message…",
+    "send": "Send",
+    "thinking": "Kompi is thinking…",
+    "loading": "Loading the chat…",
+    "emptyHint": "Write a message to get started.",
+    "error": "Could not get an answer. Please try again.",
+    "errorBusy": "Too many requests. Please try again in a minute.",
+    "unavailable": "The chat for this service is not available yet.",
+    "clear": "Clear chat",
+    "clearConfirm": "Delete the history of this chat?",
+    "clearYes": "Yes, delete",
+    "clearNo": "Cancel",
+    "linksHint": "Official links are in the service details.",
+    "card": {
+      "button": "Prepare for the appointment"
+    },
+    "switch": {
+      "label": "Right panel",
+      "tree": "Tree",
+      "trainer": "Trainer"
+    }
+  },
+  "flows": {
+    "banner": {
+      "label": "Ready-made guide",
+      "start": "Start",
+      "continue": "Continue"
+    },
+    "panel": {
+      "label": "Step-by-step guide",
+      "loading": "Loading…",
+      "error": "Could not load the guide.",
+      "retry": "Try again",
+      "close": "Close guide",
+      "aiTranslated": "AI translation",
+      "step": "Step {{n}}",
+      "next": "Next",
+      "back": "Back",
+      "restart": "Start over",
+      "basedOn": "This step is based on the service",
+      "openService": "View details",
+      "source": "Source: {{host}}",
+      "verifiedAt": "Checked on {{date}}",
+      "fetchedAt": "PVOG data as of {{date}}",
+      "disclaimer": "AI can make mistakes. Check deadlines and documents in the linked official sources.",
+      "takeToWork": "Start this service",
+      "inWork": "Service is in progress",
+      "done": "Service is completed",
+      "loginToTrack": "Log in to track services.",
+      "backToGuide": "Back to the guide"
+    }
+  },
+  "help": {
+    "card": {
+      "title": "Need help finding a service?",
+      "action": "Ask Kompi"
+    },
+    "panel": {
+      "title": "Search help",
+      "greeting": "Hi! I'm Kompi. Describe in your own words what you need, and I will help you find the right service.",
+      "placeholder": "Describe what you need…",
+      "send": "Send",
+      "close": "Close chat",
+      "disclaimer": "AI can make mistakes. Check the information in the official sources.",
+      "faqTitle": "Common questions",
+      "guide": "Guide",
+      "thinking": "Kompi is thinking…",
+      "error": "Kompi is not available right now. Try again later or use the search field at the top.",
+      "errorBusy": "Too many requests. Please wait a few minutes."
+    },
+    "search": {
+      "ask": "Ask Kompi"
+    },
+    "faq": {
+      "moved": "I just moved",
+      "permit": "I need a residence permit",
+      "job": "I lost my job",
+      "marriage": "I want to get married",
+      "child": "Child, daycare and school",
+      "citizenship": "I want German citizenship"
     }
   }
 }

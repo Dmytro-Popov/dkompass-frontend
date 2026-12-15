@@ -38,13 +38,13 @@ import {
   type UserStepStatus,
 } from '../api/progressApi';
 import { useAuth } from '../auth/useAuth';
-import { BrandLogo } from '../components/BrandLogo';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
 import { ThemeSwitcher } from '../components/ThemeSwitcher';
 import { TranslationNotice } from '../components/TranslationNotice';
 import { WorkspaceHeaderSwitcher } from '../components/WorkspaceHeaderSwitcher';
 import { UserMenu } from '../components/auth/UserMenu';
 import { ProgressServiceDetails } from '../components/progress/ProgressServiceDetails';
+import { TrainerChat } from '../components/trainer/TrainerChat';
 import {
   ProgressSidebar,
   type ProgressStatusFilter,
@@ -227,6 +227,11 @@ export function Dashboard() {
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | null>(null);
   const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  // Wide screens: the right panel shows the tree or the trainer chat.
+  const [showTrainerPane, setShowTrainerPane] = useState(false);
+  // Mobile: the chat opens inside the details sheet of this service.
+  const [mobileTrainerNodeId, setMobileTrainerNodeId] = useState<string | null>(null);
+  const trainerPaneRef = useRef<HTMLElement>(null);
   const [statusFilter, setStatusFilter] = useState<ProgressStatusFilter>('all');
   const [mobileView, setMobileView] = useState<MobileProgressView>('cards');
 
@@ -660,6 +665,11 @@ export function Dashboard() {
     return cached ? mergeServiceDetails(selectedNode, cached) : selectedNode;
   }, [selectedNode, detailsByMongoId, lang]);
 
+  const isTrainerPaneOpen = showTrainerPane && resolvedSelectedNode !== null;
+  const isMobileTrainerOpen =
+    resolvedSelectedNode !== null &&
+    mobileTrainerNodeId === resolvedSelectedNode.id;
+
   const selectedStatus = resolvedSelectedNode
     ? getServiceStatus(resolvedSelectedNode, completedStepIds, inProgressStepIds)
     : null;
@@ -686,6 +696,36 @@ export function Dashboard() {
     }
     setSelectedCategoryId(categoryId);
     setSelectedSubcategoryId(subcategoryId);
+  };
+
+  const handleOpenTrainer = (nodeId: string) => {
+    if (isMobile) {
+      setMobileTrainerNodeId(nodeId);
+      return;
+    }
+    setShowTrainerPane(true);
+    // Below the xl breakpoint the right panel sits under the details:
+    // bring the chat into view.
+    if (!window.matchMedia('(min-width: 1280px)').matches) {
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)')
+        .matches
+        ? 'auto'
+        : 'smooth';
+      requestAnimationFrame(() =>
+        trainerPaneRef.current?.scrollIntoView({ behavior, block: 'start' }),
+      );
+    }
+  };
+
+  // The "prepare" button on a card: select the card (if it is not selected
+  // yet) and open the chat. It never closes the card, unlike a plain click.
+  const handleOpenTrainerFromCard = (item: TrackedServiceItem) => {
+    if (selectedNodeId !== item.service.id) {
+      setSelectedCategoryId(item.category.id);
+      setSelectedSubcategoryId(item.subcategory.id);
+      setSelectedNodeId(item.service.id);
+    }
+    handleOpenTrainer(item.service.id);
   };
 
   const handleSelectCabinetItem = (item: TrackedServiceItem) => {
@@ -857,7 +897,8 @@ export function Dashboard() {
             aria-label={t('map.navigator.home')}
             className="group flex min-h-11 items-center gap-2 justify-self-start rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:gap-3"
           >
-            <BrandLogo />
+            {/* <BrandLogo /> */}
+            <img src="/public/logo.png" width={200} alt="logo" />
             <span className="flex items-baseline gap-2">
               <span
                 className={`hidden h-3.5 w-px self-center bg-teal-ink/15 sm:block ${
@@ -1033,6 +1074,7 @@ export function Dashboard() {
               onChangeStatusFilter={setStatusFilter}
               onSelectSubcategoryBranch={handleSelectSubcategoryBranch}
               onSelectItem={handleSelectCabinetItem}
+              onOpenTrainer={handleOpenTrainerFromCard}
               onChangeStepStatus={handleChangeStatus}
             />
 
@@ -1137,6 +1179,9 @@ export function Dashboard() {
                             }}
                             onClose={() => setSelectedNodeId(null)}
                             onChangeStepStatus={handleChangeStatus}
+                            isTrainerOpen={false}
+                            onOpenTrainer={() => handleOpenTrainer(resolvedSelectedNode.id)}
+                            onCloseTrainer={() => setShowTrainerPane(false)}
                           />
                         </div>
 
@@ -1204,11 +1249,60 @@ export function Dashboard() {
                   )}
 
                 <section
+                  ref={trainerPaneRef}
                   aria-label={t('progress.tree.heading')}
-                  className="flex min-w-0 flex-1 flex-col xl:sticky xl:top-20"
+                  className="flex min-w-0 flex-1 flex-col scroll-mt-20 xl:sticky xl:top-20"
                 >
                   {selectedSubcategory && personalTreeLayout ? (
                     <div className="relative flex h-[520px] flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] xl:h-[calc(100vh-14rem)] xl:min-h-[480px]">
+                      {resolvedSelectedNode && (
+                        <div
+                          role="tablist"
+                          aria-label={t('trainer.switch.label')}
+                          className="flex shrink-0 items-center gap-1 border-b border-teal-ink/10 px-3 py-2"
+                        >
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={!isTrainerPaneOpen}
+                            onClick={() => setShowTrainerPane(false)}
+                            className={`inline-flex cursor-pointer items-center rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
+                              !isTrainerPaneOpen
+                                ? 'bg-teal-ink text-surface'
+                                : 'text-teal-ink hover:bg-background-soft'
+                            }`}
+                          >
+                            {t('trainer.switch.tree')}
+                          </button>
+                          <button
+                            type="button"
+                            role="tab"
+                            aria-selected={isTrainerPaneOpen}
+                            onClick={() => handleOpenTrainer(resolvedSelectedNode.id)}
+                            className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
+                              isTrainerPaneOpen
+                                ? 'bg-teal-ink text-surface'
+                                : 'text-teal-ink hover:bg-background-soft'
+                            }`}
+                          >
+                            {/* <img
+                              src="/kompi-search.webp"
+                              alt=""
+                              draggable={false}
+                              className="h-4 w-4 object-contain"
+                            /> */}
+                            {t('trainer.switch.trainer')}
+                          </button>
+                        </div>
+                      )}
+
+                      {isTrainerPaneOpen && resolvedSelectedNode ? (
+                        <TrainerChat
+                          key={resolvedSelectedNode.id}
+                          node={resolvedSelectedNode}
+                        />
+                      ) : (
+                        <>
                       <div className="min-h-0 flex-1">
                         <ProgressServiceTree
                           category={selectedSubcategory}
@@ -1229,6 +1323,8 @@ export function Dashboard() {
                         />
                         <span>{t('progress.tree.selectHint')}</span>
                       </p>
+                        </>
+                      )}
                     </div>
                   ) : (
                     <div className="flex h-[520px] flex-col items-center justify-center rounded-3xl border border-teal-ink/15 bg-surface p-8 text-center shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] xl:h-[calc(100vh-14rem)] xl:min-h-[480px]">
@@ -1630,6 +1726,9 @@ export function Dashboard() {
                     }}
                     onClose={() => setSelectedNodeId(null)}
                     onChangeStepStatus={handleChangeStatus}
+                    isTrainerOpen={isMobileTrainerOpen}
+                    onOpenTrainer={() => handleOpenTrainer(resolvedSelectedNode.id)}
+                    onCloseTrainer={() => setMobileTrainerNodeId(null)}
                   />
                 )}
             </AnimatePresence>

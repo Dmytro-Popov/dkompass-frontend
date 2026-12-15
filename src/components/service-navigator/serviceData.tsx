@@ -52,7 +52,6 @@ export interface ServiceNode {
   icon: LucideIcon;
   status: ServiceStatus;
   parentId?: string;
-  previousStepId?: string;
   shortTitle?: string;
   documents?: readonly string[];
   intentExamples?: readonly string[];
@@ -78,6 +77,7 @@ export interface ServiceCategory {
   title: string;
   subtitle: string;
   description: string;
+  intentExamples?: readonly string[];
   icon: LucideIcon;
   accent: string;
   documents: readonly string[];
@@ -165,28 +165,12 @@ function extractDetailText(detail: ApiServiceDetail): string {
   return parts.join(' · ');
 }
 
-function resolveFirstPreviousStep(
-  previousStep: string | string[] | null | undefined,
-  validServiceIds: ReadonlySet<string>,
-  currentServiceId: string,
-): string | undefined {
-  if (!previousStep) return undefined;
-  const candidates = Array.isArray(previousStep) ? previousStep : [previousStep];
-  return candidates.find(
-    (id) => Boolean(id) && id !== currentServiceId && validServiceIds.has(id),
-  );
-}
-
+// PVOG's previousStep only says what usually follows, not what is required.
+// So we do not build chains from it: every service sits next to its siblings.
 function buildGraphServiceNode(
   service: ApiGraphService,
   categoryKey: string,
-  categoryServiceIds: ReadonlySet<string>,
 ): ServiceNode {
-  const previousStepId = resolveFirstPreviousStep(
-    service.previousStep,
-    categoryServiceIds,
-    service.pvogId,
-  );
   const plainTeaser = htmlToText(service.teaser);
 
   return {
@@ -198,8 +182,7 @@ function buildGraphServiceNode(
     details: plainTeaser,
     icon: CATEGORY_ICONS[categoryKey] ?? FileCheck2,
     status: 'pending',
-    parentId: previousStepId ?? categoryKey,
-    previousStepId,
+    parentId: categoryKey,
     fetchedAt: service.fetchedAt,
     detailsLoaded: false,
   };
@@ -270,7 +253,6 @@ function buildNodes(
   children: ApiTreeNode[],
   parentId: string,
   categoryKey: string,
-  categoryServiceIds: ReadonlySet<string>,
 ): ServiceNode[] {
   return children.flatMap((child): ServiceNode[] => {
     if (child.type === 'group') {
@@ -289,17 +271,11 @@ function buildNodes(
 
       return [
         groupNode,
-        ...buildNodes(child.children, child.key, categoryKey, categoryServiceIds),
+        ...buildNodes(child.children, child.key, categoryKey),
       ];
     }
 
-    const serviceNode = buildGraphServiceNode(
-      child.service,
-      categoryKey,
-      categoryServiceIds,
-    );
-
-    return [{ ...serviceNode, parentId: serviceNode.previousStepId ?? parentId }];
+    return [{ ...buildGraphServiceNode(child.service, categoryKey), parentId }];
   });
 }
 
@@ -315,9 +291,6 @@ export function buildServiceCategoriesFromGraph(
     const subcategories: ServiceSubcategory[] = situation.categories.map(
       (category) => {
         const categoryServices = collectServices(category.children);
-        const categoryServiceIds = new Set(
-          categoryServices.map((service) => service.pvogId),
-        );
         const icon = CATEGORY_ICONS[category.key] ?? FolderKanban;
         const categoryDescription = category.description ?? '';
 
@@ -343,12 +316,7 @@ export function buildServiceCategoriesFromGraph(
           serviceCount: categoryServices.length,
           nodes: [
             rootNode,
-            ...buildNodes(
-              category.children,
-              category.key,
-              category.key,
-              categoryServiceIds,
-            ),
+            ...buildNodes(category.children, category.key, category.key),
           ],
         };
       },
@@ -370,6 +338,7 @@ export function buildServiceCategoriesFromGraph(
             })
           : i18n.t('map.navigator.situationFallback'),
       description: situation.description ?? '',
+      intentExamples: situation.intentExamples,
       icon: meta.icon,
       accent: meta.accent,
       documents: [],
