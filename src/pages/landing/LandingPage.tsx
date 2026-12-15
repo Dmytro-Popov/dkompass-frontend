@@ -1455,6 +1455,128 @@ function WhyFoldersSection() {
   );
 }
 
+function LandingFooter({ onScrollTop }: { onScrollTop: () => void }) {
+  const { t } = useTranslation();
+  const shouldReduceMotion = Boolean(useReducedMotion());
+  const isFinePointer = useFinePointer();
+
+  return (
+    <footer className="relative overflow-hidden border-t border-teal-ink/10 bg-background-soft px-4 pt-12 pb-0 sm:px-6 sm:pt-14 lg:px-10 xl:px-14">
+      {/* Atmospheric bottom mist using strictly existing theme tokens */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-mint-soft/90 via-mint-soft/35 to-transparent sm:h-72 lg:h-80"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-12 bottom-0 h-52 w-80 rounded-full bg-background/30 blur-3xl sm:h-64 sm:w-[26rem]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-16 bottom-0 h-44 w-72 rounded-full bg-sky-pill/25 blur-3xl sm:h-56 sm:w-96"
+      />
+
+      {/* Top tier: existing brand + legal links aligned with header */}
+      <div className="relative z-10 mx-auto flex max-w-[92rem] flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div className="space-y-2">
+          <Link
+            to="/"
+            onClick={onScrollTop}
+            aria-label={t('landing.nav.homeAria')}
+            className="group inline-flex items-center rounded-full landing-press focus-ink"
+          >
+            <BrandLogo />
+          </Link>
+          <p className="max-w-sm text-xs leading-relaxed text-foreground/70 sm:text-sm">
+            {t('landing.footer.tagline')}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3 md:items-end">
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center gap-4 text-sm font-semibold text-emerald-ink"
+          >
+            <a
+              href="#datenschutz"
+              onClick={(event) => event.preventDefault()}
+              className="rounded-full py-1 landing-press hover:text-teal-ink focus-ink"
+            >
+              {t('landing.footer.datenschutz')}
+            </a>
+            <a
+              href="#impressum"
+              onClick={(event) => event.preventDefault()}
+              className="rounded-full py-1 landing-press hover:text-teal-ink focus-ink"
+            >
+              {t('landing.footer.impressum')}
+            </a>
+          </nav>
+          <p className="text-xs text-foreground/55">
+            {t('landing.footer.placeholderNote')}
+          </p>
+        </div>
+      </div>
+
+      {/* Bottom showcase stage: giant DKOMPASS wordmark + full-body Kompi */}
+      <div className="relative z-10 mx-auto mt-6 flex min-h-[120px] max-w-[92rem] items-end sm:mt-8 sm:min-h-[170px] md:min-h-[195px] lg:mt-10 lg:min-h-[240px] xl:min-h-[270px]">
+        <motion.div
+          aria-hidden="true"
+          initial={
+            shouldReduceMotion
+              ? undefined
+              : { opacity: 0, transform: 'translateY(20px)' }
+          }
+          whileInView={
+            shouldReduceMotion
+              ? undefined
+              : { opacity: 1, transform: 'translateY(0px)' }
+          }
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.55, ease: EASE_OUT }}
+          className="w-full"
+        >
+          <p className="w-full bg-gradient-to-b from-emerald-ink/22 via-emerald-ink/14 to-transparent bg-clip-text pb-2 text-right text-[clamp(3.75rem,15.5vw,13.5rem)] leading-[0.82] font-extrabold tracking-[-0.05em] text-transparent select-none sm:pb-4 lg:pb-6">
+            DKompass
+          </p>
+        </motion.div>
+
+        {/* Full-body Kompi on the left looking right through his magnifying glass at DKOMPASS */}
+        <motion.div
+          aria-hidden="true"
+          initial={shouldReduceMotion ? undefined : { opacity: 0, y: '28%' }}
+          whileInView={shouldReduceMotion ? undefined : { opacity: 1, y: '0%' }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.65, delay: 0.08, ease: EASE_OUT }}
+          className="pointer-events-auto absolute bottom-2 left-0 z-20 sm:bottom-3 sm:left-[2%] lg:bottom-4 lg:left-[3%]"
+        >
+          <motion.img
+            src="/kompi-search.webp"
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            loading="lazy"
+            whileHover={
+              isFinePointer && !shouldReduceMotion
+                ? { y: -12, rotate: 2.5 }
+                : undefined
+            }
+            whileTap={
+              shouldReduceMotion ? undefined : { y: 4, scale: 0.98 }
+            }
+            transition={
+              shouldReduceMotion
+                ? undefined
+                : { type: 'spring', stiffness: 240, damping: 20 }
+            }
+            className="w-32 cursor-pointer object-contain drop-shadow-[0_18px_32px_color-mix(in_srgb,var(--shadow-ink)_22%,transparent)] select-none sm:w-44 md:w-52 lg:w-64 xl:w-72"
+          />
+        </motion.div>
+      </div>
+    </footer>
+  );
+}
+
 export function LandingPage() {
   const { t } = useTranslation();
   const { isAuthenticated } = useAuth();
@@ -2173,48 +2295,7 @@ export function LandingPage() {
         </main>
 
         {/* ───────────── Block 9: Footer ───────────── */}
-        <footer className="border-t border-teal-ink/10 bg-background-soft px-4 py-10 sm:px-6 lg:px-10 xl:px-14">
-          <div className="mx-auto flex max-w-[92rem] flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-2">
-              <Link
-                to="/"
-                onClick={() => scrollTo(0)}
-                aria-label={t('landing.nav.homeAria')}
-                className="group inline-flex items-center rounded-full landing-press focus-ink"
-              >
-                <BrandLogo />
-              </Link>
-              <p className="max-w-sm text-xs leading-relaxed text-foreground/70 sm:text-sm">
-                {t('landing.footer.tagline')}
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 md:items-end">
-              <nav
-                aria-label="Footer navigation"
-                className="flex flex-wrap items-center gap-4 text-sm font-semibold text-emerald-ink"
-              >
-                <a
-                  href="#datenschutz"
-                  onClick={(event) => event.preventDefault()}
-                  className="rounded-full py-1 landing-press hover:text-teal-ink focus-ink"
-                >
-                  {t('landing.footer.datenschutz')}
-                </a>
-                <a
-                  href="#impressum"
-                  onClick={(event) => event.preventDefault()}
-                  className="rounded-full py-1 landing-press hover:text-teal-ink focus-ink"
-                >
-                  {t('landing.footer.impressum')}
-                </a>
-              </nav>
-              <p className="text-xs text-foreground/55">
-                {t('landing.footer.placeholderNote')}
-              </p>
-            </div>
-          </div>
-        </footer>
+        <LandingFooter onScrollTop={() => scrollTo(0)} />
       </div>
     </MotionConfig>
   );
