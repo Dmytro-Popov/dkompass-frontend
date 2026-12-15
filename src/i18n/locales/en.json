@@ -597,5 +597,61 @@
       "impressum": "Impressum",
       "placeholderNote": "Legal details will be added."
     }
+  },
+  "trainer": {
+    "title": "Appointment preparation",
+    "back": "Details",
+    "disclaimer": "AI can make mistakes. Check important information in the official sources.",
+    "privacy": "The history is kept for 30 days. Do not enter real personal data: use invented names and dates.",
+    "cta": {
+      "title": "Preparing for an appointment at an office (Termin)?",
+      "text": "Kompi can help you prepare.",
+      "button": "Trainer"
+    },
+    "intake": {
+      "title": "Tell us about your appointment",
+      "intro": "A few questions so the preparation fits.",
+      "scheduledQuestion": "Is the appointment already scheduled?",
+      "scheduledYes": "Yes, I have a date",
+      "scheduledNo": "No, I am preparing ahead",
+      "whenQuestion": "When?",
+      "whenSoon": "Today or tomorrow",
+      "whenWeek": "This week",
+      "whenLater": "Later",
+      "needQuestion": "What do you need?",
+      "needExpect": "What to expect and which documents",
+      "needRoleplay": "Role-play",
+      "needVocab": "Useful words",
+      "needAll": "Everything",
+      "topicQuestion": "What is the appointment about? (optional)",
+      "topicPlaceholder": "For example: first visit, questions about documents",
+      "start": "Start",
+      "skip": "Skip and just ask a question",
+      "summaryScheduled": "Appointment scheduled",
+      "summaryWhen": "When",
+      "summaryNeed": "I need",
+      "summaryTopic": "Topic"
+    },
+    "inputPlaceholder": "Write a message…",
+    "send": "Send",
+    "thinking": "Kompi is thinking…",
+    "loading": "Loading the chat…",
+    "emptyHint": "Write a message to get started.",
+    "error": "Could not get an answer. Please try again.",
+    "errorBusy": "Too many requests. Please try again in a minute.",
+    "unavailable": "The chat for this service is not available yet.",
+    "clear": "Clear chat",
+    "clearConfirm": "Delete the history of this chat?",
+    "clearYes": "Yes, delete",
+    "clearNo": "Cancel",
+    "linksHint": "Official links are in the service details.",
+    "card": {
+      "button": "Prepare for the appointment"
+    },
+    "switch": {
+      "label": "Right panel",
+      "tree": "Tree",
+      "trainer": "Trainer"
+    }
   }
 }

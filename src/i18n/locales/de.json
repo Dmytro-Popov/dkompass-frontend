@@ -597,5 +597,61 @@
       "impressum": "Impressum",
       "placeholderNote": "Rechtliche Angaben werden ergänzt."
     }
+  },
+  "trainer": {
+    "title": "Terminvorbereitung",
+    "back": "Details",
+    "disclaimer": "KI kann Fehler machen. Prüfen Sie wichtige Informationen in den offiziellen Quellen.",
+    "privacy": "Der Verlauf wird 30 Tage gespeichert. Geben Sie keine echten persönlichen Daten ein: Nutzen Sie erfundene Namen und Daten.",
+    "cta": {
+      "title": "Haben Sie einen Termin bei einer Behörde?",
+      "text": "Kompi hilft Ihnen bei der Vorbereitung.",
+      "button": "Training"
+    },
+    "intake": {
+      "title": "Erzählen Sie von Ihrem Termin",
+      "intro": "Ein paar Fragen, damit die Vorbereitung passt.",
+      "scheduledQuestion": "Haben Sie schon einen Termin?",
+      "scheduledYes": "Ja, mit Datum",
+      "scheduledNo": "Nein, ich bereite mich vorab vor",
+      "whenQuestion": "Wann?",
+      "whenSoon": "Heute oder morgen",
+      "whenWeek": "Diese Woche",
+      "whenLater": "Später",
+      "needQuestion": "Was brauchen Sie?",
+      "needExpect": "Was mich erwartet und welche Unterlagen",
+      "needRoleplay": "Rollenspiel",
+      "needVocab": "Nützliche Wörter",
+      "needAll": "Alles zusammen",
+      "topicQuestion": "Worum geht es bei dem Termin? (optional)",
+      "topicPlaceholder": "Zum Beispiel: Ersttermin, Fragen zu Unterlagen",
+      "start": "Starten",
+      "skip": "Überspringen und einfach Fragen stellen",
+      "summaryScheduled": "Termin vereinbart",
+      "summaryWhen": "Wann",
+      "summaryNeed": "Ich brauche",
+      "summaryTopic": "Thema"
+    },
+    "inputPlaceholder": "Nachricht schreiben…",
+    "send": "Senden",
+    "thinking": "Kompi denkt nach…",
+    "loading": "Chat wird geladen…",
+    "emptyHint": "Schreiben Sie eine Nachricht, um zu starten.",
+    "error": "Die Antwort konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "errorBusy": "Zu viele Anfragen. Bitte versuchen Sie es in einer Minute erneut.",
+    "unavailable": "Der Chat für diese Leistung ist noch nicht verfügbar.",
+    "clear": "Chat löschen",
+    "clearConfirm": "Den Verlauf dieses Chats löschen?",
+    "clearYes": "Ja, löschen",
+    "clearNo": "Abbrechen",
+    "linksHint": "Die offiziellen Links finden Sie in den Details der Leistung.",
+    "card": {
+      "button": "Auf den Termin vorbereiten"
+    },
+    "switch": {
+      "label": "Rechter Bereich",
+      "tree": "Baum",
+      "trainer": "Training"
+    }
   }
 }
