@@ -1308,6 +1308,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                               layout={situationTreeLayout}
                               completedStepIds={completedStepIds}
                               inProgressStepIds={inProgressStepIds}
+                              selectedNodeId={selectedCategory.id}
                               onSelectNode={handleSelectNode}
                             />
                           </div>
