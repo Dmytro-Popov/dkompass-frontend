@@ -653,5 +653,53 @@
       "tree": "Tree",
       "trainer": "Trainer"
     }
+  },
+  "flows": {
+    "banner": {
+      "label": "Ready-made guide",
+      "start": "Start",
+      "continue": "Continue"
+    },
+    "panel": {
+      "label": "Step-by-step guide",
+      "loading": "Loading…",
+      "error": "Could not load the guide.",
+      "retry": "Try again",
+      "close": "Close guide",
+      "aiTranslated": "AI translation",
+      "step": "Step {{n}}",
+      "next": "Next",
+      "back": "Back",
+      "restart": "Start over",
+      "basedOn": "This step is based on the service",
+      "openService": "View details",
+      "source": "Source: {{host}}",
+      "verifiedAt": "Checked on {{date}}",
+      "fetchedAt": "PVOG data as of {{date}}",
+      "disclaimer": "AI can make mistakes. Check deadlines and documents in the linked official sources.",
+      "takeToWork": "Start this service",
+      "inWork": "Service is in progress",
+      "done": "Service is completed",
+      "loginToTrack": "Log in to track services.",
+      "backToGuide": "Back to the guide"
+    }
+  },
+  "help": {
+    "card": {
+      "title": "Need help finding a service?",
+      "action": "Ask Kompi"
+    },
+    "panel": {
+      "title": "Search help",
+      "greeting": "Hi! I'm Kompi. Describe in your own words what you need, and I will help you find the right service.",
+      "placeholder": "Describe what you need…",
+      "send": "Send",
+      "close": "Close chat",
+      "notConnected": "This chat is not connected to the search yet. For now, please use the search field at the top.",
+      "disclaimer": "AI can make mistakes. Check the information in the official sources."
+    },
+    "search": {
+      "ask": "Ask Kompi"
+    }
   }
 }

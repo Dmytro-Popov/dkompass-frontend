@@ -1,7 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, ChevronLeft, ChevronRight, Compass } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { ServiceCategory, ServiceNode } from "./serviceData";
@@ -56,6 +63,8 @@ export interface DesktopSidebarProps {
   onSelectSubcategory: (subcategoryId: string, categoryId: string) => void;
   getCategoryCompleteCount: (categoryId: string) => number;
   getSubcategoryCompleteCount: (nodes: readonly ServiceNode[]) => number;
+  // Opens the chat that helps to find a service.
+  onOpenHelp?: () => void;
 }
 
 const TREE_PAD = 4;
@@ -285,6 +294,7 @@ export function DesktopSidebar({
   onSelectSubcategory,
   getCategoryCompleteCount,
   getSubcategoryCompleteCount,
+  onOpenHelp,
 }: DesktopSidebarProps) {
   const { t } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
@@ -592,6 +602,39 @@ export function DesktopSidebar({
             })}
           </ul>
         </nav>
+
+        {/* Footer: help with finding a service (opens the chat in the right panel) */}
+        {onOpenHelp &&
+          (isExpanded ? (
+            <div className="flex shrink-0 flex-col gap-3 border-t border-teal-ink/10 px-[15px] py-4">
+              <div className="flex items-start gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-ink/10 text-teal-ink">
+                  <Sparkles size={17} aria-hidden="true" />
+                </span>
+                <p className="min-w-0 text-sm font-semibold leading-snug text-emerald-ink">
+                  {t("help.card.title")}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenHelp}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 self-end rounded-full bg-teal-ink px-4 py-1.5 text-xs font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+              >
+                {t("help.card.action")}
+                <ArrowRight size={13} aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenHelp}
+              aria-label={t("help.card.title")}
+              title={t("help.card.title")}
+              className="m-2 flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-teal-ink transition-colors duration-150 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+            >
+              <Sparkles size={17} aria-hidden="true" />
+            </button>
+          ))}
       </div>
     </motion.aside>
   );
