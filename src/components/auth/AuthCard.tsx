@@ -1,8 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
-import { LanguageSwitcher } from '../LanguageSwitcher';
-import { ThemeSwitcher } from '../ThemeSwitcher';
-import { BrandLogo } from '../BrandLogo';
+import { SiteHeader } from '../SiteHeader';
 
 interface AuthCardProps {
   title: string;
@@ -12,20 +9,7 @@ interface AuthCardProps {
 export function AuthCard({ title, children }: AuthCardProps) {
   return (
     <div className="flex min-h-screen flex-col bg-background-soft text-foreground">
-      <header className="border-b border-teal-ink/10">
-        <div className="flex h-14 items-center justify-between gap-2 px-4 sm:px-6 md:h-16 lg:px-8">
-          <Link
-            to="/"
-            className="group flex min-h-11 items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:gap-3"
-          >
-            <BrandLogo />
-          </Link>
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <ThemeSwitcher />
-            <LanguageSwitcher />
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <div className="flex flex-1 items-start justify-center px-4 pb-10 pt-10 sm:pt-[10vh]">
         <main className="w-full max-w-md rounded-3xl border border-teal-ink/10 bg-surface p-6 shadow-[0_8px_24px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] sm:p-8">

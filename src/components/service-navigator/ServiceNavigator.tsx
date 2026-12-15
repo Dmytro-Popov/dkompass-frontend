@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import i18n from "../../i18n";
 import {
   fetchCatalogGraph,
@@ -30,12 +30,8 @@ import { useAuth } from "../../auth/useAuth";
 import { DesktopDetailsSidebar } from "./DesktopDetailsSidebar";
 import { DesktopServiceTree } from "./DesktopServiceTree";
 import { DesktopSidebar } from "./DesktopSidebar";
-import { UserMenu } from "../auth/UserMenu";
-import { BrandLogo } from "../BrandLogo";
-import { LanguageSwitcher } from "../LanguageSwitcher";
-import { ThemeSwitcher } from "../ThemeSwitcher";
+import { SiteHeader } from "../SiteHeader";
 import { TranslationNotice } from "../TranslationNotice";
-import { WorkspaceHeaderSwitcher } from "../WorkspaceHeaderSwitcher";
 import { StatusLegend } from "./MapChrome";
 import { MobileServiceTree } from "./MobileServiceTree";
 import { ServiceDetailsOverlay } from "./ServiceDetailsOverlay";
@@ -995,113 +991,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
       className={`relative isolate min-h-screen overflow-x-clip bg-background-soft text-foreground ${className ?? ""}`}
     >
       {/* ───────────── Top bar ───────────── */}
-      <header className="sticky top-0 z-40 border-b border-teal-ink/10 bg-background-soft/90 backdrop-blur-md">
-        <div
-          className={`flex h-14 w-full items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 md:h-16 lg:px-8 ${
-            isAuthenticated
-              ? "md:grid md:grid-cols-[1fr_auto_1fr] md:items-center"
-              : ""
-          }`}
-        >
-          <Link
-            to="/"
-            aria-label={t("map.navigator.home")}
-            className="group flex min-h-11 items-center gap-2 justify-self-start rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:gap-3"
-          >
-            <BrandLogo />
-            <span className="flex items-baseline gap-2">
-              <span
-                className={`hidden h-3.5 w-px self-center bg-teal-ink/15 sm:block ${
-                  isAuthenticated ? "md:hidden" : ""
-                }`}
-                aria-hidden="true"
-              />
-              <span
-                className={`hidden text-xs font-medium leading-none text-foreground/60 sm:inline ${
-                  isAuthenticated ? "md:hidden" : ""
-                }`}
-              >
-                {t("map.navigator.serviceMap")}
-              </span>
-            </span>
-          </Link>
-
-          {isAuthenticated && <WorkspaceHeaderSwitcher active="map" />}
-
-          <div className="flex items-center justify-self-end gap-1.5 sm:gap-2.5">
-            {/* Step counter hidden for now: it reads as if every opened card was started.
-            {isAuthenticated ? (
-              <Link
-                to="/profile"
-                aria-label={t('map.navigator.stepsCompletedAria', {
-                  completed: overallCompleted,
-                  total: totalServiceCount,
-                })}
-                className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border border-teal-ink/15 bg-surface px-2 text-xs font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors duration-150 hover:border-teal-ink/30 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink md:hidden"
-              >
-                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-background/40 text-teal-ink">
-                  <Check size={10} strokeWidth={2.5} aria-hidden="true" />
-                </span>
-                <span className="font-semibold tabular-nums text-emerald-ink">
-                  {overallCompleted}/{totalServiceCount}
-                </span>
-              </Link>
-            ) : (
-              <span
-                aria-label={t('map.navigator.stepsCompletedAria', {
-                  completed: overallCompleted,
-                  total: totalServiceCount,
-                })}
-                className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full border border-teal-ink/15 bg-surface px-2 text-xs font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] md:hidden"
-              >
-                <span className="flex h-4 w-4 items-center justify-center rounded-full bg-background/40 text-teal-ink">
-                  <Check size={10} strokeWidth={2.5} aria-hidden="true" />
-                </span>
-                <span className="font-semibold tabular-nums text-emerald-ink">
-                  {overallCompleted}/{totalServiceCount}
-                </span>
-              </span>
-            )}
-            {isAuthenticated ? (
-              <Link
-                to="/profile"
-                className="hidden min-h-9 items-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-3 text-xs font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors duration-150 hover:border-teal-ink/30 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink xl:inline-flex"
-              >
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-background/40 text-teal-ink">
-                  <Check size={12} strokeWidth={2.25} aria-hidden="true" />
-                </span>
-                <span className="font-semibold tabular-nums text-emerald-ink">
-                  {overallCompleted}/{totalServiceCount}
-                </span>
-                <span>{t('map.navigator.stepsDone')}</span>
-              </Link>
-            ) : (
-              <span className="hidden min-h-9 items-center gap-2 rounded-full border border-teal-ink/15 bg-surface px-3 text-xs font-medium text-foreground/75 shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] lg:inline-flex">
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-background/40 text-teal-ink">
-                  <Check size={12} strokeWidth={2.25} aria-hidden="true" />
-                </span>
-                <span className="font-semibold tabular-nums text-emerald-ink">
-                  {overallCompleted}/{totalServiceCount}
-                </span>
-                <span>{t('map.navigator.stepsDone')}</span>
-              </span>
-            )}
-            */}
-            {/* Static initials, replaced by <UserMenu /> (login / logout and user icon).
-            Later the icon becomes the initials from the user profile.
-            <span
-              role="img"
-              aria-label="Your profile"
-              className="flex h-8 w-8 items-center justify-center rounded-full border border-teal-ink/15 bg-peach/35 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] sm:h-9 sm:w-9"
-            >
-              JD
-            </span>
-            */}
-            <ThemeSwitcher />
-            <LanguageSwitcher />
-            <UserMenu />
-          </div>
-        </div>
+      <SiteHeader active="map">
         {categories.length > 0 && (
           <div className="px-4 pb-2 sm:px-6 lg:hidden">
             <ServiceSearch
@@ -1110,7 +1000,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
             />
           </div>
         )}
-      </header>
+      </SiteHeader>
 
       <TranslationNotice notice={graphNotice} lang={lang} />
 

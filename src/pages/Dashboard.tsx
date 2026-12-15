@@ -39,11 +39,8 @@ import {
   type UserStepStatus,
 } from '../api/progressApi';
 import { useAuth } from '../auth/useAuth';
-import { LanguageSwitcher } from '../components/LanguageSwitcher';
-import { ThemeSwitcher } from '../components/ThemeSwitcher';
+import { SiteHeader } from '../components/SiteHeader';
 import { TranslationNotice } from '../components/TranslationNotice';
-import { WorkspaceHeaderSwitcher } from '../components/WorkspaceHeaderSwitcher';
-import { UserMenu } from '../components/auth/UserMenu';
 import { ProgressServiceDetails } from '../components/progress/ProgressServiceDetails';
 import { TrainerChat } from '../components/trainer/TrainerChat';
 import {
@@ -880,62 +877,7 @@ export function Dashboard() {
   return (
     <main className="relative isolate min-h-screen overflow-x-clip bg-background-soft text-foreground">
       {/* ───────────── Top bar (matching /map) ───────────── */}
-      <header className="sticky top-0 z-40 border-b border-teal-ink/10 bg-background-soft/90 backdrop-blur-md">
-        <div
-          className={`flex h-14 w-full items-center justify-between gap-2 px-4 sm:gap-3 sm:px-6 md:h-16 lg:px-8 ${
-            isAuthenticated ? 'md:grid md:grid-cols-[1fr_auto_1fr] md:items-center' : ''
-          }`}
-        >
-          <Link
-            to="/"
-            aria-label={t('map.navigator.home')}
-            className="group flex min-h-11 items-center gap-2 justify-self-start rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:gap-3"
-          >
-            {/* <BrandLogo /> */}
-            <img src="/public/logo.png" width={200} alt="logo" />
-            <span className="flex items-baseline gap-2">
-              <span
-                className={`hidden h-3.5 w-px self-center bg-teal-ink/15 sm:block ${
-                  isAuthenticated ? 'md:hidden' : ''
-                }`}
-                aria-hidden="true"
-              />
-              <span
-                className={`hidden text-xs font-medium leading-none text-foreground/60 sm:inline ${
-                  isAuthenticated ? 'md:hidden' : ''
-                }`}
-              >
-                {t('progress.header.title')}
-              </span>
-            </span>
-          </Link>
-
-          {isAuthenticated && <WorkspaceHeaderSwitcher active="dashboard" />}
-
-          <div className="flex items-center justify-self-end gap-1.5 sm:gap-2.5">
-            <Link
-              to="/map"
-              aria-label={t('map.navigator.serviceMap')}
-              className={`inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-2.5 text-xs font-semibold text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent)] transition-colors duration-150 hover:border-teal-ink/30 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:min-h-9 sm:px-3 ${
-                isAuthenticated ? 'md:hidden' : ''
-              }`}
-            >
-              <Compass
-                size={14}
-                {...ICON_STROKE}
-                aria-hidden="true"
-                className="shrink-0 text-teal-ink"
-              />
-              <span className="hidden sm:inline">
-                {t('map.navigator.serviceMap')}
-              </span>
-            </Link>
-            <ThemeSwitcher />
-            <LanguageSwitcher />
-            <UserMenu />
-          </div>
-        </div>
-      </header>
+      <SiteHeader active="dashboard" />
 
       <TranslationNotice notice={isAuthenticated ? graphNotice : null} lang={lang} />
 
