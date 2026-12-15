@@ -682,6 +682,9 @@
       "done": "Service is completed",
       "loginToTrack": "Log in to track services.",
       "backToGuide": "Back to the guide"
+    },
+    "menu": {
+      "button": "Ready-made guides"
     }
   },
   "help": {
@@ -712,6 +715,10 @@
       "marriage": "I want to get married",
       "child": "Child, daycare and school",
       "citizenship": "I want German citizenship"
+    },
+    "hint": {
+      "title": "Need help?",
+      "action": "I can help you find the right service."
     }
   }
 }

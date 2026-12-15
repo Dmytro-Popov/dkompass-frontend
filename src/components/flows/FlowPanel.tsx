@@ -128,7 +128,7 @@ export function FlowPanel({
   return (
     <section
       aria-label={flow?.title ?? t('flows.panel.loading')}
-      className="flex max-h-[calc(100dvh-112px)] w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]"
+      className="flex h-full min-h-[480px] w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]"
     >
       <header className="flex shrink-0 items-start gap-3 border-b border-teal-ink/10 px-5 py-4">
         <div className="min-w-0 flex-1">

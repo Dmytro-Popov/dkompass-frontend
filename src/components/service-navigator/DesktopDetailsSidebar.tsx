@@ -26,6 +26,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { UserStepStatus } from "../../api/progressApi";
+import { KompiAvatar } from "../settings/KompiAvatar";
 import { HighlightedText } from "./HighlightedText";
 import { NO_HIGHLIGHT } from "./searchText";
 import type {
@@ -120,6 +121,8 @@ export interface DesktopDetailsSidebarProps {
   onExpand: () => void;
   onRetryDetails: () => void;
   onChangeStepStatus: (node: ServiceNode, status: UserStepStatus) => void;
+  /** Opens the help chat in place of this panel (Kompi at the bottom). */
+  onOpenHelp?: () => void;
 }
 
 export function DesktopDetailsSidebar({
@@ -139,6 +142,7 @@ export function DesktopDetailsSidebar({
   onExpand,
   onRetryDetails,
   onChangeStepStatus,
+  onOpenHelp,
 }: DesktopDetailsSidebarProps) {
   const { t, i18n } = useTranslation();
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -401,7 +405,7 @@ export function DesktopDetailsSidebar({
       initial={false}
       animate={{ width: isExpanded ? expandedWidth : COLLAPSED_WIDTH }}
       transition={isResizing ? { duration: 0 } : sidebarTransition}
-      className={`sticky top-[88px] z-[35] shrink-0 self-start ${
+      className={`relative z-[35] shrink-0 self-stretch ${
         isResizing ? "select-none" : ""
       }`}
     >
@@ -474,7 +478,7 @@ export function DesktopDetailsSidebar({
       {/* Light, warm, airy sidebar surface */}
       <div
         ref={cardRef}
-        className="flex max-h-[calc(100dvh-112px)] w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]"
+        className={`flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] h-full min-h-[480px]`}
       >
         {backAction && isExpanded && (
           <button
@@ -1362,6 +1366,46 @@ export function DesktopDetailsSidebar({
             </motion.div>
           </div>
         ) : null}
+
+        {/* Kompi at the bottom right: opens the help chat in place of this panel. */}
+        {onOpenHelp &&
+          (isExpanded ? (
+            <div className="flex shrink-0 justify-end border-t border-teal-ink/10 bg-background-soft/40 px-3 py-2">
+              <button
+                type="button"
+                onClick={onOpenHelp}
+                aria-label={`${t("help.hint.title")} ${t("help.hint.action")}`}
+                className="flex cursor-pointer items-end gap-2 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+              >
+                <span className="mb-8 rounded-2xl rounded-br-sm border border-teal-ink/15 bg-surface px-3.5 py-2 text-left leading-snug shadow-sm">
+                  <span className="block text-sm font-semibold text-emerald-ink">
+                    {t("help.hint.title")}
+                  </span>
+                  <span className="block max-w-[14rem] text-xs text-foreground/70">
+                    {t("help.hint.action")}
+                  </span>
+                </span>
+                <KompiAvatar size={104} />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenHelp}
+              aria-label={`${t("help.hint.title")} ${t("help.hint.action")}`}
+              onMouseEnter={(event) =>
+                showTooltip(t("help.hint.title"), event.currentTarget)
+              }
+              onMouseLeave={() => setHoveredTooltip(null)}
+              onFocus={(event) =>
+                showTooltip(t("help.hint.title"), event.currentTarget)
+              }
+              onBlur={() => setHoveredTooltip(null)}
+              className="flex shrink-0 cursor-pointer items-center justify-center border-t border-teal-ink/10 py-2 transition-colors duration-150 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal-ink"
+            >
+              <KompiAvatar size={60} />
+            </button>
+          ))}
       </div>
     </motion.aside>
   );
