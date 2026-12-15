@@ -662,6 +662,8 @@
       "continue": "Continue"
     },
     "panel": {
+      "summaryTitle": "Services in this guide",
+      "takeScenarioToWork": "Take the whole guide into work",
       "label": "Step-by-step guide",
       "loading": "Loading…",
       "error": "Could not load the guide.",
@@ -690,7 +692,8 @@
   },
   "help": {
     "card": {
-      "title": "Need help finding a service?",
+      "title": "Can't find the service you need?",
+      "subtitle": "Maybe Kompi can help",
       "action": "Ask Kompi"
     },
     "panel": {
@@ -699,6 +702,7 @@
       "placeholder": "Describe what you need…",
       "send": "Send",
       "close": "Close chat",
+      "clear": "Clear chat history",
       "disclaimer": "AI can make mistakes. Check the information in the official sources.",
       "faqTitle": "Common questions",
       "guide": "Guide",

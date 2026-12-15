@@ -1,4 +1,4 @@
-import { FileText, Route, Send, Sparkles, X } from 'lucide-react';
+import { FileText, Route, Send, Sparkles, Trash2, X } from 'lucide-react';
 import { useReducedMotion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -54,6 +54,8 @@ export function HelpChatPanel({
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const handledQuestionId = useRef<number | null>(null);
+  // Grows on every "clear", so an answer that arrives after it is ignored.
+  const chatVersion = useRef(0);
   // Always the latest messages, so the history is correct inside effects.
   const messagesRef = useRef<HelpChatMessage[]>([]);
   messagesRef.current = messages;
@@ -62,11 +64,13 @@ export function HelpChatPanel({
     const history = messagesRef.current
       .slice(-10)
       .map(({ role, content }) => ({ role, content }));
+    const version = chatVersion.current;
     setError(null);
     setMessages((current) => [...current, { role: 'user', content: text }]);
     setIsLoading(true);
     try {
       const answer = await askHelp(text, lang, history);
+      if (version !== chatVersion.current) return;
       setMessages((current) => [
         ...current,
         {
@@ -77,14 +81,22 @@ export function HelpChatPanel({
         },
       ]);
     } catch (caught) {
+      if (version !== chatVersion.current) return;
       setError(
         caught instanceof HelpApiError && caught.status === 429
           ? t('help.panel.errorBusy')
           : t('help.panel.error'),
       );
     } finally {
-      setIsLoading(false);
+      if (version === chatVersion.current) setIsLoading(false);
     }
+  };
+
+  const clearChat = () => {
+    chatVersion.current += 1;
+    setMessages([]);
+    setError(null);
+    setIsLoading(false);
   };
 
   // Scroll to the newest message.
@@ -114,13 +126,24 @@ export function HelpChatPanel({
       aria-label={t('help.panel.title')}
       className="flex min-h-0 w-full flex-1 flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]"
     >
-      <header className="flex shrink-0 items-center gap-3 border-b border-teal-ink/10 px-5 py-4">
+      <header className="flex shrink-0 items-center gap-3 px-5 py-4">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-ink/10 text-teal-ink">
           <Sparkles size={17} aria-hidden="true" />
         </span>
         <h2 className="min-w-0 flex-1 text-base font-bold leading-snug text-emerald-ink">
           {t('help.panel.title')}
         </h2>
+        {messages.length > 0 && (
+          <button
+            type="button"
+            onClick={clearChat}
+            aria-label={t('help.panel.clear')}
+            title={t('help.panel.clear')}
+            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-teal-ink transition-colors hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-teal-ink"
+          >
+            <Trash2 size={16} aria-hidden="true" />
+          </button>
+        )}
         <button
           type="button"
           onClick={onClose}
@@ -131,6 +154,9 @@ export function HelpChatPanel({
           <X size={16} aria-hidden="true" />
         </button>
       </header>
+
+      {/* Short divider that does not reach the edges, like in the other panels. */}
+      <div className="mx-4 h-px shrink-0 bg-teal-ink/10" aria-hidden="true" />
 
       <div
         ref={listRef}
@@ -234,12 +260,14 @@ export function HelpChatPanel({
         )}
       </div>
 
+      <div className="mx-4 h-px shrink-0 bg-teal-ink/10" aria-hidden="true" />
+
       <form
         onSubmit={(event) => {
           event.preventDefault();
           send();
         }}
-        className="flex shrink-0 items-center gap-2 border-t border-teal-ink/10 px-4 py-3"
+        className="flex shrink-0 items-center gap-2 px-4 py-3"
       >
         <input
           type="text"
@@ -261,7 +289,7 @@ export function HelpChatPanel({
         </button>
       </form>
 
-      <p className="shrink-0 px-5 pb-3 text-xs leading-relaxed text-foreground/55">
+      <p className="shrink-0 px-5 pb-3 text-[10px] leading-relaxed text-foreground/55">
         {t('help.panel.disclaimer')}
       </p>
     </section>

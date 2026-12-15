@@ -66,7 +66,7 @@ export function FlowsMenu({
       {isOpen && (
         <ul
           aria-label={t('flows.menu.button')}
-          className="absolute left-0 top-full z-40 mt-2 flex max-h-64 w-72 flex-col gap-1 overflow-y-auto rounded-2xl border border-teal-ink/15 bg-surface p-1.5 shadow-[0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_20%,transparent)]"
+          className="absolute left-0 top-full z-40 mt-2 flex max-h-80 w-72 flex-col gap-2 overflow-y-auto p-1"
         >
           {flows.map((flow) => (
             <li key={flow.key}>
@@ -77,8 +77,10 @@ export function FlowsMenu({
                   onOpenFlow(flow.key);
                 }}
                 aria-current={openFlowKey === flow.key}
-                className={`flex w-full cursor-pointer flex-col rounded-xl px-3 py-2 text-left transition-colors duration-150 hover:bg-teal-ink/10 focus-visible:outline-2 focus-visible:outline-teal-ink ${
-                  openFlowKey === flow.key ? 'bg-teal-ink/10' : ''
+                className={`flex w-full cursor-pointer flex-col rounded-2xl border px-4 py-3 text-left shadow-[0_6px_18px_-10px_color-mix(in_srgb,var(--shadow-ink)_25%,transparent)] transition-colors duration-150 hover:border-teal-ink/40 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-teal-ink ${
+                  openFlowKey === flow.key
+                    ? 'border-teal-ink/50 bg-teal-ink/10'
+                    : 'border-teal-ink/15 bg-surface'
                 }`}
               >
                 {startedFlowKeys.includes(flow.key) && (

@@ -361,7 +361,7 @@ export function DesktopServiceTree({
           didPanRef.current = true;
         }
       }}
-      className={`relative h-[calc(100vh-17rem)] min-h-[480px] w-full overflow-hidden bg-surface ${
+      className={`relative min-h-[240px] w-full flex-1 overflow-hidden bg-surface ${
         isPanning ? "cursor-grabbing select-none" : "cursor-grab"
       }`}
     >

@@ -35,7 +35,14 @@ export function SiteHeader({ active, children }: SiteHeaderProps) {
           className="group flex min-h-11 items-center justify-self-start rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
         >
           <SiteLogo />
-
+          {/* The state is always shown in German (a proper name), never translated. */}
+          <span
+            lang="de"
+            translate="no"
+            className="ml-2 hidden self-center font-script text-2xl font-bold leading-none text-foreground sm:inline"
+          >
+            Rheinland-Pfalz
+          </span>
         </Link>
 
         {hasSwitcher && active && <WorkspaceHeaderSwitcher active={active} />}

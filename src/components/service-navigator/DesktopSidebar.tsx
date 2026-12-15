@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
-import type { ServiceCategory, ServiceNode } from "./serviceData";
+import type { ServiceCategory } from "./serviceData";
 
 const COLLAPSED_WIDTH = 72;
 const SIDEBAR_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -62,7 +62,6 @@ export interface DesktopSidebarProps {
   onSelectCategory: (categoryId: string) => void;
   onSelectSubcategory: (subcategoryId: string, categoryId: string) => void;
   getCategoryCompleteCount: (categoryId: string) => number;
-  getSubcategoryCompleteCount: (nodes: readonly ServiceNode[]) => number;
   // Opens the chat that helps to find a service.
   onOpenHelp?: () => void;
 }
@@ -82,7 +81,6 @@ interface SubcategoryBranchedTreeProps {
   expandedWidth: number;
   prefersReducedMotion: boolean;
   onSelectSubcategory: (subcategoryId: string) => void;
-  getSubcategoryCompleteCount: (nodes: readonly ServiceNode[]) => number;
 }
 
 function SubcategoryBranchedTree({
@@ -91,7 +89,6 @@ function SubcategoryBranchedTree({
   expandedWidth,
   prefersReducedMotion,
   onSelectSubcategory,
-  getSubcategoryCompleteCount,
 }: SubcategoryBranchedTreeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
@@ -241,12 +238,6 @@ function SubcategoryBranchedTree({
         <ul ref={listRef} className="flex flex-col gap-0.5 py-1">
           {subcategories.map((subcategory) => {
             const activeSub = selectedSubcategoryId === subcategory.id;
-            const completedCount = getSubcategoryCompleteCount(
-              subcategory.nodes,
-            );
-            const isSubDone =
-              subcategory.serviceCount > 0 &&
-              completedCount === subcategory.serviceCount;
             return (
               <li key={subcategory.id} className="relative">
                 <button
@@ -264,12 +255,10 @@ function SubcategoryBranchedTree({
                   </span>
                   <span
                     className={`shrink-0 whitespace-nowrap text-[11px] font-medium tabular-nums ${
-                      activeSub || isSubDone
-                        ? "text-teal-ink"
-                        : "text-foreground/50"
+                      activeSub ? "text-teal-ink" : "text-foreground/50"
                     }`}
                   >
-                    {completedCount}/{subcategory.serviceCount}
+                    {subcategory.serviceCount}
                   </span>
                 </button>
               </li>
@@ -293,7 +282,6 @@ export function DesktopSidebar({
   onSelectCategory,
   onSelectSubcategory,
   getCategoryCompleteCount,
-  getSubcategoryCompleteCount,
   onOpenHelp,
 }: DesktopSidebarProps) {
   const { t } = useTranslation();
@@ -343,7 +331,7 @@ export function DesktopSidebar({
       initial={false}
       animate={{ width: isExpanded ? expandedWidth : COLLAPSED_WIDTH }}
       transition={sidebarTransition}
-      className="sticky top-[88px] z-[35] shrink-0 self-start"
+      className="sticky top-6 z-[35] shrink-0 self-start"
     >
       {/* Protruding circular toggle button */}
       <button
@@ -375,7 +363,10 @@ export function DesktopSidebar({
       )}
 
       {/* Light, warm, airy sidebar surface */}
-      <div className="flex max-h-[calc(100dvh-112px)] w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]">
+      <div className={`flex max-h-[calc(100dvh-112px)] w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] ${
+          // Expanded: full height, so the help block sits at the very bottom.
+          isExpanded ? "h-[calc(100dvh-112px)]" : ""
+        }`}>
         {/* ───────────── Header ───────────── */}
         <button
           type="button"
@@ -422,7 +413,7 @@ export function DesktopSidebar({
         <nav
           aria-label={t("map.sidebar.categoriesAria")}
           onScroll={() => setHoveredTooltip(null)}
-          className="scrollbar-ink flex-1 overflow-y-auto overflow-x-hidden px-3 py-3"
+          className="scrollbar-ink min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 py-3"
         >
           <ul className="flex flex-col gap-1">
             {categories.map((category, index) => {
@@ -495,7 +486,7 @@ export function DesktopSidebar({
                       {hasServices ? (
                         <span className="flex shrink-0 items-center gap-1.5">
                           <span className="text-xs font-medium tabular-nums text-teal-ink/75">
-                            {completed}/{category.serviceCount}
+                            {category.serviceCount}
                           </span>
                           {category.subcategories.length > 0 && (
                             <ChevronDown
@@ -593,9 +584,6 @@ export function DesktopSidebar({
                             onSelectSubcategory={(subcategoryId) =>
                               onSelectSubcategory(subcategoryId, category.id)
                             }
-                            getSubcategoryCompleteCount={
-                              getSubcategoryCompleteCount
-                            }
                           />
                         </motion.div>
                       )}
@@ -609,34 +597,61 @@ export function DesktopSidebar({
         {/* Footer: help with finding a service (opens the chat in the right panel) */}
         {onOpenHelp &&
           (isExpanded ? (
-            <div className="flex shrink-0 flex-col gap-3 border-t border-teal-ink/10 px-[15px] py-4">
-              <div className="flex items-start gap-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-ink/10 text-teal-ink">
-                  <Sparkles size={17} aria-hidden="true" />
-                </span>
-                <p className="min-w-0 text-sm font-semibold leading-snug text-emerald-ink">
-                  {t("help.card.title")}
-                </p>
+            <>
+              {/* Same divider and round icon as the header at the top. */}
+              <div
+                className="mx-4 h-px shrink-0 bg-teal-ink/10"
+                aria-hidden="true"
+              />
+              <div className="flex shrink-0 flex-col gap-4 px-[15px] py-4">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-teal-ink/15 bg-background/35 text-teal-ink"
+                  >
+                    <Sparkles size={19} strokeWidth={1.75} />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-[13.5px] font-semibold leading-snug tracking-[-0.01em] text-emerald-ink">
+                      {t("help.card.title")}
+                    </p>
+                    <p className="mt-0.5 text-xs font-medium leading-snug text-foreground/60">
+                      {t("help.card.subtitle")}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={onOpenHelp}
+                  className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 self-center rounded-full bg-teal-ink px-4 py-1.5 text-xs font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                >
+                  {t("help.card.action")}
+                  <ArrowRight size={13} aria-hidden="true" />
+                </button>
               </div>
+            </>
+          ) : (
+            <>
+              {/* Same divider and round icon as the header at the top. */}
+              <div
+                className="mx-4 h-px shrink-0 bg-teal-ink/10"
+                aria-hidden="true"
+              />
               <button
                 type="button"
                 onClick={onOpenHelp}
-                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 self-end rounded-full bg-teal-ink px-4 py-1.5 text-xs font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                aria-label={t("help.card.title")}
+                title={t("help.card.title")}
+                className="flex w-full shrink-0 cursor-pointer items-center px-[15px] py-4 transition-colors duration-150 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-teal-ink"
               >
-                {t("help.card.action")}
-                <ArrowRight size={13} aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-teal-ink/15 bg-background/35 text-teal-ink"
+                >
+                  <Sparkles size={19} strokeWidth={1.75} />
+                </span>
               </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={onOpenHelp}
-              aria-label={t("help.card.title")}
-              title={t("help.card.title")}
-              className="m-2 flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-teal-ink/15 bg-surface text-teal-ink transition-colors duration-150 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
-            >
-              <Sparkles size={17} aria-hidden="true" />
-            </button>
+            </>
           ))}
       </div>
     </motion.aside>
