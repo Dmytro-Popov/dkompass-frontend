@@ -393,7 +393,7 @@
       "about": "About",
       "login": "Log in",
       "register": "Sign up",
-      "startFree": "Start for free",
+      "startFree": "Explore now",
       "openMenu": "Open menu",
       "closeMenu": "Close menu"
     },
@@ -402,7 +402,7 @@
       "badge": "Bureaucracy made clear",
       "title": "Your digital companion for integration and life in Germany",
       "description": "Forget endless searching across dozens of websites. DKompass helps you navigate German bureaucracy, find the right services, and see what comes next. Everything important in one place – simple and clear.",
-      "primaryCta": "Start for free",
+      "primaryCta": "Explore now",
       "secondaryCta": "See how it works",
       "chips": {
         "graph": "Service graph",
@@ -574,7 +574,7 @@
     "cta": {
       "title": "Settling in Germany is easier than it feels.",
       "description": "Start with what matters to you right now. DKompass helps you find relevant services, understand what you may need, and keep track of your next step.",
-      "button": "Start for free"
+      "button": "Explore now"
     },
     "news": {
       "eyebrow": "Updates",

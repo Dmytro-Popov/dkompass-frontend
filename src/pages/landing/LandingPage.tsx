@@ -21,11 +21,11 @@ import {
   FileText,
   GitBranch,
   Globe,
-  Image as ImageIcon,
+  // Image as ImageIcon,
   Layers,
   LogIn,
   Menu,
-  Newspaper,
+  // Newspaper,
   Play,
   Sparkles,
   UserPlus,
@@ -2110,6 +2110,7 @@ export function LandingPage() {
           </section>
 
           {/* ───────────── Block 8: News ───────────── */}
+          {/*
           <section
             id="news"
             className="bg-background-soft px-4 py-16 sm:px-6 sm:py-24 lg:px-10 xl:px-14"
@@ -2168,11 +2169,12 @@ export function LandingPage() {
               </div>
             </div>
           </section>
+          */}
         </main>
 
         {/* ───────────── Block 9: Footer ───────────── */}
-        <footer className="border-t border-teal-ink/10 bg-background-soft px-4 py-10 sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <footer className="border-t border-teal-ink/10 bg-background-soft px-4 py-10 sm:px-6 lg:px-10 xl:px-14">
+          <div className="mx-auto flex max-w-[92rem] flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="space-y-2">
               <Link
                 to="/"
