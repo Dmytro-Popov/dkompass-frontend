@@ -54,7 +54,7 @@ export interface DesktopSidebarProps {
   categories: readonly ServiceCategory[];
   selectedCategoryId: string | null;
   selectedSubcategoryId: string | null;
-  // expandedCategoryIds: readonly string[];
+  expandedCategoryIds: readonly string[];
   isHomeActive: boolean;
   isPinned: boolean;
   onTogglePin: () => void;
@@ -285,7 +285,7 @@ export function DesktopSidebar({
   categories,
   selectedCategoryId,
   selectedSubcategoryId,
-  // expandedCategoryIds,
+  expandedCategoryIds,
   isHomeActive,
   isPinned,
   onTogglePin,
@@ -427,8 +427,9 @@ export function DesktopSidebar({
           <ul className="flex flex-col gap-1">
             {categories.map((category, index) => {
               const Icon = category.icon;
-              const categoryExpanded = selectedCategoryId === category.id;
-              const active = categoryExpanded && selectedSubcategoryId === null;
+              const isSelectedCategory = selectedCategoryId === category.id;
+              const isAccordionOpen = expandedCategoryIds.includes(category.id);
+              const active = isSelectedCategory && selectedSubcategoryId === null;
               const hasServices = category.serviceCount > 0;
               const completed = getCategoryCompleteCount(category.id);
               const tooltipLabel = hasServices
@@ -450,7 +451,7 @@ export function DesktopSidebar({
                         showTooltip(tooltipLabel, event.currentTarget);
                     }}
                     onBlur={() => setHoveredTooltip(null)}
-                    aria-expanded={categoryExpanded}
+                    aria-expanded={isAccordionOpen}
                     className={`group flex h-[44px] w-full cursor-pointer items-center overflow-hidden rounded-xl border text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
                       active
                         ? "border-transparent bg-background/25 text-emerald-ink"
@@ -502,7 +503,7 @@ export function DesktopSidebar({
                               strokeWidth={1.75}
                               aria-hidden="true"
                               className={`text-foreground/45 transition-transform duration-200 motion-reduce:transition-none ${
-                                categoryExpanded
+                                isAccordionOpen
                                   ? "rotate-180 text-teal-ink"
                                   : ""
                               }`}
@@ -526,7 +527,7 @@ export function DesktopSidebar({
                   </button>
 
                   <AnimatePresence initial={false}>
-                    {categoryExpanded &&
+                    {isAccordionOpen &&
                       category.subcategories.length > 0 &&
                       isExpanded && (
                         <motion.div
@@ -584,7 +585,9 @@ export function DesktopSidebar({
                         >
                           <SubcategoryBranchedTree
                             subcategories={category.subcategories}
-                            selectedSubcategoryId={selectedSubcategoryId}
+                            selectedSubcategoryId={
+                              isSelectedCategory ? selectedSubcategoryId : null
+                            }
                             expandedWidth={expandedWidth}
                             prefersReducedMotion={Boolean(prefersReducedMotion)}
                             onSelectSubcategory={(subcategoryId) =>
