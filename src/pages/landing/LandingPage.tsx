@@ -41,7 +41,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
-import { SiteLogo } from '../../components/SiteLogo';
+import { BrandLogo } from '../../components/BrandLogo';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher';
 import { UserMenu } from '../../components/auth/UserMenu';
@@ -2290,28 +2290,9 @@ export function LandingPage() {
                 ))}
               </div>
             </div>
-          </div>
-        </section>
-      </main>
-
-      {/* ───────────── Block 9: Footer ───────────── */}
-      <footer className="border-t border-teal-ink/10 bg-surface px-4 py-10 sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-7xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-2">
-            <Link
-              to="/"
-              onClick={() =>
-                window.scrollTo({ top: 0, behavior: shouldReduceMotion ? 'auto' : 'smooth' })
-              }
-              aria-label={t('landing.nav.homeAria')}
-              className="group inline-flex items-center rounded-full focus-ink"
-            >
-              <SiteLogo />
-            </Link>
-            <p className="max-w-sm text-xs leading-relaxed text-foreground/70 sm:text-sm">
-              {t('landing.footer.tagline')}
-            </p>
-          </div>
+          </section>
+          */}
+        </main>
 
         {/* ───────────── Block 9: Footer ───────────── */}
         <LandingFooter onScrollTop={() => scrollTo(0)} />
