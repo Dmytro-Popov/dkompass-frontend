@@ -88,7 +88,7 @@ export function ProgressSidebar({
   const [closedGroups, setClosedGroups] = useState<
     ReadonlySet<'in_progress' | 'completed'>
   >(() => new Set());
-  // A completed service asks before it is removed from the cabinet.
+  // Any service (in progress or completed) asks before it is removed from the cabinet.
   const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const { user } = useAuth();
@@ -244,7 +244,9 @@ export function ProgressSidebar({
             {isConfirmingRemove ? (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-current/15 px-3 py-2 text-[11px] font-semibold">
                 <span className="min-w-0 flex-1">
-                  {t('progress.cabinet.removeConfirm')}
+                  {isCompleted
+                    ? t('progress.cabinet.removeConfirm')
+                    : t('progress.cabinet.removeConfirmInProgress')}
                 </span>
                 <button
                   type="button"
@@ -264,11 +266,7 @@ export function ProgressSidebar({
             ) : (
               <button
                 type="button"
-                onClick={() =>
-                  isCompleted
-                    ? setPendingRemoveId(item.service.id)
-                    : removeItem()
-                }
+                onClick={() => setPendingRemoveId(item.service.id)}
                 aria-label={t('progress.cabinet.remove')}
                 title={t('progress.cabinet.remove')}
                 className={`absolute bottom-3 right-2.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-current ${

@@ -374,6 +374,7 @@
     "cabinet": {
       "remove": "Aus meinem Bereich entfernen",
       "removeConfirm": "Erledigte Leistung entfernen?",
+      "removeConfirmInProgress": "Leistung aus dem Bereich entfernen?",
       "removeYes": "Entfernen",
       "removeNo": "Abbrechen",
       "pickerTitle": "Für welche Leistung bereiten wir uns vor?",
