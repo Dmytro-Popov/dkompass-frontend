@@ -301,6 +301,8 @@
     "closeNotice": "Hinweis schließen"
   },
   "progress": {
+    "flowStep": "Schritt {{order}} von {{total}}",
+    "flowProgress": "{{done}} von {{total}} erledigt",
     "header": {
       "title": "Mein Bereich"
     },

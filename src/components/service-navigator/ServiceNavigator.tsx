@@ -24,6 +24,7 @@ import {
   ProgressApiError,
   saveNavigationSelection,
   setStepStatus,
+  type StepFlow,
   type UserStepStatus,
 } from "../../api/progressApi";
 import { useAuth } from "../../auth/useAuth";
@@ -846,16 +847,33 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
 
   // Takes every service of a guide into work. The requests go one after
   // another, so the last answer of the server holds the whole chain.
-  const takeFlowServicesToWork = async (mongoIds: string[]) => {
+  const takeFlowServicesToWork = async (mongoIds: string[], flowKey: string) => {
     if (!isAuthenticated || !token) return;
-    const nodes = mongoIds
-      .map((mongoId) => findNodeByMongoId(mongoId))
-      .filter((node): node is ServiceNode => Boolean(node))
-      .filter((node) => {
-        const status = getServiceStatus(node, completedStepIds, inProgressStepIds);
-        return status !== "in_progress" && status !== "completed";
+    // Each service remembers its place in the route (step 1 of 4, ...).
+    const entries = mongoIds
+      .map((mongoId, index) => ({
+        node: findNodeByMongoId(mongoId),
+        flow: { key: flowKey, order: index + 1, total: mongoIds.length },
+      }))
+      .filter(
+        (entry): entry is { node: ServiceNode; flow: StepFlow } =>
+          Boolean(entry.node),
+      )
+      .map((entry) => {
+        const status = getServiceStatus(
+          entry.node,
+          completedStepIds,
+          inProgressStepIds,
+        );
+        // A card that is already in the cabinet keeps its status; it only joins the scenario.
+        return {
+          ...entry,
+          isNew: status !== "in_progress" && status !== "completed",
+          status: status === "completed" ? ("completed" as const) : ("in_progress" as const),
+        };
       });
-    if (nodes.length === 0) return;
+    const nodes = entries.filter((entry) => entry.isNew).map((entry) => entry.node);
+    if (entries.length === 0) return;
 
     const prevCompleted = new Set(completedStepIds);
     const prevInProgress = new Set(inProgressStepIds);
@@ -875,8 +893,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
 
     try {
       let updated: Awaited<ReturnType<typeof setStepStatus>> | null = null;
-      for (const node of nodes) {
-        updated = await setStepStatus(token, node.id, "in_progress");
+      for (const { node, flow, status } of entries) {
+        updated = await setStepStatus(token, node.id, status, flow);
       }
       if (updated && tokenRef.current === token) {
         setProgressState({
@@ -1373,7 +1391,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
                           }
                           onFocusService={focusFlowService}
                           onTakeToWork={takeFlowServiceToWork}
-                          onTakeAllToWork={takeFlowServicesToWork}
+                          onTakeAllToWork={(ids) => takeFlowServicesToWork(ids, flowKey)}
                           isAuthenticated={isAuthenticated}
                           resolveService={resolveFlowService}
                           onOpenService={(mongoId) =>

@@ -14,7 +14,7 @@ import {
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import type { UserStepStatus } from '../../api/progressApi';
+import type { StepFlow, UserStepStatus } from '../../api/progressApi';
 import { ProfileBanner } from '../settings/ProfileBanner';
 import { useAuth } from '../../auth/useAuth';
 import { useProfile } from '../../profile/useProfile';
@@ -44,6 +44,63 @@ export interface TrackedServiceItem {
   subcategory: ServiceSubcategory;
   status: 'in_progress' | 'completed';
   updatedAt: string | null;
+  // Set when the card was taken into work from a scenario.
+  flow?: StepFlow | null;
+}
+
+// One colour per scenario, so cards of different scenarios are easy to tell apart.
+export const FLOW_COLORS = [
+  'bg-amber-400',
+  'bg-sky-400',
+  'bg-rose-400',
+  'bg-violet-400',
+  'bg-lime-500',
+  'bg-orange-400',
+] as const;
+
+// Same colours as text (the "!" wins over the card's own icon colour).
+export const FLOW_TEXT_COLORS = [
+  'text-amber-400!',
+  'text-sky-400!',
+  'text-rose-400!',
+  'text-violet-400!',
+  'text-lime-500!',
+  'text-orange-400!',
+] as const;
+
+export interface FlowInfo {
+  title: string;
+  description: string;
+  colorIndex: number;
+}
+
+// Newest first. Cards of one scenario stay together (the scenario sits where it was
+// taken into work) and run from step 1 to the last step, top to bottom.
+export function sortTrackedItems(
+  items: readonly TrackedServiceItem[],
+): TrackedServiceItem[] {
+  const timeOf = (item: TrackedServiceItem) =>
+    item.updatedAt ? Date.parse(item.updatedAt) || 0 : 0;
+
+  const flowTime = new Map<string, number>();
+  for (const item of items) {
+    if (!item.flow) continue;
+    const known = flowTime.get(item.flow.key);
+    const time = timeOf(item);
+    // The newest card marks the scenario: a card that joined later does not hide it.
+    if (known === undefined || time > known) flowTime.set(item.flow.key, time);
+  }
+  const groupTime = (item: TrackedServiceItem) =>
+    item.flow ? (flowTime.get(item.flow.key) ?? 0) : timeOf(item);
+
+  return [...items].sort((a, b) => {
+    if (a.flow && b.flow && a.flow.key === b.flow.key) {
+      return a.flow.order - b.flow.order;
+    }
+    const difference = groupTime(b) - groupTime(a);
+    if (difference !== 0) return difference;
+    return (a.flow?.key ?? '').localeCompare(b.flow?.key ?? '');
+  });
 }
 
 const SIDEBAR_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -66,6 +123,8 @@ function formatStepDate(value: string | null, locale: string): string | null {
 
 export interface ProgressSidebarProps {
   items: readonly TrackedServiceItem[];
+  // Scenario names and colours, by scenario key.
+  flowInfo?: ReadonlyMap<string, FlowInfo>;
   selectedNodeId: string | null;
   onSelectItem: (item: TrackedServiceItem) => void;
   onChangeStepStatus: (stepId: string, nextStatus: UserStepStatus) => void;
@@ -75,6 +134,7 @@ export interface ProgressSidebarProps {
 
 export function ProgressSidebar({
   items,
+  flowInfo,
   selectedNodeId,
   onSelectItem,
   onChangeStepStatus,
@@ -100,9 +160,7 @@ export function ProgressSidebar({
   );
 
   const groups = useMemo(() => {
-    // Newest first; services without a date go last.
-    const sorted = [...items]
-      .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
+    const sorted = sortTrackedItems(items)
       // A service can sit in two categories. It is one service with one progress,
       // so the list shows it once (otherwise both cards look selected).
       .filter(
@@ -151,7 +209,7 @@ export function ProgressSidebar({
             className={`group relative flex w-full flex-col rounded-2xl border transition-all duration-150 has-[[data-card-main]:focus-visible]:border-[var(--edge-active)] ${cardClass}`}
           >
             <div className="flex items-stretch">
-            <div className="flex shrink-0 items-start py-3 pl-3">
+            <div className="flex shrink-0 flex-col items-center gap-1 py-3 pl-3">
               <button
                 type="button"
                 onClick={() =>
@@ -185,6 +243,19 @@ export function ProgressSidebar({
                   aria-hidden="true"
                 />
               </button>
+              {item.flow && (
+                <span
+                  title={t('progress.flowStep', {
+                    order: item.flow.order,
+                    total: item.flow.total,
+                  })}
+                  className={`text-[10.5px] font-semibold tabular-nums ${
+                    isCompleted ? 'text-surface/70' : 'text-foreground/50'
+                  }`}
+                >
+                  {item.flow.order}/{item.flow.total}
+                </span>
+              )}
             </div>
 
             <button
@@ -207,7 +278,31 @@ export function ProgressSidebar({
               >
                 {item.service.title}
               </span>
-              {!isSubcategoryRedundant(item.service.title, item.subcategory.title) && (
+              {item.flow ? (
+                // Scenario cards show the scenario instead of the category.
+                flowInfo?.get(item.flow.key)?.title && (
+                  <span
+                    className={`mt-1 flex items-center gap-1.5 text-[10.5px] font-medium ${
+                      isCompleted ? 'text-surface/70' : 'text-foreground/55'
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                        FLOW_COLORS[
+                          (flowInfo?.get(item.flow.key)?.colorIndex ?? 0) %
+                            FLOW_COLORS.length
+                        ]
+                      }`}
+                    />
+                    <span className="min-w-0 truncate">
+                      {flowInfo?.get(item.flow.key)?.title}
+                    </span>
+                  </span>
+                )
+              ) : null}
+              {!item.flow &&
+                !isSubcategoryRedundant(item.service.title, item.subcategory.title) && (
                 <span
                   className={`mt-1 truncate text-[10.5px] font-medium ${
                     isCompleted

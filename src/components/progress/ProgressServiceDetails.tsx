@@ -21,6 +21,8 @@ import {
   getDocumentParents,
   getDocumentStates,
   getGroupLeaves,
+  getMutedItems,
+  getTickableLeaves,
   getRequiredProgress,
   getTickStates,
   splitCondition,
@@ -110,9 +112,13 @@ export function ProgressServiceDetails({
     (index) => checkedDocumentKeys.has(`${node.id}:${index}`),
   );
   // What the boxes show (plain tree rules). The counter uses the "is it satisfied" states above.
-  const tickStates = getTickStates(documentChildren, (index) =>
-    checkedDocumentKeys.has(`${node.id}:${index}`),
+  const tickStates = getTickStates(
+    documentChildren,
+    (index) => checkedDocumentKeys.has(`${node.id}:${index}`),
+    (index) => documentShapes[index]!.anyOf,
   );
+  // Alternatives of an "one of these" group that the user did not pick (shown grey).
+  const mutedItems = getMutedItems(documentShapes, documentChildren, tickStates);
   const documentParents = getDocumentParents(documentChildren);
   const appliedIndexes = new Set(
     documents.flatMap((_, index) =>
@@ -159,30 +165,47 @@ export function ProgressServiceDetails({
     const root = getOptionalRoot(index);
     return root === null || doesApply(root) ? [index] : [];
   });
-  const tickedCountedLeaves = countedLeaves.filter((index) =>
-    checkedDocumentKeys.has(`${node.id}:${index}`),
-  ).length;
-  const areAllTicked =
-    countedLeaves.length > 0 && tickedCountedLeaves === countedLeaves.length;
-  const areSomeTicked = tickedCountedLeaves > 0 && !areAllTicked;
-  // A click on a group ticks all its sub-items; if they are all ticked already, it unticks them.
-  // Items inside a "one of these is enough" group are alternatives, so they act together:
-  // a click ticks (or clears) the whole group. This also works upwards: if that group is itself
-  // inside another "one of these" group, the outer group is ticked (or cleared) as a whole.
-  const handleDocumentChange = (index: number) => {
-    let unit = index;
+  const isLeafTicked = (index: number) =>
+    checkedDocumentKeys.has(`${node.id}:${index}`);
+  // The alternatives of a "one of these is enough" group are not ticked by "tick all":
+  // the user picks one of them. (Unticking all clears them too.)
+  const isInsideAnyOf = (index: number): boolean => {
     for (
-      let parent = documentParents[unit];
-      parent !== null && parent !== undefined && documentShapes[parent]!.anyOf;
-      parent = documentParents[unit]
+      let parent = documentParents[index];
+      parent !== null && parent !== undefined;
+      parent = documentParents[parent]
     ) {
-      unit = parent;
+      if (documentShapes[parent]!.anyOf) return true;
     }
-
+    return false;
+  };
+  const tickableCountedLeaves = countedLeaves.filter(
+    (index) => !isInsideAnyOf(index),
+  );
+  const areAllTicked =
+    tickableCountedLeaves.length > 0 && tickableCountedLeaves.every(isLeafTicked);
+  const areSomeTicked = !areAllTicked && countedLeaves.some(isLeafTicked);
+  // A click on a group ticks its sub-items, or unticks them if they are all ticked.
+  // A "one of these is enough" group is the exception: only the alternative the user
+  // really ticks is saved, so such a group is ticked by its alternatives and a click on
+  // it can only clear them. The alternatives that were not chosen are shown muted.
+  const handleDocumentChange = (index: number) => {
     const isLeaf = documentChildren[index]!.length === 0;
-    const leaves =
-      unit === index && isLeaf ? [index] : getGroupLeaves(documentChildren, unit);
-    onToggleDocuments(node.id, leaves, tickStates[index] !== 'done');
+    if (isLeaf) {
+      onToggleDocuments(node.id, [index], !isLeafTicked(index));
+      return;
+    }
+    const allLeaves = getGroupLeaves(documentChildren, index);
+    if (documentShapes[index]!.anyOf) {
+      if (tickStates[index] !== 'open') onToggleDocuments(node.id, allLeaves, false);
+      return;
+    }
+    const tickable = getTickableLeaves(documentShapes, documentChildren, index);
+    if (tickStates[index] === 'done' || tickable.every(isLeafTicked)) {
+      onToggleDocuments(node.id, allLeaves, false);
+    } else {
+      onToggleDocuments(node.id, tickable, true);
+    }
   };
   const Icon = node.icon;
   const fetchedAtLabel = formatDate(node.fetchedAt, i18n.language);
@@ -491,7 +514,7 @@ export function ProgressServiceDetails({
                 )}
               </div>
             )}
-            {countedLeaves.length > 1 && (
+            {tickableCountedLeaves.length > 1 && (
               <label className="mb-1 flex w-fit cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1 text-xs font-semibold text-teal-ink hover:bg-surface/70 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-ink">
                 <input
                   type="checkbox"
@@ -500,7 +523,9 @@ export function ProgressServiceDetails({
                     if (element) element.indeterminate = areSomeTicked;
                   }}
                   onChange={() =>
-                    onToggleDocuments(node.id, countedLeaves, !areAllTicked)
+                    areAllTicked
+                      ? onToggleDocuments(node.id, countedLeaves, false)
+                      : onToggleDocuments(node.id, tickableCountedLeaves, true)
                   }
                   className="h-4 w-4 shrink-0 cursor-pointer accent-teal-ink"
                 />
@@ -532,6 +557,9 @@ export function ProgressServiceDetails({
                   );
                 }
                 const isGroup = documentChildren[index]!.length > 0;
+                const isMuted = mutedItems[index]!;
+                // An "one of these" group has no box of its own to tick: pick an alternative.
+                const isPickOnly = isGroup && shape.anyOf && state === 'open';
                 const { condition, rest } = splitCondition(doc, shape.optional);
                 // Situational documents the user has not confirmed are folded away (see the
                 // questionnaire above); "show" opens them again, with a mark and no commitment.
@@ -545,7 +573,7 @@ export function ProgressServiceDetails({
                     style={{ marginLeft: `${shape.level * 1.25}rem` }}
                   >
                     <label
-                      className={`flex items-start gap-2.5 rounded-lg px-1 py-1.5 text-sm leading-relaxed text-foreground/80 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-ink cursor-pointer hover:bg-surface/70 ${isGroup ? 'font-medium' : 'font-normal'}`}
+                      className={`flex items-start gap-2.5 rounded-lg px-1 py-1.5 text-sm leading-relaxed text-foreground/80 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-ink cursor-pointer hover:bg-surface/70 ${isGroup ? 'font-medium' : 'font-normal'} ${isMuted ? 'opacity-45' : ''}`}
                     >
                       <input
                         type="checkbox"
@@ -554,7 +582,8 @@ export function ProgressServiceDetails({
                           if (element) element.indeterminate = state === 'partial';
                         }}
                         onChange={() => handleDocumentChange(index)}
-                        className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-teal-ink"
+                        disabled={isPickOnly}
+                        className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-teal-ink disabled:cursor-default"
                       />
                       <span className="min-w-0">
                         {shape.optional && !isRootApplied && (
