@@ -415,7 +415,7 @@
       "about": "Über das Projekt",
       "login": "Anmelden",
       "register": "Registrieren",
-      "startFree": "Kostenlos starten",
+      "startFree": "Jetzt entdecken",
       "openMenu": "Menü öffnen",
       "closeMenu": "Menü schließen"
     },
@@ -424,7 +424,7 @@
       "badge": "Bürokratie einfach erklärt",
       "title": "Dein digitaler Begleiter für Integration und Leben in Deutschland",
       "description": "Vergiss die endlose Suche auf Dutzenden Websites. DKompass hilft dir, die deutsche Bürokratie zu verstehen, die passenden Leistungen zu finden und zu wissen, was als Nächstes ansteht. Alles Wichtige an einem Ort – einfach und verständlich.",
-      "primaryCta": "Kostenlos starten",
+      "primaryCta": "Jetzt entdecken",
       "secondaryCta": "So funktioniert es",
       "chips": {
         "graph": "Dienstegraf",
@@ -596,7 +596,7 @@
     "cta": {
       "title": "In Deutschland ankommen ist einfacher, als es wirkt.",
       "description": "Starte mit dem, was gerade für dich wichtig ist. DKompass hilft dir, passende Leistungen zu finden, Unterlagen besser zu verstehen und den nächsten Schritt im Blick zu behalten.",
-      "button": "Kostenlos starten"
+      "button": "Jetzt entdecken"
     },
     "news": {
       "eyebrow": "Updates",
