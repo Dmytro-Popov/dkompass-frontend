@@ -173,6 +173,7 @@ const HOW_IT_WORKS_STEPS: readonly HowItWorksStepItem[] = [
 
 interface ExampleItem {
   key: 'wohnsitz' | 'grundsicherung' | 'rundfunk';
+  imageSrc: string;
   badgeClass: string;
   cardBgClass: string;
   pillHoverClass: string;
@@ -184,6 +185,7 @@ interface ExampleItem {
 const EXAMPLE_ITEMS: readonly ExampleItem[] = [
   {
     key: 'wohnsitz',
+    imageSrc: '/landing/example-wohnsitz.webp',
     badgeClass: 'bg-surface/90 text-teal-ink border-teal-ink/20',
     cardBgClass: 'bg-mint-soft',
     pillHoverClass: 'hover:bg-mint-soft/50',
@@ -193,14 +195,21 @@ const EXAMPLE_ITEMS: readonly ExampleItem[] = [
   },
   {
     key: 'grundsicherung',
+    imageSrc: '/landing/example-grundsicherung.webp',
     badgeClass: 'bg-surface/90 text-emerald-ink border-teal-ink/20',
     cardBgClass: 'bg-amber-soft/75',
     pillHoverClass: 'hover:bg-amber-soft/40',
     mainService: 'Grundsicherungsgeld beantragen',
-    relatedServices: [],
+    relatedServices: [
+      'Einstiegsgeld beantragen',
+      'Gründungszuschuss beantragen',
+      'Führungszeugnis beantragen',
+      'Sozialversicherungsausweis neu beantragen',
+    ],
   },
   {
     key: 'rundfunk',
+    imageSrc: '/landing/example-rundfunk.webp',
     badgeClass: 'bg-surface/90 text-emerald-ink border-teal-ink/20',
     cardBgClass: 'bg-sky-pill/60',
     pillHoverClass: 'hover:bg-sky-pill/35',
@@ -217,6 +226,7 @@ interface WhyCardItem {
   key: 'graph' | 'ai' | 'favorites' | 'language';
   number: '01' | '02' | '03' | '04';
   icon: typeof GitBranch;
+  imageSrc: string;
   isDark: boolean;
   surfaceClass: string;
   filletTextClass: string;
@@ -229,6 +239,7 @@ const WHY_CARDS: readonly WhyCardItem[] = [
     key: 'graph',
     number: '01',
     icon: GitBranch,
+    imageSrc: '/landing/why-graph.webp',
     isDark: true,
     surfaceClass: 'bg-emerald-ink',
     filletTextClass: 'text-emerald-ink',
@@ -239,6 +250,7 @@ const WHY_CARDS: readonly WhyCardItem[] = [
     key: 'ai',
     number: '02',
     icon: Sparkles,
+    imageSrc: '/landing/why-ai.webp',
     isDark: true,
     surfaceClass: 'bg-teal-ink',
     filletTextClass: 'text-teal-ink',
@@ -249,6 +261,7 @@ const WHY_CARDS: readonly WhyCardItem[] = [
     key: 'favorites',
     number: '03',
     icon: Bookmark,
+    imageSrc: '/landing/why-favorites.webp',
     isDark: false,
     surfaceClass: 'bg-background',
     filletTextClass: 'text-background',
@@ -259,6 +272,7 @@ const WHY_CARDS: readonly WhyCardItem[] = [
     key: 'language',
     number: '04',
     icon: Globe,
+    imageSrc: '/landing/why-language.webp',
     isDark: false,
     surfaceClass: 'bg-mint-soft',
     filletTextClass: 'text-mint-soft',
@@ -544,22 +558,16 @@ function ExampleSlideBody({
           <p className="text-xs font-bold uppercase tracking-wider text-foreground/70">
             {t('landing.examples.relatedServicesLabel')}
           </p>
-          {example.relatedServices.length > 0 ? (
-            <div className="mt-1.5 flex flex-wrap gap-2">
-              {example.relatedServices.map((serviceName) => (
-                <span
-                  key={serviceName}
-                  className="inline-flex max-w-full items-center rounded-xl border border-teal-ink/15 bg-surface/85 px-3 py-1.5 text-xs font-semibold text-emerald-ink"
-                >
-                  {serviceName}
-                </span>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-1.5 rounded-xl border border-dashed border-teal-ink/25 bg-surface/85 px-3 py-2 text-xs font-medium text-foreground/80">
-              {t('landing.examples.grundsicherung.relatedPlaceholder')}
-            </p>
-          )}
+          <div className="mt-1.5 flex flex-wrap gap-2">
+            {example.relatedServices.map((serviceName) => (
+              <span
+                key={serviceName}
+                className="inline-flex max-w-full items-center rounded-xl border border-teal-ink/15 bg-surface/85 px-3 py-1.5 text-xs font-semibold text-emerald-ink"
+              >
+                {serviceName}
+              </span>
+            ))}
+          </div>
         </div>
 
         {example.noteKey && (
@@ -573,17 +581,20 @@ function ExampleSlideBody({
 
   const rightContent = (
     <div
-      className={`rounded-2xl border border-teal-ink/15 bg-surface p-3 shadow-[0_12px_30px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] sm:p-4 ${
+      className={`rounded-2xl border border-teal-ink/15 bg-surface p-2 shadow-[0_12px_30px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] sm:p-3 ${
         isSizer ? '' : 'landing-visual-float-down'
       }`}
     >
-      <div className="flex aspect-[16/10] w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-teal-ink/25 bg-background-soft p-6 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-ink/15 bg-surface text-teal-ink">
-          <GitBranch size={22} aria-hidden="true" />
-        </div>
-        <p className="mt-3 max-w-md text-xs font-bold text-emerald-ink sm:text-sm">
-          {t(`landing.examples.${example.key}.placeholderTitle`)}
-        </p>
+      <div className="aspect-[16/10] w-full overflow-hidden rounded-xl border border-teal-ink/10 bg-background-soft">
+        {!isSizer && (
+          <img
+            src={example.imageSrc}
+            alt={t(`landing.examples.${example.key}.title`)}
+            loading="lazy"
+            draggable={false}
+            className="h-full w-full object-contain select-none"
+          />
+        )}
       </div>
     </div>
   );
@@ -618,28 +629,24 @@ function ExampleSlideBody({
 
 interface MobileScreenItem {
   key: 'map' | 'details' | 'profile';
-  icon: typeof Compass;
-  badgeClass: string;
+  imageSrc: string;
   zIndexClass: string;
 }
 
 const MOBILE_SCREENS: readonly MobileScreenItem[] = [
   {
     key: 'map',
-    icon: Compass,
-    badgeClass: 'bg-mint-soft text-teal-ink',
+    imageSrc: '/landing/mobile-map.webp',
     zIndexClass: 'z-30',
   },
   {
     key: 'details',
-    icon: FileText,
-    badgeClass: 'bg-sky-pill/65 text-emerald-ink',
+    imageSrc: '/landing/mobile-details.webp',
     zIndexClass: 'z-20',
   },
   {
     key: 'profile',
-    icon: Layers,
-    badgeClass: 'bg-amber-soft/80 text-emerald-ink',
+    imageSrc: '/landing/mobile-profile.webp',
     zIndexClass: 'z-10',
   },
 ];
@@ -701,63 +708,50 @@ function MobilePhonesShowcase() {
 
         {/* Phone fan-out stage */}
         <div className="relative flex min-h-[290px] items-center justify-center pt-4 pb-10 sm:min-h-[430px] sm:pb-14 md:min-h-[520px] lg:min-h-[600px] xl:min-h-[640px]">
-          {MOBILE_SCREENS.map((screen, index) => {
-            const Icon = screen.icon;
-            return (
-              <motion.div
-                key={screen.key}
-                style={motionStyles[index]}
-                className={`absolute aspect-[9/19] w-[110px] sm:w-44 md:w-56 lg:w-64 xl:w-[276px] ${screen.zIndexClass}`}
+          {MOBILE_SCREENS.map((screen, index) => (
+            <motion.div
+              key={screen.key}
+              style={motionStyles[index]}
+              className={`absolute aspect-[9/19] w-[110px] sm:w-44 md:w-56 lg:w-64 xl:w-[276px] ${screen.zIndexClass}`}
+            >
+              <div
+                className="shadow-ink flex h-full w-full flex-col overflow-hidden rounded-[1.5rem] border-2 border-emerald-ink bg-surface p-1.5 sm:rounded-[2.2rem] sm:p-2 lg:rounded-[2.5rem]"
+                style={{ ['--ink-shadow' as string]: 'var(--emerald-ink)' }}
               >
-                <div
-                  className="shadow-ink flex h-full w-full flex-col overflow-hidden rounded-[1.5rem] border-2 border-emerald-ink bg-surface p-1.5 sm:rounded-[2.2rem] sm:p-2 lg:rounded-[2.5rem]"
-                  style={{ ['--ink-shadow' as string]: 'var(--emerald-ink)' }}
-                >
-                  {/* Top status bar + Dynamic Island */}
-                  <div className="flex items-center justify-between px-2 pt-0.5 pb-1 sm:px-3 sm:pt-1 sm:pb-1.5">
-                    <span className="hidden text-[10px] font-bold text-emerald-ink sm:inline">
-                      9:41
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="mx-auto h-2.5 w-10 rounded-full bg-emerald-ink sm:mx-0 sm:h-3.5 sm:w-14"
-                    />
-                    <span className="hidden items-center gap-1 sm:flex" aria-hidden="true">
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-ink/65" />
-                      <span className="h-1.5 w-3 rounded-full bg-emerald-ink" />
-                    </span>
-                  </div>
-
-                  {/* Screen placeholder body */}
-                  <div className="flex flex-1 flex-col items-center justify-center rounded-[1.1rem] border border-dashed border-teal-ink/25 bg-background-soft p-2 text-center sm:rounded-[1.6rem] sm:p-4">
-                    <span
-                      className={`inline-flex h-8 w-8 items-center justify-center rounded-xl sm:h-11 sm:w-11 sm:rounded-2xl ${screen.badgeClass}`}
-                    >
-                      <Icon size={18} aria-hidden="true" />
-                    </span>
-
-                    <span className="mt-2 hidden rounded-full border border-teal-ink/15 bg-surface px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-teal-ink uppercase sm:inline-flex">
-                      {t('landing.mobileShowcase.placeholderTag')}
-                    </span>
-
-                    <p className="mt-2 text-[10px] leading-tight font-extrabold text-emerald-ink sm:text-xs md:text-sm">
-                      {t(`landing.mobileShowcase.screens.${screen.key}.title`)}
-                    </p>
-
-                    <p className="mt-1 hidden text-[11px] leading-snug text-foreground/70 md:block">
-                      {t(`landing.mobileShowcase.screens.${screen.key}.note`)}
-                    </p>
-                  </div>
-
-                  {/* Bottom home indicator */}
-                  <div
+                {/* Top status bar + Dynamic Island */}
+                <div className="flex items-center justify-between px-2 pt-0.5 pb-1 sm:px-3 sm:pt-1 sm:pb-1.5">
+                  <span className="hidden text-[10px] font-bold text-emerald-ink sm:inline">
+                    9:41
+                  </span>
+                  <span
                     aria-hidden="true"
-                    className="mx-auto mt-1.5 h-1 w-1/3 rounded-full bg-emerald-ink/20"
+                    className="mx-auto h-2.5 w-10 rounded-full bg-emerald-ink sm:mx-0 sm:h-3.5 sm:w-14"
+                  />
+                  <span className="hidden items-center gap-1 sm:flex" aria-hidden="true">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-ink/65" />
+                    <span className="h-1.5 w-3 rounded-full bg-emerald-ink" />
+                  </span>
+                </div>
+
+                {/* Screen body */}
+                <div className="flex-1 overflow-hidden rounded-[1.1rem] border border-teal-ink/10 bg-background-soft sm:rounded-[1.6rem]">
+                  <img
+                    src={screen.imageSrc}
+                    alt={t(`landing.mobileShowcase.screens.${screen.key}.title`)}
+                    loading="lazy"
+                    draggable={false}
+                    className="h-full w-full object-cover object-top select-none"
                   />
                 </div>
-              </motion.div>
-            );
-          })}
+
+                {/* Bottom home indicator */}
+                <div
+                  aria-hidden="true"
+                  className="mx-auto mt-1.5 h-1 w-1/3 rounded-full bg-emerald-ink/20"
+                />
+              </div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>
@@ -1160,7 +1154,7 @@ function WhyFolderPanelContent({
 
   const rightContent = (
     <div
-      className={`why-visual-card relative flex aspect-[4/3.6] w-full flex-col items-center justify-center overflow-hidden rounded-[1.5rem] p-6 text-center shadow-[0_18px_42px_color-mix(in_srgb,var(--shadow-ink)_20%,transparent)] sm:aspect-[4/3.6] sm:p-8 ${
+      className={`why-visual-card relative flex aspect-[4/3.6] w-full items-center justify-center overflow-hidden rounded-[1.5rem] p-4 shadow-[0_18px_42px_color-mix(in_srgb,var(--shadow-ink)_20%,transparent)] sm:aspect-[4/3.6] sm:p-5 ${
         isSizer ? '' : 'landing-visual-float'
       } ${card.visualCardClass}`}
     >
@@ -1173,79 +1167,40 @@ function WhyFolderPanelContent({
           <>
             <span className="absolute -top-8 -right-8 h-36 w-36 rounded-full bg-mint-soft blur-2xl" />
             <span className="absolute -bottom-10 left-4 h-28 w-44 rounded-full bg-background/35 blur-2xl" />
-            <div className="absolute inset-x-10 top-6 flex flex-col items-center gap-2.5 opacity-25">
-              <span className="h-9 w-3/4 rounded-full bg-emerald-ink" />
-              <span className="h-9 w-5/6 rounded-full bg-teal-ink" />
-              <span className="h-9 w-2/3 rounded-full bg-background" />
-            </div>
           </>
         )}
         {card.key === 'ai' && (
           <>
             <span className="absolute -top-6 left-6 h-32 w-32 rounded-full bg-sky-pill/55 blur-2xl" />
             <span className="absolute right-4 -bottom-8 h-36 w-36 rounded-full bg-mint-soft blur-2xl" />
-            <div className="absolute inset-x-8 top-6 flex flex-col gap-2 opacity-20">
-              <span className="h-7 w-2/3 self-start rounded-2xl bg-teal-ink" />
-              <span className="h-7 w-3/4 self-end rounded-2xl bg-emerald-ink" />
-            </div>
           </>
         )}
         {card.key === 'favorites' && (
           <>
             <span className="absolute -top-10 -right-6 h-40 w-40 rounded-full bg-teal-ink/45 blur-2xl" />
             <span className="absolute -bottom-8 -left-6 h-36 w-36 rounded-full bg-background/18 blur-2xl" />
-            <div className="absolute inset-x-8 bottom-6 flex items-end justify-center gap-2.5 opacity-25">
-              <span className="h-24 w-8 rounded-full bg-background" />
-              <span className="h-16 w-8 rounded-full bg-mint-soft" />
-              <span className="h-28 w-8 rounded-full bg-sky-pill" />
-              <span className="h-20 w-8 rounded-full bg-peach" />
-            </div>
           </>
         )}
         {card.key === 'language' && (
           <>
             <span className="absolute -top-8 left-1/3 h-36 w-36 rounded-full bg-teal-ink/50 blur-2xl" />
             <span className="absolute -right-8 -bottom-8 h-36 w-36 rounded-full bg-mint-soft/20 blur-2xl" />
-            <div className="absolute top-6 right-6 left-6 grid grid-cols-2 gap-2.5 opacity-20">
-              <span className="h-8 rounded-full bg-mint-soft" />
-              <span className="h-8 rounded-full bg-sky-pill" />
-              <span className="h-8 rounded-full bg-amber-soft" />
-              <span className="h-8 rounded-full bg-peach" />
-            </div>
           </>
         )}
       </div>
 
-      {/* Foreground visual slot */}
-      <div className="relative z-10 flex flex-col items-center">
-        <span
-          className={`inline-flex h-14 w-14 items-center justify-center rounded-2xl border shadow-sm ${
-            card.isDark
-              ? 'border-teal-ink/15 bg-mint-soft text-teal-ink'
-              : 'border-surface/15 bg-teal-ink text-mint-soft'
-          }`}
-        >
-          <Icon size={26} aria-hidden="true" />
-        </span>
-
-        <p
-          className={`mt-4 text-sm font-extrabold tracking-tight ${
-            card.isDark ? 'text-emerald-ink' : 'text-surface'
-          }`}
-        >
-          {t(`landing.why.cards.${card.key}.title`)}
-        </p>
-
-        <span
-          className={`mt-3 inline-flex rounded-xl border border-dashed px-3 py-1.5 text-[11px] font-semibold ${
-            card.isDark
-              ? 'border-teal-ink/25 bg-surface/85 text-foreground/70'
-              : 'border-surface/25 bg-teal-ink/55 text-surface/80'
-          }`}
-        >
-          {t('landing.why.visualSlotLabel')}
-        </span>
-      </div>
+      {/* Foreground visual screenshot */}
+      {!isSizer && (
+        <div className="relative z-10 flex h-full w-full items-center justify-center">
+          <img
+            src={card.imageSrc}
+            alt={t(`landing.why.cards.${card.key}.title`)}
+            loading="lazy"
+            draggable={false}
+            className="max-h-full max-w-full rounded-xl border border-teal-ink/15 bg-surface object-contain shadow-[0_12px_28px_color-mix(in_srgb,var(--shadow-ink)_22%,transparent)] select-none"
+          />
+        </div>
+      )}
     </div>
   );
 
@@ -1737,7 +1692,7 @@ export function LandingPage() {
                   <span className="w-10" aria-hidden="true" />
                 </div>
                 <img
-                  src="/landing/map_page.png"
+                  src="/landing/app-desktop.webp"
                   alt={t('landing.showcase.windowLabel')}
                   loading="lazy"
                   className="block h-auto w-full object-cover"
@@ -1748,7 +1703,7 @@ export function LandingPage() {
             {/* Desktop (lg+): ScrollExpand theater stage */}
             <div className="mt-6 hidden lg:block">
               <ScrollExpand
-                src="/landing/map_page.png"
+                src="/landing/app-desktop.webp"
                 alt={t('landing.showcase.windowLabel')}
                 imageFit="contain"
                 title={t('landing.showcase.expandTitle')}
