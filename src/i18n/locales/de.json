@@ -750,5 +750,11 @@
       "title": "Brauchen Sie Hilfe?",
       "action": "Ich helfe Ihnen, die passende Leistung zu finden."
     }
+  },
+  "notFound": {
+    "title": "Hier ist nichts",
+    "text": "Kompi hat überall gesucht, aber diese Seite nicht gefunden. Vielleicht ist der Link veraltet oder die Adresse enthält einen Tippfehler.",
+    "toMap": "Zur Leistungskarte",
+    "toHome": "Zur Startseite"
   }
 }
