@@ -33,6 +33,8 @@ import {
 import {
   fetchUserProgress,
   ProgressApiError,
+  setDocumentApplies,
+  setDocumentsChecked,
   setStepStatus,
   type ApiStepProgress,
   type UserStepStatus,
@@ -249,6 +251,16 @@ export function Dashboard() {
   const [progressReloadKey, setProgressReloadKey] = useState(0);
   const [progressSaveError, setProgressSaveError] = useState<string | null>(null);
 
+  // Ticked documents: "<service id>:<number of the document>".
+  const [checkedDocumentKeys, setCheckedDocumentKeys] = useState<
+    ReadonlySet<string>
+  >(EMPTY_STEP_SET);
+
+  // Situational documents the user marked "applies to me", same key format.
+  const [appliedDocumentKeys, setAppliedDocumentKeys] = useState<
+    ReadonlySet<string>
+  >(EMPTY_STEP_SET);
+
   const [savedSelection] = useState(readSavedCabinetSelection);
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
     savedSelection.categoryId,
@@ -462,6 +474,8 @@ export function Dashboard() {
           inProgressStepIds: new Set(progress.inProgressSteps),
           updatedAtByStep: updatedMap,
         });
+        setCheckedDocumentKeys(new Set(progress.checkedDocuments));
+        setAppliedDocumentKeys(new Set(progress.appliedDocuments));
         setProgressErrorState(null);
         setProgressSaveError(null);
       })
@@ -911,6 +925,85 @@ export function Dashboard() {
       });
   };
 
+  const handleToggleDocuments = (
+    serviceId: string,
+    indexes: number[],
+    checked: boolean,
+  ) => {
+    if (!isAuthenticated || !token || indexes.length === 0) return;
+
+    const keys = indexes.map((index) => `${serviceId}:${index}`);
+    const before = checkedDocumentKeys;
+
+    // Show the change at once; the server answer is not needed to update the screen.
+    setProgressSaveError(null);
+    setCheckedDocumentKeys((current) => {
+      const next = new Set(current);
+      for (const key of keys) {
+        if (checked) next.add(key);
+        else next.delete(key);
+      }
+      return next;
+    });
+
+    void setDocumentsChecked(token, serviceId, indexes, checked).catch(
+      (error: unknown) => {
+        // The server did not save it: put these boxes back as they were.
+        setCheckedDocumentKeys((current) => {
+          const next = new Set(current);
+          for (const key of keys) {
+            if (before.has(key)) next.add(key);
+            else next.delete(key);
+          }
+          return next;
+        });
+        if (error instanceof ProgressApiError && error.status === 401) {
+          logoutRef.current();
+          setProgressSaveError(i18n.t('auth.errors.sessionExpired'));
+          return;
+        }
+        setProgressSaveError(i18n.t('map.errors.progressSaveFailed'));
+      },
+    );
+  };
+
+  const handleToggleDocumentApplies = (
+    serviceId: string,
+    index: number,
+    applies: boolean,
+  ) => {
+    if (!isAuthenticated || !token) return;
+
+    const key = `${serviceId}:${index}`;
+    const before = appliedDocumentKeys.has(key);
+
+    setProgressSaveError(null);
+    setAppliedDocumentKeys((current) => {
+      const next = new Set(current);
+      if (applies) next.add(key);
+      else next.delete(key);
+      return next;
+    });
+
+    void setDocumentApplies(token, serviceId, index, applies).catch(
+      (error: unknown) => {
+        // The server did not save it: put the button back as it was.
+        setAppliedDocumentKeys((current) => {
+          const next = new Set(current);
+          if (before) next.add(key);
+          else next.delete(key);
+          return next;
+        });
+        if (error instanceof ProgressApiError && error.status === 401) {
+          logoutRef.current();
+          setProgressSaveError(i18n.t('auth.errors.sessionExpired'));
+          return;
+        }
+        setProgressSaveError(i18n.t('map.errors.progressSaveFailed'));
+      },
+    );
+  };
+
   const mobileInProgressCount = subcategoryTrackedItems.filter(
     (item) => item.status === 'in_progress',
   ).length;
@@ -1135,6 +1228,10 @@ export function Dashboard() {
                             }}
                             onClose={() => setSelectedNodeId(null)}
                             onChangeStepStatus={handleChangeStatus}
+                            checkedDocumentKeys={checkedDocumentKeys}
+                            onToggleDocuments={handleToggleDocuments}
+                            appliedDocumentKeys={appliedDocumentKeys}
+                            onToggleDocumentApplies={handleToggleDocumentApplies}
                             isTrainerOpen={false}
                             onOpenTrainer={() => handleOpenTrainer(resolvedSelectedNode.id)}
                             onCloseTrainer={() => setTrainerPaneNodeId(null)}
@@ -1755,6 +1852,10 @@ export function Dashboard() {
                     }}
                     onClose={() => setSelectedNodeId(null)}
                     onChangeStepStatus={handleChangeStatus}
+                    checkedDocumentKeys={checkedDocumentKeys}
+                    onToggleDocuments={handleToggleDocuments}
+                    appliedDocumentKeys={appliedDocumentKeys}
+                    onToggleDocumentApplies={handleToggleDocumentApplies}
                     isTrainerOpen={isMobileTrainerOpen}
                     onOpenTrainer={() => handleOpenTrainer(resolvedSelectedNode.id)}
                     onCloseTrainer={() => setMobileTrainerNodeId(null)}

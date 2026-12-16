@@ -391,6 +391,21 @@
       "backToList": "Zurück zur Übersicht",
       "resizePanels": "Bereichsbreite anpassen (Doppelklick zum Zurücksetzen)",
       "resizeHeight": "Fensterhöhe anpassen (Doppelklick zum Zurücksetzen)"
+    },
+    "documents": {
+      "anyOf": "(eines davon genügt)",
+      "optional": "Nur falls zutreffend",
+      "questionTitle": "Was trifft auf Sie zu?",
+      "questionHint": "Haken Sie an, was zutrifft — diese Unterlagen kommen dann in Ihre Liste.",
+      "questionDone": "Fertig",
+      "questionSummary": "Situationsabhängige Unterlagen: {{count}} gewählt",
+      "questionNone": "Situationsabhängige Unterlagen: keine gewählt",
+      "questionChange": "Ändern",
+      "hiddenLine": "Ausgeblendete situationsabhängige Unterlagen: {{count}}.",
+      "hiddenShow": "Anzeigen",
+      "hiddenHide": "Ausblenden",
+      "tickAll": "Alle abhaken",
+      "untickAll": "Alle Haken entfernen"
     }
   },
   "landing": {

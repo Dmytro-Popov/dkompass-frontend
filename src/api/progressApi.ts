@@ -10,6 +10,10 @@ export interface ApiUserProgress {
   completedSteps: string[];
   inProgressSteps: string[];
   steps: ApiStepProgress[];
+  // Ticked documents, as "<service id>:<number of the document>".
+  checkedDocuments: string[];
+  // Situational documents the user confirmed apply to them, same key format.
+  appliedDocuments: string[];
   lastSituationKey: string | null;
   lastCategoryKey: string | null;
   updatedAt: string | null;
@@ -44,6 +48,12 @@ function normalizeProgressResponse(
     completedSteps,
     inProgressSteps,
     steps,
+    checkedDocuments: Array.isArray(raw?.checkedDocuments)
+      ? raw.checkedDocuments
+      : [],
+    appliedDocuments: Array.isArray(raw?.appliedDocuments)
+      ? raw.appliedDocuments
+      : [],
     lastSituationKey: raw?.lastSituationKey ?? null,
     lastCategoryKey: raw?.lastCategoryKey ?? null,
     updatedAt: raw?.updatedAt ?? null,
@@ -107,6 +117,32 @@ export function setStepStatus(
       body: JSON.stringify({ status }),
     },
   );
+}
+
+// Ticks or unticks several documents at once (a click on a group ticks its sub-items).
+export function setDocumentsChecked(
+  token: string,
+  pvogId: string,
+  indexes: number[],
+  checked: boolean,
+): Promise<ApiUserProgress> {
+  return requestProgress(token, '/api/progress/documents', {
+    method: 'PATCH',
+    body: JSON.stringify({ pvogId, indexes, checked }),
+  });
+}
+
+// "This situational document applies to me" on or off.
+export function setDocumentApplies(
+  token: string,
+  pvogId: string,
+  index: number,
+  applies: boolean,
+): Promise<ApiUserProgress> {
+  return requestProgress(token, '/api/progress/documents/applies', {
+    method: 'PATCH',
+    body: JSON.stringify({ pvogId, index, applies }),
+  });
 }
 
 export function setStepCompleted(

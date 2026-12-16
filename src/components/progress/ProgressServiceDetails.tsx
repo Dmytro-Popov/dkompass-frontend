@@ -5,16 +5,27 @@ import {
   Check,
   ExternalLink,
   FileText,
+  Info,
   Network,
   Play,
   RotateCcw,
   Sparkles,
   X,
 } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { TrainerChat } from '../trainer/TrainerChat';
+import {
+  getDocumentChildren,
+  getDocumentParents,
+  getDocumentStates,
+  getGroupLeaves,
+  getRequiredProgress,
+  getTickStates,
+  splitCondition,
+  type DocumentShape,
+} from './documentTree';
 import type { UserStepStatus } from '../../api/progressApi';
 import type { ServiceNode, ServiceStatus } from '../service-navigator/serviceData';
 import {
@@ -46,6 +57,13 @@ export interface ProgressServiceDetailsProps {
   onRetryDetails: () => void;
   onClose: () => void;
   onChangeStepStatus: (stepId: string, nextStatus: UserStepStatus) => void;
+  // Keys look like "<service id>:<document index>".
+  checkedDocumentKeys: ReadonlySet<string>;
+  // Ticks or unticks several documents at once (a group ticks its sub-items).
+  onToggleDocuments: (serviceId: string, indexes: number[], checked: boolean) => void;
+  // Situational documents the user confirmed "applies to me" (same key format).
+  appliedDocumentKeys: ReadonlySet<string>;
+  onToggleDocumentApplies: (serviceId: string, index: number, applies: boolean) => void;
   isTrainerOpen: boolean;
   onOpenTrainer: () => void;
   onCloseTrainer: () => void;
@@ -61,6 +79,10 @@ export function ProgressServiceDetails({
   onRetryDetails,
   onClose,
   onChangeStepStatus,
+  checkedDocumentKeys,
+  onToggleDocuments,
+  appliedDocumentKeys,
+  onToggleDocumentApplies,
   isTrainerOpen,
   onOpenTrainer,
   onCloseTrainer,
@@ -68,7 +90,100 @@ export function ProgressServiceDetails({
   const { t, i18n } = useTranslation();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const dragControls = useDragControls();
+  const [questionOverrides, setQuestionOverrides] = useState<
+    Record<string, boolean>
+  >({});
+  const [shownHiddenFor, setShownHiddenFor] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
   const documents = getServiceDocuments(node);
+  const documentShapes: DocumentShape[] = documents.map((_, index) => ({
+    level: node.documentLevels?.[index] ?? 0,
+    anyOf: node.documentAnyOf?.[index] ?? false,
+    optional: node.documentOptional?.[index] ?? false,
+    note: node.documentNotes?.[index] ?? false,
+  }));
+  const documentChildren = getDocumentChildren(documentShapes);
+  const documentStates = getDocumentStates(
+    documentShapes,
+    documentChildren,
+    (index) => checkedDocumentKeys.has(`${node.id}:${index}`),
+  );
+  // What the boxes show (plain tree rules). The counter uses the "is it satisfied" states above.
+  const tickStates = getTickStates(documentChildren, (index) =>
+    checkedDocumentKeys.has(`${node.id}:${index}`),
+  );
+  const documentParents = getDocumentParents(documentChildren);
+  const appliedIndexes = new Set(
+    documents.flatMap((_, index) =>
+      appliedDocumentKeys.has(`${node.id}:${index}`) ? [index] : [],
+    ),
+  );
+  const documentProgress = getRequiredProgress(
+    documentShapes,
+    documentChildren,
+    documentStates,
+    appliedIndexes,
+  );
+  // The outermost optional item that contains this one (or the item itself), if any.
+  // The inner items belong to it: the user answers once, for the whole situation.
+  const getOptionalRoot = (index: number): number | null => {
+    let root = documentShapes[index]!.optional ? index : null;
+    for (
+      let parent = documentParents[index];
+      parent !== null && parent !== undefined;
+      parent = documentParents[parent]
+    ) {
+      if (documentShapes[parent]!.optional) root = parent;
+    }
+    return root;
+  };
+  // "Applies to me": confirmed in the questionnaire, or the user ticked something inside.
+  const hasTicksInside = (index: number) => documentStates[index] !== 'open';
+  const doesApply = (index: number) =>
+    appliedIndexes.has(index) || hasTicksInside(index);
+  const situationRoots = documentShapes.flatMap((shape, index) =>
+    shape.optional && !shape.note && getOptionalRoot(index) === index ? [index] : [],
+  );
+  const appliedSituationCount = situationRoots.filter(doesApply).length;
+  const hiddenSituationCount = situationRoots.length - appliedSituationCount;
+  // The questionnaire is open while nothing is chosen yet; after that it is folded,
+  // until the user opens it. Only this screen remembers it, nothing is saved.
+  const isQuestionOpen =
+    questionOverrides[node.id] ?? appliedSituationCount === 0;
+  const areHiddenShown = shownHiddenFor.has(node.id);
+  // "Tick all" works on the real documents (the lowest level) that count for this user now:
+  // no remarks and no situational documents that are folded away.
+  const countedLeaves = documents.flatMap((_, index) => {
+    if (documentShapes[index]!.note || documentChildren[index]!.length > 0) return [];
+    const root = getOptionalRoot(index);
+    return root === null || doesApply(root) ? [index] : [];
+  });
+  const tickedCountedLeaves = countedLeaves.filter((index) =>
+    checkedDocumentKeys.has(`${node.id}:${index}`),
+  ).length;
+  const areAllTicked =
+    countedLeaves.length > 0 && tickedCountedLeaves === countedLeaves.length;
+  const areSomeTicked = tickedCountedLeaves > 0 && !areAllTicked;
+  // A click on a group ticks all its sub-items; if they are all ticked already, it unticks them.
+  // Items inside a "one of these is enough" group are alternatives, so they act together:
+  // a click ticks (or clears) the whole group. This also works upwards: if that group is itself
+  // inside another "one of these" group, the outer group is ticked (or cleared) as a whole.
+  const handleDocumentChange = (index: number) => {
+    let unit = index;
+    for (
+      let parent = documentParents[unit];
+      parent !== null && parent !== undefined && documentShapes[parent]!.anyOf;
+      parent = documentParents[unit]
+    ) {
+      unit = parent;
+    }
+
+    const isLeaf = documentChildren[index]!.length === 0;
+    const leaves =
+      unit === index && isLeaf ? [index] : getGroupLeaves(documentChildren, unit);
+    onToggleDocuments(node.id, leaves, tickStates[index] !== 'done');
+  };
   const Icon = node.icon;
   const fetchedAtLabel = formatDate(node.fetchedAt, i18n.language);
   // Only the mobile sheet shows the chat inside the details. On wide screens
@@ -261,24 +376,238 @@ export function ProgressServiceDetails({
                 />
                 <span>{t('map.details.documents')}</span>
               </h3>
+              {documentProgress.total > 0 && (
               <span className="rounded-full border border-teal-ink/15 bg-surface px-2.5 py-0.5 text-xs font-semibold tabular-nums text-teal-ink">
-                {documents.length}
+                {documentProgress.done} / {documentProgress.total}
               </span>
+              )}
             </div>
-            <ul className="space-y-2.5">
-              {documents.map((doc) => (
-                <li
-                  key={doc}
-                  className="flex items-start gap-2.5 text-sm font-normal leading-relaxed text-foreground/80"
-                >
-                  <span
-                    className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-ink/50"
-                    aria-hidden="true"
-                  />
-                  <span>{doc}</span>
-                </li>
-              ))}
+            {situationRoots.length > 0 && (
+              <div className="mb-3 rounded-xl border border-teal-ink/15 bg-surface p-3">
+                {isQuestionOpen ? (
+                  <>
+                    <p className="text-sm font-semibold text-teal-ink">
+                      {t('progress.documents.questionTitle')}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-snug text-foreground/65">
+                      {t('progress.documents.questionHint')}
+                    </p>
+                    <ul className="mt-2 space-y-0.5">
+                      {situationRoots.map((rootIndex) => {
+                        const { condition, rest } = splitCondition(
+                          documents[rootIndex]!,
+                          true,
+                        );
+                        // A group heading alone ("if needed:") says little, so the documents
+                        // inside the group are listed under it.
+                        const includedDocuments = getGroupLeaves(
+                          documentChildren,
+                          rootIndex,
+                        ).filter((leaf) => leaf !== rootIndex);
+                        const hasTicks = hasTicksInside(rootIndex);
+                        return (
+                          <li key={`${node.id}:q:${rootIndex}`}>
+                            <label
+                              className={`flex items-start gap-2.5 rounded-lg px-1 py-1 text-sm leading-snug text-foreground/80 hover:bg-background-soft/70 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-ink ${hasTicks ? 'cursor-default' : 'cursor-pointer'}`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={doesApply(rootIndex)}
+                                // Something inside is ticked, so it applies: it cannot be switched off.
+                                disabled={hasTicks}
+                                onChange={() => {
+                                  setQuestionOverrides((current) => ({
+                                    ...current,
+                                    [node.id]: true,
+                                  }));
+                                  onToggleDocumentApplies(
+                                    node.id,
+                                    rootIndex,
+                                    !doesApply(rootIndex),
+                                  );
+                                }}
+                                className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-teal-ink disabled:cursor-default"
+                              />
+                              <span className="min-w-0">
+                                <span className="font-medium">
+                                  {condition && (
+                                    <span className="font-semibold">{condition}</span>
+                                  )}
+                                  {rest}
+                                </span>
+                                {includedDocuments.length > 0 && (
+                                  <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-xs font-normal text-foreground/65">
+                                    {includedDocuments.slice(0, 5).map((leaf) => (
+                                      <li key={leaf}>
+                                        {documents[leaf]!.length > 120
+                                          ? `${documents[leaf]!.slice(0, 117).trimEnd()}…`
+                                          : documents[leaf]}
+                                      </li>
+                                    ))}
+                                    {includedDocuments.length > 5 && <li>…</li>}
+                                  </ul>
+                                )}
+                              </span>
+                            </label>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQuestionOverrides((current) => ({
+                          ...current,
+                          [node.id]: false,
+                        }))
+                      }
+                      className="mt-2 cursor-pointer rounded-full border border-teal-ink/30 px-3 py-1 text-xs font-semibold text-teal-ink transition-colors hover:bg-teal-ink/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                    >
+                      {t('progress.documents.questionDone')}
+                    </button>
+                  </>
+                ) : (
+                  <div className="flex items-center justify-between gap-2 text-xs text-foreground/75">
+                    <span>
+                      {appliedSituationCount > 0
+                        ? t('progress.documents.questionSummary', {
+                            count: appliedSituationCount,
+                          })
+                        : t('progress.documents.questionNone')}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQuestionOverrides((current) => ({
+                          ...current,
+                          [node.id]: true,
+                        }))
+                      }
+                      className="shrink-0 cursor-pointer font-semibold text-teal-ink underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                    >
+                      {t('progress.documents.questionChange')}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+            {countedLeaves.length > 1 && (
+              <label className="mb-1 flex w-fit cursor-pointer items-center gap-2.5 rounded-lg px-1 py-1 text-xs font-semibold text-teal-ink hover:bg-surface/70 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-ink">
+                <input
+                  type="checkbox"
+                  checked={areAllTicked}
+                  ref={(element) => {
+                    if (element) element.indeterminate = areSomeTicked;
+                  }}
+                  onChange={() =>
+                    onToggleDocuments(node.id, countedLeaves, !areAllTicked)
+                  }
+                  className="h-4 w-4 shrink-0 cursor-pointer accent-teal-ink"
+                />
+                {areAllTicked
+                  ? t('progress.documents.untickAll')
+                  : t('progress.documents.tickAll')}
+              </label>
+            )}
+            <ul className="space-y-1">
+              {documents.map((doc, index) => {
+                const key = `${node.id}:${index}`;
+                const state = tickStates[index];
+                const isDone = state === 'done';
+                const shape = documentShapes[index]!;
+                // A remark of the office, not a document: shown as information, with no checkbox.
+                if (shape.note) {
+                  return (
+                    <li key={key} style={{ marginLeft: `${shape.level * 1.25}rem` }}>
+                    <p className="flex items-start gap-2 rounded-lg bg-amber-soft/30 px-2 py-1.5 text-xs leading-relaxed text-foreground/70">
+                      <Info
+                        size={14}
+                        {...ICON_STROKE}
+                        aria-hidden="true"
+                        className="mt-0.5 shrink-0 text-teal-ink"
+                      />
+                      <span>{doc}</span>
+                    </p>
+                  </li>
+                  );
+                }
+                const isGroup = documentChildren[index]!.length > 0;
+                const { condition, rest } = splitCondition(doc, shape.optional);
+                // Situational documents the user has not confirmed are folded away (see the
+                // questionnaire above); "show" opens them again, with a mark and no commitment.
+                const rootIndex = getOptionalRoot(index);
+                const isRootApplied = rootIndex === null || doesApply(rootIndex);
+                if (!isRootApplied && !areHiddenShown) return null;
+                return (
+                  <li
+                    key={key}
+                    // Documents listed inside another one ("for example: ...") are indented.
+                    style={{ marginLeft: `${shape.level * 1.25}rem` }}
+                  >
+                    <label
+                      className={`flex items-start gap-2.5 rounded-lg px-1 py-1.5 text-sm leading-relaxed text-foreground/80 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-teal-ink cursor-pointer hover:bg-surface/70 ${isGroup ? 'font-medium' : 'font-normal'}`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isDone}
+                        ref={(element) => {
+                          if (element) element.indeterminate = state === 'partial';
+                        }}
+                        onChange={() => handleDocumentChange(index)}
+                        className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-teal-ink"
+                      />
+                      <span className="min-w-0">
+                        {shape.optional && !isRootApplied && (
+                          <span className="mb-1 block">
+                            <span className="inline-block rounded-full border border-teal-ink/25 bg-amber-soft/50 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-ink">
+                              {t('progress.documents.optional')}
+                            </span>
+                          </span>
+                        )}
+                        <span
+                          className={
+                            isDone ? 'text-foreground/50 line-through' : ''
+                          }
+                        >
+                          {condition && (
+                            <span className="font-semibold">{condition}</span>
+                          )}
+                          {rest}
+                        </span>
+                        {isGroup && shape.anyOf && (
+                          <span className="ml-1.5 text-xs font-semibold text-teal-ink/80">
+                            {t('progress.documents.anyOf')}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
             </ul>
+            {hiddenSituationCount > 0 && (
+              <p className="mt-2 text-xs text-foreground/65">
+                {t('progress.documents.hiddenLine', {
+                  count: hiddenSituationCount,
+                })}{' '}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShownHiddenFor((current) => {
+                      const next = new Set(current);
+                      if (next.has(node.id)) next.delete(node.id);
+                      else next.add(node.id);
+                      return next;
+                    })
+                  }
+                  className="cursor-pointer font-semibold text-teal-ink underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                >
+                  {areHiddenShown
+                    ? t('progress.documents.hiddenHide')
+                    : t('progress.documents.hiddenShow')}
+                </button>
+              </p>
+            )}
           </div>
         )}
 

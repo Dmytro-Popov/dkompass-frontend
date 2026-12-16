@@ -391,6 +391,21 @@
       "backToList": "Back to overview",
       "resizePanels": "Resize panels (double-click to reset)",
       "resizeHeight": "Resize details height (double-click to reset)"
+    },
+    "documents": {
+      "anyOf": "(one of these is enough)",
+      "optional": "Only if it applies to you",
+      "questionTitle": "What applies to you?",
+      "questionHint": "Tick what applies — these documents will be added to your list.",
+      "questionDone": "Done",
+      "questionSummary": "Situational documents: {{count}} chosen",
+      "questionNone": "Situational documents: none chosen",
+      "questionChange": "Change",
+      "hiddenLine": "Situational documents hidden: {{count}}.",
+      "hiddenShow": "Show",
+      "hiddenHide": "Hide",
+      "tickAll": "Tick all",
+      "untickAll": "Untick all"
     }
   },
   "landing": {
