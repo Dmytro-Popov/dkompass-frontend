@@ -301,6 +301,8 @@
     "closeNotice": "Close notice"
   },
   "progress": {
+    "flowStep": "step {{order}} of {{total}}",
+    "flowProgress": "{{done}} of {{total}} done",
     "header": {
       "title": "Dashboard"
     },

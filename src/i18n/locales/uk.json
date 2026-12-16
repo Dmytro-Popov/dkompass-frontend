@@ -301,6 +301,8 @@
     "closeNotice": "Закрити сповіщення"
   },
   "progress": {
+    "flowStep": "крок {{order}} з {{total}}",
+    "flowProgress": "Виконано {{done}} з {{total}}",
     "header": {
       "title": "Мій кабінет"
     },

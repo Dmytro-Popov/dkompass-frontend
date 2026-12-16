@@ -3,8 +3,10 @@
 // saved: its box is worked out from its sub-items.
 //   - a group is ticked when ALL its sub-items are ticked, "partial" when some are
 //   - a click on a group ticks all its sub-items (or unticks them if all are ticked)
-// The counter is a bit smarter: a group marked "one of these is enough" counts as
-// satisfied when any of its sub-items is ticked.
+// A group marked "one of these is enough" is different: only the alternative the user
+// really ticked is saved. The group counts as done as soon as one alternative is
+// ticked, and the other alternatives are shown muted (not chosen, not missing).
+// Clicking such a group never ticks all its alternatives: the user picks one.
 // The same rules are in the backend (api/src/lib/serviceDocuments.ts): keep them equal.
 
 export interface DocumentShape {
@@ -48,7 +50,9 @@ export function getDocumentStates(
       done[index] = isTicked(index);
       anyTicked[index] = done[index]!;
     } else {
-      done[index] = kids.every((kid) => done[kid]);
+      done[index] = docs[index]!.anyOf
+        ? kids.some((kid) => done[kid])
+        : kids.every((kid) => done[kid]);
       anyTicked[index] = kids.some((kid) => anyTicked[kid]);
     }
   }
@@ -119,14 +123,13 @@ export function getGroupLeaves(
   return leaves;
 }
 
-// What the checkbox of an item SHOWS: plain tree rules, no exceptions.
-// A group is ticked only when ALL its sub-items are ticked, and shows a dash when
-// only some are. (getDocumentStates above answers another question: "is this
-// requirement satisfied?", where one item of an "anyOf" group is enough. It is
-// used for the counter "2 / 16".)
+// What the checkbox of an item SHOWS. A group is ticked when ALL its sub-items are
+// ticked, and shows a dash when only some are. An "anyOf" group is ticked as soon as
+// one of its alternatives is (same answer as getDocumentStates).
 export function getTickStates(
   children: readonly number[][],
   isTicked: (index: number) => boolean,
+  isAnyOf: (index: number) => boolean = () => false,
 ): DocumentState[] {
   const all: boolean[] = [];
   const some: boolean[] = [];
@@ -136,13 +139,56 @@ export function getTickStates(
       all[index] = isTicked(index);
       some[index] = all[index]!;
     } else {
-      all[index] = kids.every((kid) => all[kid]);
+      all[index] = isAnyOf(index)
+        ? kids.some((kid) => all[kid])
+        : kids.every((kid) => all[kid]);
       some[index] = kids.some((kid) => some[kid]);
     }
   }
   return children.map((_, index) =>
     all[index] ? 'done' : some[index] ? 'partial' : 'open',
   );
+}
+
+// Alternatives the user did not choose: inside an "anyOf" group where ANOTHER
+// alternative is ticked, an alternative that has nothing ticked is muted (shown
+// grey). Everything inside a muted item is muted too.
+export function getMutedItems(
+  docs: readonly DocumentShape[],
+  children: readonly number[][],
+  tickStates: readonly DocumentState[],
+): boolean[] {
+  const muted: boolean[] = docs.map(() => false);
+  // Groups come before their sub-items, so going forwards is enough.
+  children.forEach((kids, parent) => {
+    for (const kid of kids) {
+      const lostToSibling =
+        docs[parent]!.anyOf &&
+        tickStates[kid] === 'open' &&
+        kids.some((other) => other !== kid && tickStates[other] === 'done');
+      muted[kid] = muted[parent]! || lostToSibling;
+    }
+  });
+  return muted;
+}
+
+// The lowest items a click may TICK under a group: the alternatives of "anyOf" groups
+// are left out, because the user has to pick one of them (unticking still clears all).
+export function getTickableLeaves(
+  docs: readonly DocumentShape[],
+  children: readonly number[][],
+  index: number,
+): number[] {
+  if (children[index]!.length === 0) return [index];
+  const leaves: number[] = [];
+  const walk = (parent: number) => {
+    for (const kid of children[parent]!) {
+      if (children[kid]!.length === 0) leaves.push(kid);
+      else if (!docs[kid]!.anyOf) walk(kid);
+    }
+  };
+  walk(index);
+  return leaves;
 }
 
 // "In case of X: documents ..." -> the condition "In case of X:" is shown in bold.

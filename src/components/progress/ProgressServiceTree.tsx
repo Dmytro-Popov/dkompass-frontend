@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { Minus, Plus, RotateCcw } from 'lucide-react';
+import { Minus, Plus, RotateCcw, type LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -50,6 +50,15 @@ export interface ProgressServiceTreeProps {
   onSelectNode: (nodeId: string) => void;
   /** The parent draws the backdrop (see TreeBackdrop), so the tree stays transparent. */
   externalBackdrop?: boolean;
+  /** Shows a scenario instead of the category on the first card (title, icon, colour dot). */
+  rootOverride?: {
+    title: string;
+    description: string;
+    icon: LucideIcon;
+    iconClass: string; // colour of the icon
+    barClass: string; // colour of the progress bar
+    progress: { done: number; total: number };
+  };
 }
 
 /** Workbench surface (mint glow, dot grid, inner shadow). Can also be placed on a parent so the dots reach a header above the tree. */
@@ -93,6 +102,7 @@ export function ProgressServiceTree({
   selectedNodeId,
   onSelectNode,
   externalBackdrop = false,
+  rootOverride,
 }: ProgressServiceTreeProps) {
   const { t } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
@@ -496,7 +506,11 @@ export function ProgressServiceTree({
                   const centerX =
                     getLeafCenter(positionedNode, layout.leafCount) * graphWidth;
                   const statusStyle = SERVICE_STATUS_STYLES[status];
-                  const Icon = node.icon;
+                  const rootOverrideHere = isRoot ? rootOverride : undefined;
+                  const Icon = rootOverrideHere?.icon ?? node.icon;
+                  const cardTitle = rootOverrideHere?.title ?? node.title;
+                  const cardDescription =
+                    rootOverrideHere?.description ?? node.description;
 
                   return (
                     <motion.div
@@ -512,7 +526,7 @@ export function ProgressServiceTree({
                     >
                       <button
                         type="button"
-                        title={node.title}
+                        title={cardTitle}
                         onClick={() => {
                           if (didPanRef.current) {
                             didPanRef.current = false;
@@ -534,7 +548,7 @@ export function ProgressServiceTree({
                         }
                         aria-pressed={isSelected}
                         aria-label={t('map.tree.viewService', {
-                          title: node.title,
+                          title: cardTitle,
                           status: t(statusStyle.labelKey),
                         })}
                         className={`group relative flex h-full w-full cursor-pointer flex-col rounded-2xl border text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${statusStyle.card} ${
@@ -550,6 +564,8 @@ export function ProgressServiceTree({
                         >
                           <span
                             className={`shrink-0 items-center justify-center rounded-xl border ${statusStyle.cardIcon} ${
+                              rootOverrideHere?.iconClass ?? ''
+                            } ${
                               isDenseTree ? 'hidden h-8 w-8 xl:flex' : 'flex h-9 w-9'
                             }`}
                           >
@@ -560,7 +576,7 @@ export function ProgressServiceTree({
                             />
                           </span>
                           <span className="min-w-0 flex-1">
-                            {isRoot && (
+                            {isRoot && !rootOverrideHere && (
                               <span
                                 className={`mb-0.5 block text-[11px] font-semibold tracking-[0.04em] ${
                                   status === 'completed'
@@ -578,21 +594,55 @@ export function ProgressServiceTree({
                                   : 'text-[14.5px] leading-snug'
                               }`}
                             >
-                              {node.title}
+                              {cardTitle}
                             </span>
                           </span>
                         </span>
 
                         <span
                           className={`mt-1.5 font-normal leading-relaxed ${
-                            getDescriptionClamp(node.title, isDenseTree, isRoot)
+                            getDescriptionClamp(cardTitle, isDenseTree, isRoot)
                           } ${statusStyle.cardDescription} ${
                             isDenseTree ? 'text-xs' : 'text-[12.5px]'
                           }`}
                         >
-                          {node.description}
+                          {cardDescription}
                         </span>
 
+                        {rootOverrideHere ? (
+                          <span className="mt-auto block w-full pt-2">
+                            <span
+                              className={`mb-1 block text-[11px] font-semibold ${statusStyle.cardDescription}`}
+                            >
+                              {t('progress.flowProgress', {
+                                done: rootOverrideHere.progress.done,
+                                total: rootOverrideHere.progress.total,
+                              })}
+                            </span>
+                            <span
+                              role="progressbar"
+                              aria-valuemin={0}
+                              aria-valuemax={rootOverrideHere.progress.total}
+                              aria-valuenow={rootOverrideHere.progress.done}
+                              className="block h-1.5 w-full overflow-hidden rounded-full bg-foreground/15"
+                            >
+                              <span
+                                className={`block h-full rounded-full ${rootOverrideHere.barClass}`}
+                                style={{
+                                  width: `${
+                                    rootOverrideHere.progress.total > 0
+                                      ? Math.round(
+                                          (rootOverrideHere.progress.done /
+                                            rootOverrideHere.progress.total) *
+                                            100,
+                                        )
+                                      : 0
+                                  }%`,
+                                }}
+                              />
+                            </span>
+                          </span>
+                        ) : (
                         <span className="mt-auto flex items-center justify-between gap-2 pt-2">
                           <span
                             className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -622,6 +672,7 @@ export function ProgressServiceTree({
                             {t(statusStyle.labelKey)}
                           </span>
                         </span>
+                        )}
                       </button>
                     </motion.div>
                   );

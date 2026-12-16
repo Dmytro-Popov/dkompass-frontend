@@ -1,9 +1,17 @@
 export type UserStepStatus = 'not_started' | 'in_progress' | 'completed';
 
+// Set when a service was taken into work from a ready-made scenario (flow).
+export interface StepFlow {
+  key: string;
+  order: number; // place in the user's route, from 1
+  total: number; // number of services in the route
+}
+
 export interface ApiStepProgress {
   pvogId: string;
   status: 'in_progress' | 'completed';
   updatedAt: string | null;
+  flow?: StepFlow | null;
 }
 
 export interface ApiUserProgress {
@@ -108,13 +116,14 @@ export function setStepStatus(
   token: string,
   pvogId: string,
   status: UserStepStatus,
+  flow?: StepFlow,
 ): Promise<ApiUserProgress> {
   return requestProgress(
     token,
     `/api/progress/steps/${encodeURIComponent(pvogId)}`,
     {
       method: 'PATCH',
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(flow ? { status, flow } : { status }),
     },
   );
 }

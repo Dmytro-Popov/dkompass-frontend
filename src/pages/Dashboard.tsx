@@ -10,6 +10,7 @@ import {
   LogIn,
   MousePointerClick,
   RotateCcw,
+  Route,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -37,14 +38,18 @@ import {
   setDocumentsChecked,
   setStepStatus,
   type ApiStepProgress,
+  type StepFlow,
   type UserStepStatus,
 } from '../api/progressApi';
+import { fetchFlowList, type FlowSummary } from '../api/flowApi';
 import { useAuth } from '../auth/useAuth';
 import { SiteHeader } from '../components/SiteHeader';
 import { TranslationNotice } from '../components/TranslationNotice';
 import { ProgressServiceDetails } from '../components/progress/ProgressServiceDetails';
 import { TrainerChat } from '../components/trainer/TrainerChat';
 import {
+  FLOW_COLORS,
+  FLOW_TEXT_COLORS,
   isSubcategoryRedundant,
   ProgressSidebar,
   type ProgressStatusFilter,
@@ -243,6 +248,13 @@ export function Dashboard() {
     inProgressStepIds: ReadonlySet<string>;
     updatedAtByStep: ReadonlyMap<string, string | null>;
   } | null>(null);
+  // Which scenario each card came from (step N of M). Kept per user token.
+  const [flowState, setFlowState] = useState<{
+    token: string;
+    map: ReadonlyMap<string, StepFlow>;
+  } | null>(null);
+  // Names of the scenarios; the order of this list also fixes the colours.
+  const [flowList, setFlowList] = useState<readonly FlowSummary[]>([]);
   const [progressErrorState, setProgressErrorState] = useState<{
     token: string;
     reloadKey: number;
@@ -464,9 +476,12 @@ export function Dashboard() {
     fetchUserProgress(token, controller.signal)
       .then((progress) => {
         const updatedMap = new Map<string, string | null>();
+        const flowMap = new Map<string, StepFlow>();
         for (const step of progress.steps) {
           updatedMap.set(step.pvogId, step.updatedAt);
+          if (step.flow) flowMap.set(step.pvogId, step.flow);
         }
+        setFlowState({ token, map: flowMap });
         setProgressState({
           token,
           reloadKey: progressReloadKey,
@@ -538,6 +553,44 @@ export function Dashboard() {
     [token, progressState],
   );
 
+  const flowByStep = useMemo(
+    () =>
+      token && flowState?.token === token
+        ? flowState.map
+        : (new Map() as ReadonlyMap<string, StepFlow>),
+    [token, flowState],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchFlowList(lang)
+      .then((list) => {
+        if (!cancelled) setFlowList(list);
+      })
+      .catch(() => {
+        // Without names the cards simply show no scenario line.
+        if (!cancelled) setFlowList([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [lang]);
+
+  const flowInfo = useMemo(
+    () =>
+      new Map(
+        flowList.map((flow, index) => [
+          flow.key,
+          {
+            title: flow.title,
+            description: flow.description,
+            colorIndex: index,
+          },
+        ]),
+      ),
+    [flowList],
+  );
+
   const effectiveCategoryId = useMemo(() => {
     if (
       selectedCategoryId &&
@@ -597,6 +650,7 @@ export function Dashboard() {
               subcategory,
               status: 'completed',
               updatedAt: updatedAtByStep.get(node.id) ?? null,
+              flow: flowByStep.get(node.id) ?? null,
             });
           } else if (inProgressStepIds.has(node.id)) {
             items.push({
@@ -605,13 +659,14 @@ export function Dashboard() {
               subcategory,
               status: 'in_progress',
               updatedAt: updatedAtByStep.get(node.id) ?? null,
+              flow: flowByStep.get(node.id) ?? null,
             });
           }
         }
       }
     }
     return items.sort(compareByUpdatedDesc);
-  }, [categories, completedStepIds, inProgressStepIds, updatedAtByStep]);
+  }, [categories, completedStepIds, inProgressStepIds, updatedAtByStep, flowByStep]);
 
   const trackedSubcategories = useMemo(() => {
     const map = new Map<
@@ -639,6 +694,37 @@ export function Dashboard() {
       (item) => item.subcategory.id === selectedSubcategory.id,
     );
   }, [allTrackedItems, selectedCategory, selectedSubcategory]);
+
+  // If the cards of this branch come from one scenario (the selected card decides),
+  // the first card of the tree shows the scenario instead of the category.
+  const treeRootOverride = useMemo(() => {
+    const selectedFlowKey = subcategoryTrackedItems.find(
+      (item) => item.service.id === selectedNodeId,
+    )?.flow?.key;
+    const keys = new Set(
+      subcategoryTrackedItems.map((item) => item.flow?.key ?? ''),
+    );
+    const flowKey = selectedFlowKey ?? (keys.size === 1 ? [...keys][0] : '');
+    const info = flowKey ? flowInfo.get(flowKey) : undefined;
+    if (!info) return undefined;
+    // Progress of the whole scenario (its cards may sit in other categories).
+    const flowItems = allTrackedItems.filter((item) => item.flow?.key === flowKey);
+    const colorIndex = info.colorIndex % FLOW_COLORS.length;
+    return {
+      title: info.title,
+      description: info.description,
+      icon: Route,
+      iconClass: FLOW_TEXT_COLORS[colorIndex] ?? FLOW_TEXT_COLORS[0],
+      barClass: FLOW_COLORS[colorIndex] ?? FLOW_COLORS[0],
+      progress: {
+        done: flowItems.filter((item) => item.status === 'completed').length,
+        total: Math.max(
+          flowItems[0]?.flow?.total ?? 0,
+          flowItems.length,
+        ),
+      },
+    };
+  }, [subcategoryTrackedItems, allTrackedItems, selectedNodeId, flowInfo]);
 
   const personalTreeNodes = useMemo(
     () =>
@@ -894,9 +980,12 @@ export function Dashboard() {
       .then((updated) => {
         if (tokenRef.current !== token) return;
         const updatedMap = new Map<string, string | null>();
+        const flowMap = new Map<string, StepFlow>();
         for (const step of updated.steps as readonly ApiStepProgress[]) {
           updatedMap.set(step.pvogId, step.updatedAt);
+          if (step.flow) flowMap.set(step.pvogId, step.flow);
         }
+        setFlowState({ token, map: flowMap });
         setProgressState({
           token,
           reloadKey: progressReloadKey,
@@ -1154,6 +1243,7 @@ export function Dashboard() {
            <div className="flex min-h-0 w-full flex-1 items-stretch gap-6 lg:gap-8">
             <ProgressSidebar
               items={allTrackedItems}
+              flowInfo={flowInfo}
               selectedNodeId={selectedNodeId}
               onSelectItem={handleSelectCabinetItem}
               onChangeStepStatus={handleChangeStatus}
@@ -1435,6 +1525,7 @@ export function Dashboard() {
                           inProgressStepIds={inProgressStepIds}
                           selectedNodeId={selectedNodeId}
                           onSelectNode={handleSelectTreeNode}
+                          rootOverride={treeRootOverride}
                         />
                         {/* Same hint pill as on the service map. */}
                         <p className="pointer-events-none absolute bottom-3 left-3 z-20 flex items-center gap-2 rounded-full border border-teal-ink/10 bg-surface/90 px-3 py-1.5 text-xs font-medium text-foreground/60 backdrop-blur-sm">
