@@ -750,5 +750,11 @@
       "title": "Need help?",
       "action": "I can help you find the right service."
     }
+  },
+  "notFound": {
+    "title": "Nothing here",
+    "text": "Kompi looked everywhere but could not find this page. The link may be old or the address may have a typo.",
+    "toMap": "To the service map",
+    "toHome": "Back to home"
   }
 }
