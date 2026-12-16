@@ -248,7 +248,13 @@ export function TrainerChat({ node, onBack }: TrainerChatProps) {
           ) : (
             <div key={index} className="flex items-start gap-2">
               <div className="max-w-[88%] rounded-2xl rounded-bl-md border border-teal-ink/10 bg-background-soft/80 px-3.5 py-2.5 text-sm text-foreground/85">
-                <ChatText text={message.content} />
+                {message.content.trim() ? (
+                  <ChatText text={message.content} />
+                ) : (
+                  <p className="italic text-foreground/60">
+                    {t('trainer.emptyReply')}
+                  </p>
+                )}
               </div>
             </div>
           ),
