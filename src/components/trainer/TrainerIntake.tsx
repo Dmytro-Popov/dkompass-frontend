@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next';
 
 export interface IntakeAnswers {
   scheduled: string | null; // 'yes' | 'no'
-  when: string | null; // 'soon' | 'week' | 'later'
+  when: string | null; // 'soon' | 'week' | 'later' (optional)
+  initiator: string | null; // 'self' | 'office' (optional)
   need: string | null; // 'expect' | 'roleplay' | 'vocab' | 'all'
   topic: string;
 }
@@ -10,13 +11,14 @@ export interface IntakeAnswers {
 export const EMPTY_INTAKE: IntakeAnswers = {
   scheduled: null,
   when: null,
+  initiator: null,
   need: null,
   topic: '',
 };
 
 export function isIntakeComplete(answers: IntakeAnswers): boolean {
-  if (!answers.scheduled || !answers.need) return false;
-  return answers.scheduled === 'no' || answers.when !== null;
+  // The date and who started the appointment are optional.
+  return answers.scheduled !== null && answers.need !== null;
 }
 
 interface Option {
@@ -37,6 +39,10 @@ export function useIntake() {
     { key: 'soon', label: t('trainer.intake.whenSoon') },
     { key: 'week', label: t('trainer.intake.whenWeek') },
     { key: 'later', label: t('trainer.intake.whenLater') },
+  ];
+  const initiatorOptions: Option[] = [
+    { key: 'self', label: t('trainer.intake.initiatorSelf') },
+    { key: 'office', label: t('trainer.intake.initiatorOffice') },
   ];
   const needOptions: Option[] = [
     { key: 'expect', label: t('trainer.intake.needExpect') },
@@ -59,6 +65,11 @@ export function useIntake() {
         `${t('trainer.intake.summaryWhen')}: ${labelOf(whenOptions, answers.when)}`,
       );
     }
+    if (answers.scheduled === 'yes' && answers.initiator) {
+      parts.push(
+        `${t('trainer.intake.summaryInitiator')}: ${labelOf(initiatorOptions, answers.initiator)}`,
+      );
+    }
     parts.push(
       `${t('trainer.intake.summaryNeed')}: ${labelOf(needOptions, answers.need)}`,
     );
@@ -68,7 +79,7 @@ export function useIntake() {
     return `${parts.join('. ')}.`;
   }
 
-  return { scheduledOptions, whenOptions, needOptions, buildMessage };
+  return { scheduledOptions, whenOptions, initiatorOptions, needOptions, buildMessage };
 }
 
 interface ChipsProps {
@@ -122,7 +133,8 @@ export function TrainerIntake({
   disabled,
 }: Pick<TrainerIntakeProps, 'value' | 'onChange' | 'disabled'>) {
   const { t } = useTranslation();
-  const { scheduledOptions, whenOptions, needOptions } = useIntake();
+  const { scheduledOptions, whenOptions, initiatorOptions, needOptions } =
+    useIntake();
 
   return (
     <div className="space-y-4 rounded-2xl border border-teal-ink/10 bg-background-soft/70 p-4">
@@ -132,7 +144,12 @@ export function TrainerIntake({
         selected={value.scheduled}
         disabled={disabled}
         onSelect={(key) =>
-          onChange({ ...value, scheduled: key, when: key === 'yes' ? value.when : null })
+          onChange({
+            ...value,
+            scheduled: key,
+            when: key === 'yes' ? value.when : null,
+            initiator: key === 'yes' ? value.initiator : null,
+          })
         }
       />
 
@@ -143,6 +160,16 @@ export function TrainerIntake({
           selected={value.when}
           disabled={disabled}
           onSelect={(key) => onChange({ ...value, when: key })}
+        />
+      )}
+
+      {value.scheduled === 'yes' && (
+        <Chips
+          question={t('trainer.intake.initiatorQuestion')}
+          options={initiatorOptions}
+          selected={value.initiator}
+          disabled={disabled}
+          onSelect={(key) => onChange({ ...value, initiator: key })}
         />
       )}
 
