@@ -41,7 +41,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/useAuth';
-import { BrandLogo } from '../../components/BrandLogo';
+import { SiteLogo } from '../../components/SiteLogo';
 import { LanguageSwitcher } from '../../components/LanguageSwitcher';
 import { ThemeSwitcher } from '../../components/ThemeSwitcher';
 import { UserMenu } from '../../components/auth/UserMenu';
@@ -1485,7 +1485,7 @@ function LandingFooter({ onScrollTop }: { onScrollTop: () => void }) {
             aria-label={t('landing.nav.homeAria')}
             className="group inline-flex items-center rounded-full landing-press focus-ink"
           >
-            <BrandLogo />
+            <SiteLogo className="w-[160px] sm:w-[185px]" />
           </Link>
           <p className="max-w-sm text-xs leading-relaxed text-foreground/70 sm:text-sm">
             {t('landing.footer.tagline')}
@@ -1655,9 +1655,17 @@ export function LandingPage() {
                     scrollTo(0);
                   }}
                   aria-label={t('landing.nav.homeAria')}
-                  className="group inline-flex min-h-10 shrink-0 items-center rounded-2xl border border-teal-ink/10 bg-mint-soft/60 px-2.5 py-1 backdrop-blur-sm landing-press hover:bg-mint-soft/85 focus-ink sm:min-h-11 sm:px-3"
+                  className="group inline-flex min-h-10 shrink-0 items-center rounded-full px-1 landing-press focus-ink sm:min-h-11"
                 >
-                  <BrandLogo />
+                  <SiteLogo className="w-[150px] sm:w-[185px]" />
+                  {/* The state is always shown in German (a proper name), never translated. */}
+                  <span
+                    lang="de"
+                    translate="no"
+                    className="ml-2 hidden self-center font-script text-2xl font-bold leading-none text-foreground sm:inline"
+                  >
+                    Rheinland-Pfalz
+                  </span>
                 </Link>
                 <span
                   aria-hidden="true"
