@@ -54,6 +54,11 @@ export interface ServiceNode {
   parentId?: string;
   shortTitle?: string;
   documents?: readonly string[];
+  // Same length as `documents`; 0 = normal, 1 = listed inside the previous document, ...
+  documentLevels?: readonly number[];
+  documentAnyOf?: readonly boolean[];
+  documentOptional?: readonly boolean[];
+  documentNotes?: readonly boolean[];
   intentExamples?: readonly string[];
   onlineLinks?: readonly ServiceOnlineLink[];
   extraSections?: readonly ServiceExtraSection[];
@@ -121,19 +126,6 @@ function shorten(value: string, limit = 160): string {
   return `${value.slice(0, limit - 1).trimEnd()}…`;
 }
 
-function extractListItemsFromHtml(value?: string): string[] {
-  if (!value) return [];
-  if (typeof DOMParser !== 'undefined') {
-    const doc = new DOMParser().parseFromString(value, 'text/html');
-    const items = Array.from(doc.querySelectorAll('li'))
-      .map((li) => (li.textContent ?? '').replace(/\s+/g, ' ').trim())
-      .filter(Boolean);
-    if (items.length > 0) return items;
-  }
-  const plain = htmlToText(value);
-  return plain ? [plain] : [];
-}
-
 function extractDetailText(detail: ApiServiceDetail): string {
   const parts: string[] = [];
   const mainText = htmlToText(detail.text);
@@ -197,8 +189,9 @@ export function mergeServiceDetails(
   );
 
   const kurzinfo = visibleDetails.find((d) => d.code === '24');
-  const docsDetail = visibleDetails.find((d) => d.code === '08');
-  const documents = docsDetail ? extractListItemsFromHtml(docsDetail.text) : [];
+  // The server decides what counts as a document, so the checklist numbers
+  // stay the same in every language.
+  const documents = details.documents ?? [];
 
   const extraSections: ServiceExtraSection[] = [];
   for (const code of ['09', '98', '97'] as const) {
@@ -234,6 +227,10 @@ export function mergeServiceDetails(
       node.description,
     details: plainDescription || plainKurzinfo || plainTeaser || node.details,
     documents,
+    documentLevels: details.documentLevels ?? [],
+    documentAnyOf: details.documentAnyOf ?? [],
+    documentOptional: details.documentOptional ?? [],
+    documentNotes: details.documentNotes ?? [],
     onlineLinks,
     extraSections,
     fetchedAt: details.fetchedAt ?? node.fetchedAt,

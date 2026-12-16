@@ -341,15 +341,15 @@
       "completed": "Abgeschlossen"
     },
     "card": {
-      "updatedAt": "Aktualisiert am {{date}}"
+      "updatedAt": "Hinzugefügt am {{date}}"
     },
     "actions": {
       "remove": "Entfernen",
       "removeAria": "„{{title}}“ aus Bearbeitung entfernen",
       "reset": "Zurücksetzen",
       "resetAria": "Status für „{{title}}“ zurücksetzen",
-      "openOnMap": "Auf Karte",
-      "openOnMapAria": "„{{title}}“ auf der Dienstekarte öffnen"
+      "openOnMap": "Auf der Dienstekarte",
+      "openOnMapAria": "„{{title}}“ im Baum der Dienstekarte zeigen"
     },
     "empty": {
       "title": "Noch keine Schritte gestartet",
@@ -372,6 +372,13 @@
       "treeTab": "Baum"
     },
     "cabinet": {
+      "remove": "Aus meinem Bereich entfernen",
+      "removeConfirm": "Erledigte Leistung entfernen?",
+      "removeYes": "Entfernen",
+      "removeNo": "Abbrechen",
+      "pickerTitle": "Für welche Leistung bereiten wir uns vor?",
+      "pickerEmpty": "Fügen Sie zuerst eine Leistung von der Karte hinzu, um sich auf einen Termin vorzubereiten.",
+      "pickerClose": "Schließen",
       "title": "Mein Bereich",
       "servicesTab": "Meine Dienste",
       "checklistsTab": "Meine Checklisten",
@@ -384,6 +391,21 @@
       "backToList": "Zurück zur Übersicht",
       "resizePanels": "Bereichsbreite anpassen (Doppelklick zum Zurücksetzen)",
       "resizeHeight": "Fensterhöhe anpassen (Doppelklick zum Zurücksetzen)"
+    },
+    "documents": {
+      "anyOf": "(eines davon genügt)",
+      "optional": "Nur falls zutreffend",
+      "questionTitle": "Was trifft auf Sie zu?",
+      "questionHint": "Haken Sie an, was zutrifft — diese Unterlagen kommen dann in Ihre Liste.",
+      "questionDone": "Fertig",
+      "questionSummary": "Situationsabhängige Unterlagen: {{count}} gewählt",
+      "questionNone": "Situationsabhängige Unterlagen: keine gewählt",
+      "questionChange": "Ändern",
+      "hiddenLine": "Ausgeblendete situationsabhängige Unterlagen: {{count}}.",
+      "hiddenShow": "Anzeigen",
+      "hiddenHide": "Ausblenden",
+      "tickAll": "Alle abhaken",
+      "untickAll": "Alle Haken entfernen"
     }
   },
   "landing": {
@@ -603,7 +625,8 @@
     "title": "Terminvorbereitung",
     "back": "Details",
     "disclaimer": "KI kann Fehler machen. Prüfen Sie wichtige Informationen in den offiziellen Quellen.",
-    "privacy": "Der Verlauf wird 30 Tage gespeichert. Geben Sie keine echten persönlichen Daten ein: Nutzen Sie erfundene Namen und Daten.",
+    "greeting": "Hallo! Ich helfe Ihnen bei der Vorbereitung auf Ihren Termin.",
+    "privacy": "Ihr Vorbereitungsverlauf wird nur 30 Tage gespeichert. Name oder andere persönliche Daten müssen Sie nicht angeben.",
     "cta": {
       "title": "Haben Sie einen Termin bei einer Behörde?",
       "text": "Kompi hilft Ihnen bei der Vorbereitung.",
@@ -633,6 +656,7 @@
       "summaryNeed": "Ich brauche",
       "summaryTopic": "Thema"
     },
+    "moreTitle": "Was sollen wir noch vorbereiten?",
     "inputPlaceholder": "Nachricht schreiben…",
     "send": "Senden",
     "thinking": "Kompi denkt nach…",
@@ -662,6 +686,8 @@
       "continue": "Fortsetzen"
     },
     "panel": {
+      "summaryTitle": "Leistungen in diesem Ablauf",
+      "takeScenarioToWork": "Gesamten Ablauf in Bearbeitung nehmen",
       "label": "Schritt für Schritt",
       "loading": "Wird geladen …",
       "error": "Der Ablauf konnte nicht geladen werden.",
@@ -683,11 +709,15 @@
       "done": "Leistung ist erledigt",
       "loginToTrack": "Melden Sie sich an, um Leistungen zu verfolgen.",
       "backToGuide": "Zurück zur Anleitung"
+    },
+    "menu": {
+      "button": "Fertige Abläufe"
     }
   },
   "help": {
     "card": {
-      "title": "Brauchen Sie Hilfe bei der Suche nach einer Leistung?",
+      "title": "Leistung nicht gefunden?",
+      "subtitle": "Vielleicht kann Kompi helfen",
       "action": "Kompi fragen"
     },
     "panel": {
@@ -696,6 +726,7 @@
       "placeholder": "Beschreiben Sie, was Sie brauchen …",
       "send": "Senden",
       "close": "Chat schließen",
+      "clear": "Chatverlauf löschen",
       "disclaimer": "KI kann Fehler machen. Prüfen Sie die Angaben in den amtlichen Quellen.",
       "faqTitle": "Häufige Fragen",
       "guide": "Ablauf",
@@ -713,6 +744,10 @@
       "marriage": "Ich möchte heiraten",
       "child": "Kind, Kita und Schule",
       "citizenship": "Ich möchte die deutsche Staatsangehörigkeit"
+    },
+    "hint": {
+      "title": "Brauchen Sie Hilfe?",
+      "action": "Ich helfe Ihnen, die passende Leistung zu finden."
     }
   }
 }

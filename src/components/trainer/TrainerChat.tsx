@@ -15,6 +15,7 @@ import { ChatText } from './ChatText';
 import {
   EMPTY_INTAKE,
   TrainerIntake,
+  TrainerIntakeFooter,
   useIntake,
   type IntakeAnswers,
 } from './TrainerIntake';
@@ -30,7 +31,7 @@ interface TrainerChatProps {
 export function TrainerChat({ node, onBack }: TrainerChatProps) {
   const { t, i18n } = useTranslation();
   const { token } = useAuth();
-  const { buildMessage } = useIntake();
+  const { buildMessage, needOptions } = useIntake();
 
   const serviceId = node.mongoId ?? null;
   const lang = LANGUAGES.find((language) => language === i18n.language) ?? 'de';
@@ -42,6 +43,8 @@ export function TrainerChat({ node, onBack }: TrainerChatProps) {
   const [input, setInput] = useState('');
   const [intake, setIntake] = useState<IntakeAnswers>(EMPTY_INTAKE);
   const [skipIntake, setSkipIntake] = useState(false);
+  // Preparation options the user already got in this session (expect/roleplay/vocab).
+  const [usedNeeds, setUsedNeeds] = useState<string[]>([]);
   const [confirmClear, setConfirmClear] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -111,6 +114,7 @@ export function TrainerChat({ node, onBack }: TrainerChatProps) {
       setMessages([]);
       setIntake(EMPTY_INTAKE);
       setSkipIntake(false);
+      setUsedNeeds([]);
       setError(null);
     } catch {
       setError('send');
@@ -128,11 +132,14 @@ export function TrainerChat({ node, onBack }: TrainerChatProps) {
   }
 
   const showIntake = !isLoading && messages.length === 0 && !skipIntake;
-  const fetchedAtLabel = node.fetchedAt
-    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
-        new Date(node.fetchedAt),
-      )
-    : null;
+  // After an answer, offer the options the user has not used yet.
+  const lastMessage = messages[messages.length - 1];
+  const remainingNeeds =
+    usedNeeds.length > 0 && lastMessage?.role === 'assistant' && !isSending
+      ? needOptions.filter(
+          (option) => option.key !== 'all' && !usedNeeds.includes(option.key),
+        )
+      : [];
   const hasLinks = (node.onlineLinks ?? []).length > 0;
 
   const errorText =
@@ -146,7 +153,7 @@ export function TrainerChat({ node, onBack }: TrainerChatProps) {
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Top bar: back to the details (mobile), clear the chat */}
       {(onBack || messages.length > 0) && (
-        <div className="flex shrink-0 items-center justify-between gap-2 px-5 pt-1 sm:px-6">
+        <div className="flex shrink-0 items-center justify-between gap-2 px-5 pt-3 sm:px-6">
           {onBack ? (
             <button
               type="button"
@@ -192,22 +199,29 @@ export function TrainerChat({ node, onBack }: TrainerChatProps) {
         </div>
       )}
 
-      {/* Warnings and the date of the data */}
-      <div className="mx-5 mt-2 shrink-0 space-y-1 rounded-xl border border-teal-ink/10 bg-background-soft/70 px-3.5 py-2.5 text-[11px] leading-snug text-foreground/70 sm:mx-6">
-        <p className="font-semibold text-foreground/80">{t('trainer.disclaimer')}</p>
-        <p>{t('trainer.privacy')}</p>
-        {hasLinks && <p>{t('trainer.linksHint')}</p>}
-        {fetchedAtLabel && (
-          <p>{t('map.details.dataAsOf', { date: fetchedAtLabel })}</p>
-        )}
-      </div>
-
       {/* Messages */}
       <div
         ref={listRef}
         aria-live="polite"
         className="min-h-[260px] flex-1 space-y-3 overflow-y-auto px-5 py-4 [scrollbar-width:thin] sm:px-6"
       >
+        {/* Kompi opens the chat, like in the help chat. */}
+        <div className="flex items-end gap-2">
+          <img
+            src="/Kompi-teacher.webp"
+            alt=""
+            width={64}
+            height={64}
+            draggable={false}
+            className="h-16 w-16 shrink-0 select-none object-contain"
+          />
+          <div className="max-w-[80%] space-y-1.5 rounded-2xl rounded-bl-sm bg-background-soft px-4 py-2.5 text-sm leading-relaxed text-foreground/85">
+            <p>{t('trainer.greeting')}</p>
+            {showIntake && <p>{t('trainer.intake.intro')}</p>}
+            <p className="text-xs text-foreground/65">{t('trainer.privacy')}</p>
+          </div>
+        </div>
+
         {isLoading && (
           <p className="text-xs text-foreground/60">{t('trainer.loading')}</p>
         )}
@@ -217,8 +231,6 @@ export function TrainerChat({ node, onBack }: TrainerChatProps) {
             value={intake}
             onChange={setIntake}
             disabled={isSending}
-            onStart={() => void send(buildMessage(intake), false)}
-            onSkip={() => setSkipIntake(true)}
           />
         )}
 
@@ -235,17 +247,37 @@ export function TrainerChat({ node, onBack }: TrainerChatProps) {
             </div>
           ) : (
             <div key={index} className="flex items-start gap-2">
-              <img
-                src="/kompi-search.webp"
-                alt=""
-                draggable={false}
-                className="mt-1 h-7 w-7 shrink-0 object-contain"
-              />
               <div className="max-w-[88%] rounded-2xl rounded-bl-md border border-teal-ink/10 bg-background-soft/80 px-3.5 py-2.5 text-sm text-foreground/85">
                 <ChatText text={message.content} />
               </div>
             </div>
           ),
+        )}
+
+        {remainingNeeds.length > 0 && (
+          <div className="pt-1">
+            <p className="mb-2 text-xs font-semibold text-emerald-ink">
+              {t('trainer.moreTitle')}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {remainingNeeds.map((option) => (
+                <button
+                  key={option.key}
+                  type="button"
+                  onClick={() => {
+                    setUsedNeeds((previous) => [...previous, option.key]);
+                    void send(
+                      `${t('trainer.intake.summaryNeed')}: ${option.label}.`,
+                      false,
+                    );
+                  }}
+                  className="cursor-pointer rounded-full border border-teal-ink/20 bg-surface px-3.5 py-1.5 text-xs font-semibold text-teal-ink transition-colors duration-150 hover:border-teal-ink/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:text-sm"
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
         )}
 
         {isSending && (
@@ -258,6 +290,34 @@ export function TrainerChat({ node, onBack }: TrainerChatProps) {
         )}
       </div>
 
+      {/* Short divider that does not reach the edges, like in the other panels. */}
+      <div className="mx-4 h-px shrink-0 bg-teal-ink/10" aria-hidden="true" />
+
+      {showIntake && (
+        <TrainerIntakeFooter
+          value={intake}
+          onChange={setIntake}
+          disabled={isSending}
+          onStart={() => {
+            // 'all' covers every option, so nothing is left to suggest.
+            setUsedNeeds(
+              intake.need === 'all'
+                ? ['expect', 'roleplay', 'vocab']
+                : intake.need
+                  ? [intake.need]
+                  : [],
+            );
+            void send(buildMessage(intake), false);
+          }}
+          onSkip={() => {
+            // Keep what the user already typed: move it to the chat input.
+            if (intake.topic.trim()) setInput(intake.topic.trim());
+            setIntake((prev) => ({ ...prev, topic: '' }));
+            setSkipIntake(true);
+          }}
+        />
+      )}
+
       {/* Input */}
       {!showIntake && (
         <form
@@ -266,7 +326,7 @@ export function TrainerChat({ node, onBack }: TrainerChatProps) {
             const text = input.trim();
             if (text) void send(text, true);
           }}
-          className="flex shrink-0 items-center gap-2 border-t border-teal-ink/10 bg-surface px-5 py-3 sm:px-6"
+          className="flex shrink-0 items-center gap-2 bg-surface px-5 py-3 sm:px-6"
         >
           <input
             type="text"
@@ -288,6 +348,14 @@ export function TrainerChat({ node, onBack }: TrainerChatProps) {
           </button>
         </form>
       )}
+
+      <div className="mx-4 h-px shrink-0 bg-teal-ink/10" aria-hidden="true" />
+
+      {/* Warning at the very bottom, like in the help chat. */}
+      <footer className="flex min-h-[68px] shrink-0 flex-col justify-center space-y-0.5 px-5 py-3 text-[10px] leading-relaxed text-foreground/55 sm:px-6">
+        <p>{t('trainer.disclaimer')}</p>
+        {hasLinks && <p>{t('trainer.linksHint')}</p>}
+      </footer>
     </div>
   );
 }

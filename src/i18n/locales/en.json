@@ -341,15 +341,15 @@
       "completed": "Completed"
     },
     "card": {
-      "updatedAt": "Updated {{date}}"
+      "updatedAt": "Added {{date}}"
     },
     "actions": {
       "remove": "Remove",
       "removeAria": "Remove “{{title}}” from in progress",
       "reset": "Reset",
       "resetAria": "Reset status for “{{title}}”",
-      "openOnMap": "On map",
-      "openOnMapAria": "Open “{{title}}” on the service map"
+      "openOnMap": "On the service map",
+      "openOnMapAria": "Show “{{title}}” in the tree on the service map"
     },
     "empty": {
       "title": "No steps started yet",
@@ -372,6 +372,13 @@
       "treeTab": "Tree"
     },
     "cabinet": {
+      "remove": "Remove from my area",
+      "removeConfirm": "Remove the completed service?",
+      "removeYes": "Remove",
+      "removeNo": "Cancel",
+      "pickerTitle": "Which service are we preparing for?",
+      "pickerEmpty": "Add a service from the map first to prepare for an appointment.",
+      "pickerClose": "Close",
       "title": "My workspace",
       "servicesTab": "My services",
       "checklistsTab": "My checklists",
@@ -384,6 +391,21 @@
       "backToList": "Back to overview",
       "resizePanels": "Resize panels (double-click to reset)",
       "resizeHeight": "Resize details height (double-click to reset)"
+    },
+    "documents": {
+      "anyOf": "(one of these is enough)",
+      "optional": "Only if it applies to you",
+      "questionTitle": "What applies to you?",
+      "questionHint": "Tick what applies — these documents will be added to your list.",
+      "questionDone": "Done",
+      "questionSummary": "Situational documents: {{count}} chosen",
+      "questionNone": "Situational documents: none chosen",
+      "questionChange": "Change",
+      "hiddenLine": "Situational documents hidden: {{count}}.",
+      "hiddenShow": "Show",
+      "hiddenHide": "Hide",
+      "tickAll": "Tick all",
+      "untickAll": "Untick all"
     }
   },
   "landing": {
@@ -603,7 +625,8 @@
     "title": "Appointment preparation",
     "back": "Details",
     "disclaimer": "AI can make mistakes. Check important information in the official sources.",
-    "privacy": "The history is kept for 30 days. Do not enter real personal data: use invented names and dates.",
+    "greeting": "Hi! I'll help you prepare for your appointment.",
+    "privacy": "Your preparation history is kept for 30 days only. You don't have to give your name or any other personal data.",
     "cta": {
       "title": "Preparing for an appointment at an office (Termin)?",
       "text": "Kompi can help you prepare.",
@@ -633,6 +656,7 @@
       "summaryNeed": "I need",
       "summaryTopic": "Topic"
     },
+    "moreTitle": "What else should we prepare?",
     "inputPlaceholder": "Write a message…",
     "send": "Send",
     "thinking": "Kompi is thinking…",
@@ -662,6 +686,8 @@
       "continue": "Continue"
     },
     "panel": {
+      "summaryTitle": "Services in this guide",
+      "takeScenarioToWork": "Take the whole guide into work",
       "label": "Step-by-step guide",
       "loading": "Loading…",
       "error": "Could not load the guide.",
@@ -683,11 +709,15 @@
       "done": "Service is completed",
       "loginToTrack": "Log in to track services.",
       "backToGuide": "Back to the guide"
+    },
+    "menu": {
+      "button": "Ready-made guides"
     }
   },
   "help": {
     "card": {
-      "title": "Need help finding a service?",
+      "title": "Can't find the service you need?",
+      "subtitle": "Maybe Kompi can help",
       "action": "Ask Kompi"
     },
     "panel": {
@@ -696,6 +726,7 @@
       "placeholder": "Describe what you need…",
       "send": "Send",
       "close": "Close chat",
+      "clear": "Clear chat history",
       "disclaimer": "AI can make mistakes. Check the information in the official sources.",
       "faqTitle": "Common questions",
       "guide": "Guide",
@@ -713,6 +744,10 @@
       "marriage": "I want to get married",
       "child": "Child, daycare and school",
       "citizenship": "I want German citizenship"
+    },
+    "hint": {
+      "title": "Need help?",
+      "action": "I can help you find the right service."
     }
   }
 }

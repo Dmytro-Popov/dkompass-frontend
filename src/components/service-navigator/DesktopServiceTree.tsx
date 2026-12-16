@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, Minus, Plus, RotateCcw } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   TransformComponent,
@@ -48,6 +48,8 @@ interface DesktopServiceTreeProps {
     { total: number; completed: number; inProgress: number }
   >;
   onSelectNode: (nodeId: string) => void;
+  // Optional control in the top left corner (same row as the zoom controls).
+  topLeft?: ReactNode;
 }
 
 export function DesktopServiceTree({
@@ -59,6 +61,7 @@ export function DesktopServiceTree({
   expandedGroupIds,
   groupStats,
   onSelectNode,
+  topLeft,
 }: DesktopServiceTreeProps) {
   const { t } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
@@ -358,7 +361,7 @@ export function DesktopServiceTree({
           didPanRef.current = true;
         }
       }}
-      className={`relative h-[calc(100vh-17rem)] min-h-[480px] w-full overflow-hidden bg-surface ${
+      className={`relative min-h-[240px] w-full flex-1 overflow-hidden bg-surface ${
         isPanning ? "cursor-grabbing select-none" : "cursor-grab"
       }`}
     >
@@ -425,6 +428,11 @@ export function DesktopServiceTree({
       >
         {({ zoomIn, zoomOut, setTransform }) => (
           <>
+            {topLeft && (
+              <div className="pointer-events-none absolute left-3 top-3 z-30">
+                <div className="pointer-events-auto">{topLeft}</div>
+              </div>
+            )}
             <div className="pointer-events-none absolute right-3 top-3 z-25">
               <div
                 role="group"

@@ -26,6 +26,8 @@ import {
 } from "react";
 import type { UserStepStatus } from "../../api/progressApi";
 import { HighlightedText } from "./HighlightedText";
+import { ServiceDocumentList } from "./ServiceDocumentList";
+import { PanelResizeHandle } from "./PanelResizeHandle";
 import { NO_HIGHLIGHT } from "./searchText";
 import type {
   ServiceCategory,
@@ -41,9 +43,6 @@ import {
 } from "./servicePresentation";
 
 const COLLAPSED_WIDTH = 72;
-const MIN_PANEL_WIDTH = 320;
-const MAX_PANEL_WIDTH = 760;
-const WIDTH_KEY_STEP = 24;
 const SIDEBAR_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const MQ_2XL = "(min-width: 1536px)";
@@ -119,6 +118,9 @@ export interface DesktopDetailsSidebarProps {
   onExpand: () => void;
   onRetryDetails: () => void;
   onChangeStepStatus: (node: ServiceNode, status: UserStepStatus) => void;
+  /** Width chosen by dragging (shared by all right panels); null = default. */
+  customWidth: number | null;
+  onCustomWidthChange: (width: number | null) => void;
 }
 
 export function DesktopDetailsSidebar({
@@ -138,72 +140,16 @@ export function DesktopDetailsSidebar({
   onExpand,
   onRetryDetails,
   onChangeStepStatus,
+  customWidth,
+  onCustomWidthChange,
 }: DesktopDetailsSidebarProps) {
   const { t, i18n } = useTranslation();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const defaultWidth = useExpandedDetailsWidth();
-  // Width chosen by dragging the handle; null = default width for the screen.
-  const [customWidth, setCustomWidth] = useState<number | null>(null);
+  // Width chosen by dragging the handle (shared with the other right panels);
+  // null = default width for the screen.
   const [isResizing, setIsResizing] = useState(false);
-  const resizeDragRef = useRef<{ startX: number; startWidth: number } | null>(
-    null,
-  );
   const expandedWidth = customWidth ?? defaultWidth;
-
-  const clampPanelWidth = (value: number) => {
-    // Never wider than 60% of the window, so the tree keeps some room.
-    const maxWidth = Math.min(
-      MAX_PANEL_WIDTH,
-      Math.round(window.innerWidth * 0.6),
-    );
-    return Math.round(Math.min(maxWidth, Math.max(MIN_PANEL_WIDTH, value)));
-  };
-
-  const handleResizePointerDown = (
-    event: React.PointerEvent<HTMLDivElement>,
-  ) => {
-    event.preventDefault();
-    resizeDragRef.current = {
-      startX: event.clientX,
-      startWidth: expandedWidth,
-    };
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setIsResizing(true);
-  };
-
-  const handleResizePointerMove = (
-    event: React.PointerEvent<HTMLDivElement>,
-  ) => {
-    const drag = resizeDragRef.current;
-    if (!drag) return;
-    // The panel is on the right: dragging left makes it wider.
-    setCustomWidth(
-      clampPanelWidth(drag.startWidth + (drag.startX - event.clientX)),
-    );
-  };
-
-  const handleResizePointerEnd = (
-    event: React.PointerEvent<HTMLDivElement>,
-  ) => {
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId);
-    }
-    resizeDragRef.current = null;
-    setIsResizing(false);
-  };
-
-  const handleResizeKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      setCustomWidth(clampPanelWidth(expandedWidth + WIDTH_KEY_STEP));
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      setCustomWidth(clampPanelWidth(expandedWidth - WIDTH_KEY_STEP));
-    } else if (event.key === "Home" || event.key === "Enter") {
-      event.preventDefault();
-      setCustomWidth(null);
-    }
-  };
   const asideRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const scrollBodyRef = useRef<HTMLDivElement>(null);
@@ -400,39 +346,19 @@ export function DesktopDetailsSidebar({
       initial={false}
       animate={{ width: isExpanded ? expandedWidth : COLLAPSED_WIDTH }}
       transition={isResizing ? { duration: 0 } : sidebarTransition}
-      className={`sticky top-[88px] z-[35] shrink-0 self-start ${
+      className={`relative z-[35] shrink-0 ${
+        // Open: as tall as the tree. Collapsed: only as tall as its content.
+        isExpanded ? "self-stretch" : "self-start"
+      } ${
         isResizing ? "select-none" : ""
       }`}
     >
-      {/* Drag handle: change the panel width (double click or Home = default) */}
       {isExpanded && (
-        <div
-          role="separator"
-          aria-orientation="vertical"
-          aria-label={t("map.details.resizeSidebar")}
-          title={t("map.details.resizeSidebar")}
-          aria-valuenow={expandedWidth}
-          aria-valuemin={MIN_PANEL_WIDTH}
-          aria-valuemax={MAX_PANEL_WIDTH}
-          tabIndex={0}
-          onPointerDown={handleResizePointerDown}
-          onPointerMove={handleResizePointerMove}
-          onPointerUp={handleResizePointerEnd}
-          onPointerCancel={handleResizePointerEnd}
-          onDoubleClick={() => setCustomWidth(null)}
-          onKeyDown={handleResizeKeyDown}
-          style={{ touchAction: "none" }}
-          className="group absolute -left-6 bottom-4 top-20 z-20 flex w-5 cursor-col-resize items-center justify-center focus-visible:outline-none"
-        >
-          <span
-            aria-hidden="true"
-            className={`h-14 w-1.5 rounded-full transition-colors duration-150 group-focus-visible:ring-2 group-focus-visible:ring-teal-ink group-focus-visible:ring-offset-2 ${
-              isResizing
-                ? "bg-teal-ink"
-                : "bg-teal-ink/20 group-hover:bg-teal-ink/55"
-            }`}
-          />
-        </div>
+        <PanelResizeHandle
+          width={expandedWidth}
+          onWidthChange={onCustomWidthChange}
+          onResizingChange={setIsResizing}
+        />
       )}
 
       {/* Protruding circular toggle button */}
@@ -473,7 +399,9 @@ export function DesktopDetailsSidebar({
       {/* Light, warm, airy sidebar surface */}
       <div
         ref={cardRef}
-        className="flex max-h-[calc(100dvh-112px)] w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)]"
+        className={`flex w-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-teal-ink/15 bg-surface text-foreground shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_5%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_10%,transparent)] ${
+          isExpanded ? "absolute inset-0" : "relative"
+        }`}
       >
         {backAction && isExpanded && (
           <button
@@ -711,7 +639,7 @@ export function DesktopDetailsSidebar({
                           href={link.uri}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-teal-ink/20 bg-teal-ink px-5 py-2.5 text-sm font-semibold text-surface shadow-[0_2px_10px_color-mix(in_srgb,var(--teal-ink)_25%,transparent)] transition-all duration-150 hover:bg-emerald-ink active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                          className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[1.375rem] border border-teal-ink/20 bg-teal-ink px-5 py-2.5 text-sm font-semibold text-surface shadow-[0_2px_10px_color-mix(in_srgb,var(--teal-ink)_25%,transparent)] transition-all duration-150 hover:bg-emerald-ink active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                         >
                           <span className="min-w-0 whitespace-normal break-words text-center">
                             {link.title}
@@ -735,7 +663,7 @@ export function DesktopDetailsSidebar({
                           : ""
                       }
                     >
-                      <h4 className="text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+                      <h4 className="text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
                         {t("map.details.description")}
                       </h4>
                       <p className="mt-1.5 text-sm font-normal leading-relaxed text-foreground/80">
@@ -795,7 +723,7 @@ export function DesktopDetailsSidebar({
                       className="mt-5 border-t border-teal-ink/10 pt-4"
                     >
                       <div className="mb-3 flex items-center justify-between gap-2">
-                        <h4 className="flex items-center gap-2 text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+                        <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
                           <FileText
                             size={ICON_SIZE.sm}
                             {...ICON_STROKE}
@@ -808,25 +736,18 @@ export function DesktopDetailsSidebar({
                           {documents.length}
                         </span>
                       </div>
-                      <ul className="space-y-2.5">
-                        {documents.map((doc) => (
-                          <li
-                            key={doc}
-                            className="flex items-start gap-2.5 text-sm font-normal leading-relaxed text-foreground/80"
-                          >
-                            <span
-                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-ink/50"
-                              aria-hidden="true"
-                            />
-                            <span>
-                              <HighlightedText
-                                text={doc}
-                                words={highlightWords}
-                              />
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
+                      <ServiceDocumentList
+                        key={node?.id ?? 'category'}
+                        documents={documents}
+                        levels={node?.documents ? node.documentLevels : undefined}
+                        anyOf={node?.documents ? node.documentAnyOf : undefined}
+                        optional={node?.documents ? node.documentOptional : undefined}
+                        notes={node?.documents ? node.documentNotes : undefined}
+                        forceOpen={highlightWords.length > 0}
+                        renderText={(text) => (
+                          <HighlightedText text={text} words={highlightWords} />
+                        )}
+                      />
                     </div>
                   )}
 
@@ -840,7 +761,7 @@ export function DesktopDetailsSidebar({
                           key={section.title}
                           className="border-t border-teal-ink/10 pt-4"
                         >
-                          <h4 className="text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+                          <h4 className="text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
                             <HighlightedText
                               text={section.title}
                               words={highlightWords}
@@ -862,7 +783,7 @@ export function DesktopDetailsSidebar({
                       ref={!node.extraSections?.length ? extraRef : undefined}
                       className="mt-5 border-t border-teal-ink/10 pt-4"
                     >
-                      <h4 className="mb-3 text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+                      <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
                         {t("map.details.questions")}
                       </h4>
                       <ul className="space-y-2">
@@ -891,7 +812,7 @@ export function DesktopDetailsSidebar({
                       ref={extraRef}
                       className="mt-5"
                     >
-                      <h4 className="mb-3 text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+                      <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
                         {t("map.details.questions")}
                       </h4>
                       <ul className="space-y-2">
@@ -980,7 +901,7 @@ export function DesktopDetailsSidebar({
                       className="mt-5 rounded-2xl border border-teal-ink/10 bg-background-soft/80 p-4"
                     >
                       <div className="mb-3 flex items-center justify-between gap-2">
-                        <h4 className="flex items-center gap-2 text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+                        <h4 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
                           <FileText
                             size={ICON_SIZE.sm}
                             {...ICON_STROKE}
@@ -1016,7 +937,7 @@ export function DesktopDetailsSidebar({
                         ref={extraRef}
                         className="mt-5"
                       >
-                        <h4 className="mb-3 text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+                        <h4 className="mb-3 text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
                           {t("map.details.questions")}
                         </h4>
                         <ul className="space-y-2">
@@ -1080,7 +1001,7 @@ export function DesktopDetailsSidebar({
               <div className="shrink-0 bg-surface px-5 py-3.5">
                 <Link
                   to="/login"
-                  className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-teal-ink/20 bg-teal-ink px-5 py-2.5 text-center text-sm font-semibold text-surface shadow-[0_2px_10px_color-mix(in_srgb,var(--teal-ink)_25%,transparent)] transition-all duration-150 hover:bg-emerald-ink active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[1.375rem] border border-teal-ink/20 bg-teal-ink px-5 py-2.5 text-center text-sm font-semibold text-surface shadow-[0_2px_10px_color-mix(in_srgb,var(--teal-ink)_25%,transparent)] transition-all duration-150 hover:bg-emerald-ink active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                 >
                   <LogIn
                     size={ICON_SIZE.sm}
@@ -1092,86 +1013,13 @@ export function DesktopDetailsSidebar({
                 </Link>
               </div>
             )
-          ) : !isExpanded ? (
-            (() => {
-              // "In progress" is handled by the link to the cabinet below.
-              const collapsedNextStatus: UserStepStatus =
-                status === "pending" ? "in_progress" : "not_started";
-              const collapsedLabel =
-                status === "pending"
-                  ? t("map.details.addToCabinet")
-                  : status === "in_progress"
-                    ? t("map.details.openInCabinet")
-                    : t("map.details.markNotCompleted");
-
-              return (
-                <div className="flex shrink-0 items-center justify-center bg-surface px-[15px] py-3.5">
-                  {status === "in_progress" ? (
-                    <Link
-                      to={cabinetLink}
-                      onMouseEnter={(event) =>
-                        showTooltip(collapsedLabel, event.currentTarget)
-                      }
-                      onMouseLeave={() => setHoveredTooltip(null)}
-                      onFocus={(event) =>
-                        showTooltip(collapsedLabel, event.currentTarget)
-                      }
-                      onBlur={() => setHoveredTooltip(null)}
-                      aria-label={collapsedLabel}
-                      className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-teal-ink/20 bg-teal-ink text-surface shadow-[0_2px_10px_color-mix(in_srgb,var(--teal-ink)_25%,transparent)] transition-all duration-150 hover:bg-emerald-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
-                    >
-                      <ArrowRight
-                        size={ICON_SIZE.sm}
-                        {...ICON_STROKE}
-                        aria-hidden="true"
-                      />
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onChangeStepStatus(node, collapsedNextStatus)
-                      }
-                      onMouseEnter={(event) =>
-                        showTooltip(collapsedLabel, event.currentTarget)
-                      }
-                      onMouseLeave={() => setHoveredTooltip(null)}
-                      onFocus={(event) =>
-                        showTooltip(collapsedLabel, event.currentTarget)
-                      }
-                      onBlur={() => setHoveredTooltip(null)}
-                      aria-label={collapsedLabel}
-                      className={`flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border transition-all duration-150 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink ${
-                        status === "completed"
-                          ? "border-teal-ink/15 bg-background-soft text-teal-ink hover:border-teal-ink/30 hover:bg-surface hover:text-emerald-ink"
-                          : "border-teal-ink/20 bg-background/25 text-emerald-ink hover:bg-background/40"
-                      }`}
-                    >
-                      {status === "pending" ? (
-                        <Play
-                          size={ICON_SIZE.sm}
-                          {...ICON_STROKE}
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <RotateCcw
-                          size={ICON_SIZE.sm}
-                          {...ICON_STROKE}
-                          aria-hidden="true"
-                        />
-                      )}
-                    </button>
-                  )}
-                </div>
-              );
-            })()
-          ) : (
+          ) : !isExpanded ? null : (
             <div className="flex shrink-0 flex-col gap-2 bg-surface px-5 py-3.5">
               {status === "pending" && (
                 <button
                   type="button"
                   onClick={() => onChangeStepStatus(node, "in_progress")}
-                  className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-teal-ink/20 bg-background/25 px-5 py-2.5 text-sm font-semibold text-emerald-ink transition-all duration-150 hover:bg-background/40 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[1.375rem] border border-teal-ink/20 bg-background/25 px-5 py-2.5 text-sm font-semibold text-emerald-ink transition-all duration-150 hover:bg-background/40 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                 >
                   <Play
                     size={ICON_SIZE.sm}
@@ -1185,7 +1033,7 @@ export function DesktopDetailsSidebar({
                 <>
                   <Link
                     to={cabinetLink}
-                    className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-teal-ink/20 bg-teal-ink px-5 py-2.5 text-sm font-semibold text-surface shadow-[0_2px_10px_color-mix(in_srgb,var(--teal-ink)_25%,transparent)] transition-all duration-150 hover:bg-emerald-ink active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                    className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[1.375rem] border border-teal-ink/20 bg-teal-ink px-5 py-2.5 text-sm font-semibold text-surface shadow-[0_2px_10px_color-mix(in_srgb,var(--teal-ink)_25%,transparent)] transition-all duration-150 hover:bg-emerald-ink active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                   >
                     {" "}
                     <ArrowRight
@@ -1214,7 +1062,7 @@ export function DesktopDetailsSidebar({
                   <button
                     type="button"
                     onClick={() => onChangeStepStatus(node, "in_progress")}
-                    className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-teal-ink/20 bg-background/25 px-5 py-2.5 text-sm font-semibold text-emerald-ink transition-all duration-150 hover:bg-background/40 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                    className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-[1.375rem] border border-teal-ink/20 bg-background/25 px-5 py-2.5 text-sm font-semibold text-emerald-ink transition-all duration-150 hover:bg-background/40 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                   >
                     <Play
                       size={ICON_SIZE.sm}
