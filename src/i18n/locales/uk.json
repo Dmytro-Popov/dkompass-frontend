@@ -374,6 +374,7 @@
     "cabinet": {
       "remove": "Прибрати з кабінету",
       "removeConfirm": "Видалити виконану послугу?",
+      "removeConfirmInProgress": "Прибрати послугу з кабінету?",
       "removeYes": "Видалити",
       "removeNo": "Скасувати",
       "pickerTitle": "Для якої послуги готуємось?",

@@ -374,6 +374,7 @@
     "cabinet": {
       "remove": "Remove from my area",
       "removeConfirm": "Remove the completed service?",
+      "removeConfirmInProgress": "Remove the service from your cabinet?",
       "removeYes": "Remove",
       "removeNo": "Cancel",
       "pickerTitle": "Which service are we preparing for?",
