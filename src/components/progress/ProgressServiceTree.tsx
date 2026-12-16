@@ -48,6 +48,41 @@ export interface ProgressServiceTreeProps {
   inProgressStepIds: ReadonlySet<string>;
   selectedNodeId?: string | null;
   onSelectNode: (nodeId: string) => void;
+  /** The parent draws the backdrop (see TreeBackdrop), so the tree stays transparent. */
+  externalBackdrop?: boolean;
+}
+
+/** Workbench surface (mint glow, dot grid, inner shadow). Can also be placed on a parent so the dots reach a header above the tree. */
+export function TreeBackdrop() {
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(ellipse 68% 56% at 50% 28%, color-mix(in srgb, var(--mint-soft) 45%, transparent) 0%, transparent 72%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle, color-mix(in srgb, var(--teal-ink) 16%, transparent) 1px, transparent 1.35px)',
+          backgroundSize: '24px 24px',
+          maskImage:
+            'radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 shadow-[inset_0_2px_12px_color-mix(in_srgb,var(--shadow-ink)_6%,transparent),inset_0_0_0_1px_color-mix(in_srgb,var(--teal-ink)_4%,transparent)]"
+      />
+    </>
+  );
 }
 
 export function ProgressServiceTree({
@@ -57,6 +92,7 @@ export function ProgressServiceTree({
   inProgressStepIds,
   selectedNodeId,
   onSelectNode,
+  externalBackdrop = false,
 }: ProgressServiceTreeProps) {
   const { t } = useTranslation();
   const prefersReducedMotion = useReducedMotion();
@@ -312,36 +348,13 @@ export function ProgressServiceTree({
           didPanRef.current = true;
         }
       }}
-      className={`relative h-full w-full overflow-hidden bg-[color-mix(in_srgb,var(--background-soft)_72%,var(--surface))] ${
+      className={`relative h-full w-full overflow-hidden ${
+        externalBackdrop ? '' : 'bg-[color-mix(in_srgb,var(--background-soft)_72%,var(--surface))]'
+      } ${
         isPanning ? 'cursor-grabbing select-none' : 'cursor-grab'
       }`}
     >
-      {/* Workbench surface: soft mint ambient glow, static dot grid, recessed inner shadow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          backgroundImage:
-            'radial-gradient(ellipse 68% 56% at 50% 28%, color-mix(in srgb, var(--mint-soft) 45%, transparent) 0%, transparent 72%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          backgroundImage:
-            'radial-gradient(circle, color-mix(in srgb, var(--teal-ink) 16%, transparent) 1px, transparent 1.35px)',
-          backgroundSize: '24px 24px',
-          maskImage:
-            'radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)',
-          WebkitMaskImage:
-            'radial-gradient(ellipse 94% 92% at 50% 50%, var(--emerald-ink) 64%, transparent 100%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 shadow-[inset_0_2px_12px_color-mix(in_srgb,var(--shadow-ink)_6%,transparent),inset_0_0_0_1px_color-mix(in_srgb,var(--teal-ink)_4%,transparent)]"
-      />
+      {!externalBackdrop && <TreeBackdrop />}
 
       <TransformWrapper
         ref={transformRef}

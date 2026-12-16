@@ -1,5 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Eraser, KeyRound, Trash2, X } from 'lucide-react';
+// Eraser is only needed for the hidden "clear profile data" button.
+import { KeyRound, Trash2, X } from 'lucide-react';
 import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -12,8 +13,8 @@ import {
 } from '../../api/authApi';
 import { useAuth } from '../../auth/useAuth';
 import { LANGUAGE_NAMES, LANGUAGES, type AppLanguage } from '../../i18n';
-import { CitySelect } from './CitySelect';
-import { KompiAvatar } from './KompiAvatar';
+// City is hidden for now: services are not detailed by city yet.
+// import { CitySelect } from './CitySelect';
 import type { Profile } from './profile';
 
 // Kompi's speech bubble shows the hint of the field that has the focus.
@@ -118,7 +119,8 @@ export function SettingsModal({
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const [name, setName] = useState(profile.displayName);
-  const [city, setCity] = useState<Profile['city']>(profile.city);
+  // Kept so that an already saved city is not lost on save; the field is hidden for now.
+  const [city] = useState<Profile['city']>(profile.city);
   const [language, setLanguage] = useState<AppLanguage>(
     LANGUAGES.find((code) => code === i18n.language) ?? 'de',
   );
@@ -244,7 +246,14 @@ export function SettingsModal({
         </div>
 
         <div className="flex items-center gap-3">
-          <KompiAvatar size={72} />
+          <img
+            src="/kompi-hello-still.webp"
+            alt={t('settings.kompi.alt')}
+            width={72}
+            height={72}
+            draggable={false}
+            className="h-[72px] w-[72px] shrink-0 select-none object-contain"
+          />
           <div
             id="kompi-hint"
             className={`relative min-h-[4.5rem] flex-1 rounded-2xl px-3.5 py-2.5 text-sm leading-snug text-emerald-ink ${BUBBLE_BG_CLASS}`}
@@ -296,6 +305,7 @@ export function SettingsModal({
               />
             </label>
 
+            {/* City field: hidden until services are detailed by city.
             <div
               onFocus={() => setHint('city')}
               className="flex flex-col gap-1.5 text-xs font-semibold text-foreground/70"
@@ -312,6 +322,7 @@ export function SettingsModal({
                 labelId="settings-city-label"
               />
             </div>
+            */}
           </section>
 
           <fieldset
@@ -415,6 +426,7 @@ export function SettingsModal({
 
           {pending === null && (
             <div className="flex flex-wrap gap-2">
+              {/* "Clear profile data" is hidden for now: there is almost nothing to clear.
               <button
                 type="button"
                 onClick={() => setPending('clearProfile')}
@@ -424,6 +436,7 @@ export function SettingsModal({
                 <Eraser size={16} aria-hidden="true" />
                 {t('settings.danger.clearProfile.button')}
               </button>
+              */}
               <button
                 type="button"
                 onClick={() => setPending('deleteAccount')}

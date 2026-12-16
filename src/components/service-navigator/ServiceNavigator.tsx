@@ -75,6 +75,20 @@ interface SavedSelection {
   nodeId: string | null;
 }
 
+// The map is an information page: the open branch is brought back only when the
+// page itself was reloaded while on the map, not when the user comes back from
+// another page (the flag is used once per page load).
+function isReloadOnMap(): boolean {
+  if (typeof window === "undefined") return false;
+  if (!window.location.pathname.startsWith("/map")) return false;
+  const [entry] = performance.getEntriesByType(
+    "navigation",
+  ) as PerformanceNavigationTiming[];
+  return entry?.type === "reload";
+}
+
+let canRestoreSelection = isReloadOnMap();
+
 function readSavedSelection(): SavedSelection | null {
   try {
     const raw = sessionStorage.getItem(SELECTION_STORAGE_KEY);
@@ -359,9 +373,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
           setIsMobileInfoOpen(false);
           if (!isMobileRef.current) {
             setIsDetailsSidebarOpen(true);
-            if (!isWideDesktop()) {
-              setIsSidebarPinned(false);
-            }
+            // The left panel is part of the path to the service: open it too when there is room.
+            setIsSidebarPinned(isWideDesktop());
           }
           serviceParamRef.current = null;
           setSearchParams(
@@ -373,8 +386,8 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
             { replace: true },
           );
         } else if (!hasRestoredSelectionRef.current) {
-          // Page was reloaded: bring back the branch the user had open.
-          const saved = readSavedSelection();
+          // The page was reloaded on the map: bring back the branch the user had open.
+          const saved = canRestoreSelection ? readSavedSelection() : null;
           const savedCategory = saved
             ? nextCategories.find(
                 (category) => category.id === saved.categoryId,
@@ -397,6 +410,7 @@ export function ServiceNavigator({ className }: ServiceNavigatorProps) {
           }
         }
         hasRestoredSelectionRef.current = true;
+        canRestoreSelection = false;
       })
       .catch((error: unknown) => {
         if (error instanceof DOMException && error.name === "AbortError")

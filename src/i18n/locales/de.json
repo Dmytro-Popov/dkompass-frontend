@@ -341,15 +341,15 @@
       "completed": "Abgeschlossen"
     },
     "card": {
-      "updatedAt": "Aktualisiert am {{date}}"
+      "updatedAt": "Hinzugefügt am {{date}}"
     },
     "actions": {
       "remove": "Entfernen",
       "removeAria": "„{{title}}“ aus Bearbeitung entfernen",
       "reset": "Zurücksetzen",
       "resetAria": "Status für „{{title}}“ zurücksetzen",
-      "openOnMap": "Auf Karte",
-      "openOnMapAria": "„{{title}}“ auf der Dienstekarte öffnen"
+      "openOnMap": "Auf der Dienstekarte",
+      "openOnMapAria": "„{{title}}“ im Baum der Dienstekarte zeigen"
     },
     "empty": {
       "title": "Noch keine Schritte gestartet",
@@ -372,6 +372,13 @@
       "treeTab": "Baum"
     },
     "cabinet": {
+      "remove": "Aus meinem Bereich entfernen",
+      "removeConfirm": "Erledigte Leistung entfernen?",
+      "removeYes": "Entfernen",
+      "removeNo": "Abbrechen",
+      "pickerTitle": "Für welche Leistung bereiten wir uns vor?",
+      "pickerEmpty": "Fügen Sie zuerst eine Leistung von der Karte hinzu, um sich auf einen Termin vorzubereiten.",
+      "pickerClose": "Schließen",
       "title": "Mein Bereich",
       "servicesTab": "Meine Dienste",
       "checklistsTab": "Meine Checklisten",
@@ -603,7 +610,8 @@
     "title": "Terminvorbereitung",
     "back": "Details",
     "disclaimer": "KI kann Fehler machen. Prüfen Sie wichtige Informationen in den offiziellen Quellen.",
-    "privacy": "Der Verlauf wird 30 Tage gespeichert. Geben Sie keine echten persönlichen Daten ein: Nutzen Sie erfundene Namen und Daten.",
+    "greeting": "Hallo! Ich helfe Ihnen bei der Vorbereitung auf Ihren Termin.",
+    "privacy": "Ihr Vorbereitungsverlauf wird nur 30 Tage gespeichert. Name oder andere persönliche Daten müssen Sie nicht angeben.",
     "cta": {
       "title": "Haben Sie einen Termin bei einer Behörde?",
       "text": "Kompi hilft Ihnen bei der Vorbereitung.",
@@ -633,6 +641,7 @@
       "summaryNeed": "Ich brauche",
       "summaryTopic": "Thema"
     },
+    "moreTitle": "Was sollen wir noch vorbereiten?",
     "inputPlaceholder": "Nachricht schreiben…",
     "send": "Senden",
     "thinking": "Kompi denkt nach…",
