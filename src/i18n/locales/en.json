@@ -6,7 +6,8 @@
       "light": "Light",
       "dark": "Dark",
       "system": "System"
-    }
+    },
+    "loading": "Loading…"
   },
   "settings": {
     "title": "Settings",

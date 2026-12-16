@@ -6,7 +6,8 @@
       "light": "Hell",
       "dark": "Dunkel",
       "system": "System"
-    }
+    },
+    "loading": "Wird geladen …"
   },
   "settings": {
     "title": "Einstellungen",
