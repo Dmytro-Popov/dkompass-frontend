@@ -26,6 +26,7 @@ import {
 } from "react";
 import type { UserStepStatus } from "../../api/progressApi";
 import { HighlightedText } from "./HighlightedText";
+import { ServiceDocumentList } from "./ServiceDocumentList";
 import { PanelResizeHandle } from "./PanelResizeHandle";
 import { NO_HIGHLIGHT } from "./searchText";
 import type {
@@ -735,25 +736,18 @@ export function DesktopDetailsSidebar({
                           {documents.length}
                         </span>
                       </div>
-                      <ul className="space-y-2.5">
-                        {documents.map((doc) => (
-                          <li
-                            key={doc}
-                            className="flex items-start gap-2.5 text-sm font-normal leading-relaxed text-foreground/80"
-                          >
-                            <span
-                              className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-ink/50"
-                              aria-hidden="true"
-                            />
-                            <span>
-                              <HighlightedText
-                                text={doc}
-                                words={highlightWords}
-                              />
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
+                      <ServiceDocumentList
+                        key={node?.id ?? 'category'}
+                        documents={documents}
+                        levels={node?.documents ? node.documentLevels : undefined}
+                        anyOf={node?.documents ? node.documentAnyOf : undefined}
+                        optional={node?.documents ? node.documentOptional : undefined}
+                        notes={node?.documents ? node.documentNotes : undefined}
+                        forceOpen={highlightWords.length > 0}
+                        renderText={(text) => (
+                          <HighlightedText text={text} words={highlightWords} />
+                        )}
+                      />
                     </div>
                   )}
 

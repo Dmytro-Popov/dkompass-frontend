@@ -82,7 +82,8 @@ export function ProgressSidebar({
 }: ProgressSidebarProps) {
   const { t } = useTranslation();
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const [cabinetTab, setCabinetTab] = useState<CabinetTab>('services');
+  // The tab switcher is commented out below; add setCabinetTab back with it.
+  const [cabinetTab] = useState<CabinetTab>('services');
   // Both groups are open at first; the user can close them.
   const [closedGroups, setClosedGroups] = useState<
     ReadonlySet<'in_progress' | 'completed'>
@@ -100,9 +101,14 @@ export function ProgressSidebar({
 
   const groups = useMemo(() => {
     // Newest first; services without a date go last.
-    const sorted = [...items].sort((a, b) =>
-      (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''),
-    );
+    const sorted = [...items]
+      .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''))
+      // A service can sit in two categories. It is one service with one progress,
+      // so the list shows it once (otherwise both cards look selected).
+      .filter(
+        (item, index, all) =>
+          all.findIndex((other) => other.service.id === item.service.id) === index,
+      );
     return [
       {
         key: 'in_progress' as const,
@@ -334,6 +340,7 @@ export function ProgressSidebar({
           }}
         />
 
+        {/* Hidden for now: the general checklists tab comes later.
         <div className="px-3.5 pt-3">
           <div
             role="tablist"
@@ -368,6 +375,7 @@ export function ProgressSidebar({
             </button>
           </div>
         </div>
+        */}
 
         {cabinetTab === 'services' ? (
           <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-3.5 pt-3">
@@ -408,16 +416,16 @@ export function ProgressSidebar({
                           })
                         }
                         aria-expanded={isOpen}
-                        className="flex w-full cursor-pointer items-center gap-2 rounded-xl border border-teal-ink/10 bg-background-soft/75 px-2.5 py-2 text-left text-emerald-ink transition-colors duration-150 hover:border-teal-ink/25 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                        className="flex w-full cursor-pointer items-center gap-2.5 rounded-2xl border border-teal-ink/25 bg-background-soft px-3.5 py-3.5 text-left text-emerald-ink shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_6%,transparent)] transition-colors duration-150 hover:border-teal-ink/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
                       >
-                        <span className="min-w-0 flex-1 truncate text-xs font-semibold">
+                        <span className="min-w-0 flex-1 truncate text-sm font-bold uppercase tracking-wide text-teal-ink">
                           {t(group.labelKey)}
                         </span>
-                        <span className="shrink-0 rounded-full border border-teal-ink/15 bg-surface px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums text-teal-ink">
+                        <span className="shrink-0 rounded-full border border-teal-ink/20 bg-surface px-2.5 py-0.5 text-sm font-semibold tabular-nums text-teal-ink">
                           {group.items.length}
                         </span>
                         <ChevronDown
-                          size={14}
+                          size={20}
                           {...ICON_STROKE}
                           aria-hidden="true"
                           className={`shrink-0 text-foreground/45 transition-transform duration-300 motion-reduce:transition-none ${

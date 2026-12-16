@@ -31,6 +31,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import type { UserStepStatus } from '../../api/progressApi';
+import { ServiceDocumentList } from './ServiceDocumentList';
 import { HighlightedText } from './HighlightedText';
 import { NO_HIGHLIGHT } from './searchText';
 import type { ServiceNode, ServiceStatus } from './serviceData';
@@ -705,20 +706,18 @@ export function ServiceDetailsOverlay({
                         {documents.length}
                       </span>
                     </div>
-                    <ul className="space-y-2.5">
-                      {documents.map((document) => (
-                        <li
-                          key={document}
-                          className="flex items-start gap-2.5 text-sm font-normal leading-relaxed text-foreground/80"
-                        >
-                          <span
-                            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-ink/50"
-                            aria-hidden="true"
-                          />
-                          <span><HighlightedText text={document} words={highlightWords} /></span>
-                        </li>
-                      ))}
-                    </ul>
+                    <ServiceDocumentList
+                      key={node.id}
+                      documents={documents}
+                      levels={node.documents ? node.documentLevels : undefined}
+                      anyOf={node.documents ? node.documentAnyOf : undefined}
+                      optional={node.documents ? node.documentOptional : undefined}
+                      notes={node.documents ? node.documentNotes : undefined}
+                      forceOpen={highlightWords.length > 0}
+                      renderText={(text) => (
+                        <HighlightedText text={text} words={highlightWords} />
+                      )}
+                    />
                   </div>
                 )}
 

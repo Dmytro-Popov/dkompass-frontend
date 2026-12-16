@@ -82,6 +82,15 @@ export interface ApiGraphResponse {
 export interface ApiServiceDetails extends ApiGraphService {
   description?: string;
   details?: ApiServiceDetail[];
+  // Required documents, ready for the checklist (same order in every language).
+  documents?: string[];
+  // Same length as `documents`: 0 = normal document, 1 = listed inside another one, ...
+  documentLevels?: number[];
+  // Same length: true = one item of this group is enough / only needed in some cases.
+  documentAnyOf?: boolean[];
+  documentOptional?: boolean[];
+  // true = a remark (for example "further documents may be requested"), not a document.
+  documentNotes?: boolean[];
   onlineServiceLinks?: ApiLink[];
   simple?: string;
   lang: CatalogLang;
