@@ -1,11 +1,14 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowRight,
   Check,
   ChevronDown,
   Clock,
   Compass,
   ListChecks,
   Settings,
+  Sparkles,
+  Trash2,
   User,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -29,7 +32,6 @@ import type {
 import {
   ICON_SIZE,
   ICON_STROKE,
-  SERVICE_STATUS_STYLES,
 } from '../service-navigator/servicePresentation';
 import i18n from '../../i18n';
 
@@ -46,6 +48,15 @@ export interface TrackedServiceItem {
 
 const SIDEBAR_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
+// The group name is often the start of the service name; then showing both is a duplicate.
+export function isSubcategoryRedundant(
+  serviceTitle: string,
+  subcategoryTitle: string,
+): boolean {
+  const normalize = (text: string) => text.trim().toLowerCase();
+  return normalize(serviceTitle).includes(normalize(subcategoryTitle));
+}
+
 function formatStepDate(value: string | null, locale: string): string | null {
   if (!value) return null;
   const date = new Date(value);
@@ -58,6 +69,8 @@ export interface ProgressSidebarProps {
   selectedNodeId: string | null;
   onSelectItem: (item: TrackedServiceItem) => void;
   onChangeStepStatus: (stepId: string, nextStatus: UserStepStatus) => void;
+  // Opens the appointment preparation chat of the selected service. No service = no block.
+  onOpenTrainer?: () => void;
 }
 
 export function ProgressSidebar({
@@ -65,6 +78,7 @@ export function ProgressSidebar({
   selectedNodeId,
   onSelectItem,
   onChangeStepStatus,
+  onOpenTrainer,
 }: ProgressSidebarProps) {
   const { t } = useTranslation();
   const prefersReducedMotion = Boolean(useReducedMotion());
@@ -73,6 +87,8 @@ export function ProgressSidebar({
   const [closedGroups, setClosedGroups] = useState<
     ReadonlySet<'in_progress' | 'completed'>
   >(() => new Set());
+  // A completed service asks before it is removed from the cabinet.
+  const [pendingRemoveId, setPendingRemoveId] = useState<string | null>(null);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const { user } = useAuth();
   const userId = user?.id ?? '';
@@ -109,9 +125,6 @@ export function ProgressSidebar({
         item.updatedAt,
         i18n.language,
       );
-      const statusStyle =
-        SERVICE_STATUS_STYLES[item.status];
-
       const cardClass = isCompleted
         ? isSelected
           ? 'border-[var(--edge-active)] bg-teal-ink text-surface ring-2 ring-[var(--edge-active)] ring-offset-2 ring-offset-surface shadow-[0_4px_14px_-4px_var(--edge-active-halo)]'
@@ -120,10 +133,16 @@ export function ProgressSidebar({
           ? 'border-[var(--edge-active)] bg-background/35 text-emerald-ink ring-2 ring-[var(--edge-active)] ring-offset-2 ring-offset-surface shadow-[0_4px_14px_-6px_var(--edge-active-halo)]'
           : 'border-teal-ink/20 bg-background/20 text-emerald-ink hover:border-teal-ink/35 hover:bg-background/30';
 
+    const isConfirmingRemove = pendingRemoveId === item.service.id;
+    const removeItem = () => {
+      setPendingRemoveId(null);
+      onChangeStepStatus(item.service.id, 'not_started');
+    };
+
     return (
         <li key={item.service.id}>
           <div
-            className={`flex w-full flex-col rounded-2xl border transition-all duration-150 ${cardClass}`}
+            className={`group relative flex w-full flex-col rounded-2xl border transition-all duration-150 has-[[data-card-main]:focus-visible]:border-[var(--edge-active)] ${cardClass}`}
           >
             <div className="flex items-stretch">
             <div className="flex shrink-0 items-start py-3 pl-3">
@@ -167,23 +186,35 @@ export function ProgressSidebar({
               id={`progress-card-${item.service.id}`}
               onClick={() => onSelectItem(item)}
               aria-pressed={isSelected}
-              className="flex min-w-0 flex-1 cursor-pointer flex-col rounded-r-2xl py-3 pl-2.5 pr-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+              data-card-main=""
+              className="flex min-w-0 flex-1 cursor-pointer flex-col rounded-r-2xl py-3 pl-2.5 pr-3 text-left focus-visible:outline-none"
             >
-              <div className="flex items-center justify-between gap-2">
+              <span
+                title={item.service.title}
+                className={`line-clamp-3 text-sm font-semibold leading-snug ${
+                  isCompleted
+                    ? isSelected
+                      ? 'text-surface/90 line-through decoration-background/80 decoration-[1.5px]'
+                      : 'text-surface/75 line-through decoration-background/70 decoration-[1.5px]'
+                    : 'text-emerald-ink'
+                }`}
+              >
+                {item.service.title}
+              </span>
+              {!isSubcategoryRedundant(item.service.title, item.subcategory.title) && (
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                  className={`mt-1 truncate text-[10.5px] font-medium ${
                     isCompleted
-                      ? 'border-background/85 bg-background/90 text-emerald-ink'
-                      : statusStyle.chip
+                      ? 'text-surface/70'
+                      : 'text-foreground/55'
                   }`}
                 >
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-teal-ink"
-                  />
-                  {t(statusStyle.labelKey)}
+                  {item.subcategory.title}
                 </span>
+              )}
 
+              {/* Bottom row: the date on the left; the trash button sits on the right of this row. */}
+              <span className="mt-1.5 flex min-h-7 items-center pr-9">
                 {formattedDate && (
                   <span
                     className={`inline-flex items-center gap-1 text-[10.5px] font-medium ${
@@ -200,30 +231,49 @@ export function ProgressSidebar({
                     <span>{formattedDate}</span>
                   </span>
                 )}
-              </div>
-
-              <span
-                className={`mt-2 line-clamp-2 text-[13px] font-semibold leading-snug ${
-                  isCompleted
-                    ? isSelected
-                      ? 'text-surface/90 line-through decoration-background/80 decoration-[1.5px]'
-                      : 'text-surface/75 line-through decoration-background/70 decoration-[1.5px]'
-                    : 'text-emerald-ink'
-                }`}
-              >
-                {item.service.title}
-              </span>
-              <span
-                className={`mt-1 truncate text-[10.5px] font-medium ${
-                  isCompleted
-                    ? 'text-surface/70'
-                    : 'text-foreground/55'
-                }`}
-              >
-                {item.subcategory.title}
               </span>
             </button>
             </div>
+
+            {isConfirmingRemove ? (
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-current/15 px-3 py-2 text-[11px] font-semibold">
+                <span className="min-w-0 flex-1">
+                  {t('progress.cabinet.removeConfirm')}
+                </span>
+                <button
+                  type="button"
+                  onClick={removeItem}
+                  className="cursor-pointer underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-current"
+                >
+                  {t('progress.cabinet.removeYes')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPendingRemoveId(null)}
+                  className="cursor-pointer opacity-80 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-current"
+                >
+                  {t('progress.cabinet.removeNo')}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() =>
+                  isCompleted
+                    ? setPendingRemoveId(item.service.id)
+                    : removeItem()
+                }
+                aria-label={t('progress.cabinet.remove')}
+                title={t('progress.cabinet.remove')}
+                className={`absolute bottom-3 right-2.5 flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-current ${
+                  isCompleted
+                    ? 'border-surface/35 text-surface/90 hover:bg-surface/15'
+                    : 'border-teal-ink/25 text-foreground/65 hover:border-teal-ink/45 hover:bg-teal-ink/10 hover:text-emerald-ink'
+                }`}
+              >
+                <Trash2 size={14} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </li>
     );
@@ -232,7 +282,7 @@ export function ProgressSidebar({
   return (
     <aside
       aria-label={t('progress.cabinet.title')}
-      className="flex w-[304px] shrink-0 flex-col md:sticky md:top-20 xl:w-[320px]"
+      className="flex w-[316px] shrink-0 flex-col md:self-stretch xl:w-[332px]"
     >
       {isSettingsOpen && (
         <SettingsModal
@@ -243,7 +293,7 @@ export function ProgressSidebar({
         />
       )}
 
-      <section className="flex flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
+      <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)]">
         <div className="flex items-center gap-3 px-4 py-3.5">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-teal-ink/15 bg-background/35 text-teal-ink">
             {initials ? (
@@ -320,7 +370,7 @@ export function ProgressSidebar({
         </div>
 
         {cabinetTab === 'services' ? (
-          <div className="flex flex-col px-3.5 pb-3.5 pt-3">
+          <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-3.5 pt-3">
             {items.length === 0 ? (
               <div className="rounded-2xl border border-teal-ink/10 bg-background-soft/80 p-4 text-center">
                 <p className="text-xs font-semibold text-emerald-ink">
@@ -338,7 +388,7 @@ export function ProgressSidebar({
                 </Link>
               </div>
             ) : (
-              <div className="flex max-h-[calc(100vh-17rem)] flex-col gap-2 overflow-y-auto pr-0.5 [scrollbar-width:thin]">
+              <div className="-mx-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 py-1 [scrollbar-width:thin]">
                 {groups.map((group) => {
                   if (group.items.length === 0) return null;
                   const isOpen = !closedGroups.has(group.key);
@@ -413,9 +463,9 @@ export function ProgressSidebar({
                                     },
                                   }
                             }
-                            className="overflow-hidden"
+                            className="-mx-2 overflow-hidden px-2"
                           >
-                            <ul className="flex flex-col gap-2 pb-1.5 pt-2">
+                            <ul className="flex flex-col gap-2 pb-2 pt-2.5">
                               {group.items.map(renderCard)}
                             </ul>
                           </motion.div>
@@ -445,6 +495,38 @@ export function ProgressSidebar({
               </p>
             </div>
           </div>
+        )}
+        {onOpenTrainer && (
+          <>
+            {/* Same divider and block as the "help" block in the map sidebar. */}
+            <div className="mx-4 h-px shrink-0 bg-teal-ink/10" aria-hidden="true" />
+            <div className="flex shrink-0 flex-col gap-4 px-[15px] py-4">
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-teal-ink/15 bg-background/35 text-teal-ink"
+                >
+                  <Sparkles size={19} strokeWidth={1.75} />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[13.5px] font-semibold leading-snug tracking-[-0.01em] text-emerald-ink">
+                    {t('trainer.cta.title')}
+                  </p>
+                  <p className="mt-0.5 text-xs font-medium leading-snug text-foreground/60">
+                    {t('trainer.cta.text')}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenTrainer}
+                className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 self-center rounded-full bg-teal-ink px-4 py-1.5 text-xs font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+              >
+                {t('trainer.cta.button')}
+                <ArrowRight size={13} aria-hidden="true" />
+              </button>
+            </div>
+          </>
         )}
       </section>
     </aside>

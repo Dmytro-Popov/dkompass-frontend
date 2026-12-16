@@ -341,15 +341,15 @@
       "completed": "Completed"
     },
     "card": {
-      "updatedAt": "Updated {{date}}"
+      "updatedAt": "Added {{date}}"
     },
     "actions": {
       "remove": "Remove",
       "removeAria": "Remove “{{title}}” from in progress",
       "reset": "Reset",
       "resetAria": "Reset status for “{{title}}”",
-      "openOnMap": "On map",
-      "openOnMapAria": "Open “{{title}}” on the service map"
+      "openOnMap": "On the service map",
+      "openOnMapAria": "Show “{{title}}” in the tree on the service map"
     },
     "empty": {
       "title": "No steps started yet",
@@ -372,6 +372,13 @@
       "treeTab": "Tree"
     },
     "cabinet": {
+      "remove": "Remove from my area",
+      "removeConfirm": "Remove the completed service?",
+      "removeYes": "Remove",
+      "removeNo": "Cancel",
+      "pickerTitle": "Which service are we preparing for?",
+      "pickerEmpty": "Add a service from the map first to prepare for an appointment.",
+      "pickerClose": "Close",
       "title": "My workspace",
       "servicesTab": "My services",
       "checklistsTab": "My checklists",
@@ -603,7 +610,8 @@
     "title": "Appointment preparation",
     "back": "Details",
     "disclaimer": "AI can make mistakes. Check important information in the official sources.",
-    "privacy": "The history is kept for 30 days. Do not enter real personal data: use invented names and dates.",
+    "greeting": "Hi! I'll help you prepare for your appointment.",
+    "privacy": "Your preparation history is kept for 30 days only. You don't have to give your name or any other personal data.",
     "cta": {
       "title": "Preparing for an appointment at an office (Termin)?",
       "text": "Kompi can help you prepare.",
@@ -633,6 +641,7 @@
       "summaryNeed": "I need",
       "summaryTopic": "Topic"
     },
+    "moreTitle": "What else should we prepare?",
     "inputPlaceholder": "Write a message…",
     "send": "Send",
     "thinking": "Kompi is thinking…",

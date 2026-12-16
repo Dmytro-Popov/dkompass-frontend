@@ -119,24 +119,13 @@ interface TrainerIntakeProps {
 export function TrainerIntake({
   value,
   onChange,
-  onStart,
-  onSkip,
   disabled,
-}: TrainerIntakeProps) {
+}: Pick<TrainerIntakeProps, 'value' | 'onChange' | 'disabled'>) {
   const { t } = useTranslation();
   const { scheduledOptions, whenOptions, needOptions } = useIntake();
 
   return (
     <div className="space-y-4 rounded-2xl border border-teal-ink/10 bg-background-soft/70 p-4">
-      <div>
-        <h3 className="text-sm font-bold text-emerald-ink">
-          {t('trainer.intake.title')}
-        </h3>
-        <p className="mt-0.5 text-xs text-foreground/65">
-          {t('trainer.intake.intro')}
-        </p>
-      </div>
-
       <Chips
         question={t('trainer.intake.scheduledQuestion')}
         options={scheduledOptions}
@@ -164,44 +153,60 @@ export function TrainerIntake({
         disabled={disabled}
         onSelect={(key) => onChange({ ...value, need: key })}
       />
+    </div>
+  );
+}
 
-      <div>
-        <label
-          htmlFor="trainer-topic"
-          className="mb-2 block text-sm font-semibold text-emerald-ink"
-        >
-          {t('trainer.intake.topicQuestion')}
-        </label>
-        <input
-          id="trainer-topic"
-          type="text"
-          maxLength={200}
-          value={value.topic}
-          disabled={disabled}
-          placeholder={t('trainer.intake.topicPlaceholder')}
-          onChange={(event) => onChange({ ...value, topic: event.target.value })}
-          className="min-h-10 w-full rounded-xl border border-teal-ink/15 bg-surface px-3.5 text-sm outline-none focus-visible:border-teal-ink/40"
-        />
-      </div>
+// The last part of the questions (topic + start) is pinned to the bottom of the chat,
+// where the message field is later.
+export function TrainerIntakeFooter({
+  value,
+  onChange,
+  onStart,
+  onSkip,
+  disabled,
+}: TrainerIntakeProps) {
+  const { t } = useTranslation();
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          disabled={disabled || !isIntakeComplete(value)}
-          onClick={onStart}
-          className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-teal-ink/20 bg-teal-ink px-5 py-2 text-sm font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          {t('trainer.intake.start')}
-        </button>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={onSkip}
-          className="cursor-pointer text-xs font-semibold text-teal-ink underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
-        >
-          {t('trainer.intake.skip')}
-        </button>
-      </div>
+  return (
+    <div className="shrink-0 space-y-3 px-5 py-3 sm:px-6">
+    <div>
+      <label
+        htmlFor="trainer-topic"
+        className="mb-2 block text-sm font-semibold text-emerald-ink"
+      >
+        {t('trainer.intake.topicQuestion')}
+      </label>
+      <input
+        id="trainer-topic"
+        type="text"
+        maxLength={200}
+        value={value.topic}
+        disabled={disabled}
+        placeholder={t('trainer.intake.topicPlaceholder')}
+        onChange={(event) => onChange({ ...value, topic: event.target.value })}
+        className="min-h-10 w-full rounded-xl border border-teal-ink/15 bg-surface px-3.5 text-sm outline-none focus-visible:border-teal-ink/40"
+      />
+    </div>
+
+    <div className="flex flex-wrap items-center gap-3">
+      <button
+        type="button"
+        disabled={disabled || !isIntakeComplete(value)}
+        onClick={onStart}
+        className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-teal-ink/20 bg-teal-ink px-5 py-2 text-sm font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink disabled:cursor-not-allowed disabled:opacity-40"
+      >
+        {t('trainer.intake.start')}
+      </button>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={onSkip}
+        className="cursor-pointer text-xs font-semibold text-teal-ink underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+      >
+        {t('trainer.intake.skip')}
+      </button>
+    </div>
     </div>
   );
 }

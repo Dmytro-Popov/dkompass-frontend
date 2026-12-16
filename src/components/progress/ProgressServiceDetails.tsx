@@ -1,18 +1,19 @@
 import { motion, useDragControls, useReducedMotion } from 'framer-motion';
 import {
+  ArrowRight,
   ArrowUpRight,
   Check,
-  Clock,
   ExternalLink,
   FileText,
+  Network,
   Play,
   RotateCcw,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
-import { KompiAvatar } from '../settings/KompiAvatar';
 import { TrainerChat } from '../trainer/TrainerChat';
 import type { UserStepStatus } from '../../api/progressApi';
 import type { ServiceNode, ServiceStatus } from '../service-navigator/serviceData';
@@ -20,7 +21,6 @@ import {
   getServiceDocuments,
   ICON_SIZE,
   ICON_STROKE,
-  SERVICE_STATUS_STYLES,
 } from '../service-navigator/servicePresentation';
 
 const PANEL_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -55,7 +55,6 @@ export function ProgressServiceDetails({
   node,
   subcategoryTitle,
   status,
-  updatedAt,
   isLoadingDetails,
   detailsError,
   isMobile = false,
@@ -69,13 +68,23 @@ export function ProgressServiceDetails({
   const { t, i18n } = useTranslation();
   const prefersReducedMotion = Boolean(useReducedMotion());
   const dragControls = useDragControls();
-  const statusStyle = SERVICE_STATUS_STYLES[status];
   const documents = getServiceDocuments(node);
   const Icon = node.icon;
   const fetchedAtLabel = formatDate(node.fetchedAt, i18n.language);
-  const updatedAtLabel = formatDate(updatedAt, i18n.language);
   // Only the mobile sheet shows the chat inside the details. On wide screens
   // the chat has its own panel next to the details (see Dashboard).
+  const trainerButton = (
+    <button
+      type="button"
+      onClick={onOpenTrainer}
+      className="inline-flex min-h-10 min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-teal-ink/20 bg-surface px-4 py-2 text-xs font-semibold text-teal-ink transition-colors duration-150 hover:border-teal-ink/40 hover:bg-background-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+    >
+      <Sparkles size={14} {...ICON_STROKE} aria-hidden="true" />
+      <span>{t('trainer.title')}</span>
+      <ArrowRight size={14} {...ICON_STROKE} aria-hidden="true" />
+    </button>
+  );
+
   const showTrainer = isMobile && isTrainerOpen;
 
   useEffect(() => {
@@ -129,6 +138,17 @@ export function ProgressServiceDetails({
           </div>
         </div>
 
+        <div className="flex shrink-0 items-center gap-2">
+        <Link
+          to={`/map?service=${encodeURIComponent(node.id)}`}
+          aria-label={t('progress.actions.openOnMapAria', { title: node.title })}
+          title={t('progress.actions.openOnMapAria', { title: node.title })}
+          className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-teal-ink/15 bg-background-soft px-3 text-xs font-semibold text-teal-ink transition-colors hover:border-teal-ink/30 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+        >
+          <Network size={15} {...ICON_STROKE} aria-hidden="true" />
+          <span className="hidden sm:inline">{t('progress.actions.openOnMap')}</span>
+          <ArrowUpRight size={13} {...ICON_STROKE} aria-hidden="true" />
+        </Link>
         <button
           type="button"
           onPointerDown={isMobile ? (event) => event.stopPropagation() : undefined}
@@ -138,6 +158,7 @@ export function ProgressServiceDetails({
         >
           <X size={16} {...ICON_STROKE} aria-hidden="true" />
         </button>
+        </div>
       </div>
 
       <div className="mx-5 h-px shrink-0 bg-teal-ink/10 sm:mx-6" aria-hidden="true" />
@@ -148,45 +169,18 @@ export function ProgressServiceDetails({
         <>
       {/* ───────────── Scrollable body ───────────── */}
       <div
-        className={`min-h-0 flex-1 overflow-y-auto px-5 py-5 [scrollbar-width:thin] sm:px-6 ${
+        className={`min-h-0 flex-1 overflow-y-auto px-5 pt-5 [scrollbar-width:thin] sm:px-6 ${
           isMobile ? 'overscroll-contain' : ''
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${statusStyle.chip}`}
-          >
-            {status === 'completed' ? (
-              <Check size={12} strokeWidth={2.25} aria-hidden="true" />
-            ) : status === 'in_progress' ? (
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 rounded-full bg-teal-ink ${
-                  prefersReducedMotion ? '' : 'animate-pulse'
-                }`}
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`}
-              />
-            )}
-            {t(statusStyle.labelKey)}
-          </span>
-
-          {updatedAtLabel && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground/60">
-              <Clock size={12} {...ICON_STROKE} aria-hidden="true" />
-              <span>
-                {t('progress.card.updatedAt', { date: updatedAtLabel })}
-              </span>
-            </span>
-          )}
-        </div>
-
         <h2
           id="progress-details-title"
-          className="mt-3 text-xl font-bold leading-snug tracking-[-0.02em] text-emerald-ink text-balance"
+          // On desktop the page heading already shows the title: keep it for screen readers only.
+          className={
+            isMobile
+              ? 'text-xl font-bold leading-snug tracking-[-0.02em] text-emerald-ink text-balance'
+              : 'sr-only'
+          }
         >
           {node.title}
         </h2>
@@ -258,7 +252,7 @@ export function ProgressServiceDetails({
         {documents.length > 0 && (
           <div className="mt-5 rounded-2xl border border-teal-ink/10 bg-background-soft/80 p-4">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+              <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
                 <FileText
                   size={ICON_SIZE.sm}
                   {...ICON_STROKE}
@@ -292,7 +286,7 @@ export function ProgressServiceDetails({
           <div className="mt-5 space-y-4 border-t border-teal-ink/10 pt-4">
             {node.extraSections.map((section) => (
               <div key={section.title}>
-                <h3 className="text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
                   {section.title}
                 </h3>
                 <p className="mt-1.5 text-sm font-normal leading-relaxed text-foreground/75">
@@ -305,7 +299,7 @@ export function ProgressServiceDetails({
 
         {node.intentExamples && node.intentExamples.length > 0 && (
           <div className="mt-5 border-t border-teal-ink/10 pt-4">
-            <h3 className="mb-3 text-xs font-semibold tracking-[0.02em] text-emerald-ink">
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-teal-ink/70">
               {t('map.details.questions')}
             </h3>
             <ul className="space-y-2">
@@ -322,14 +316,14 @@ export function ProgressServiceDetails({
         )}
 
         {fetchedAtLabel && (
-          <p className="mt-5 border-t border-teal-ink/10 pt-4 text-xs font-medium text-foreground/55">
+          <p className="mt-5 border-t border-teal-ink/10 py-6 text-xs font-medium text-foreground/55">
             {t('map.details.dataAsOf', { date: fetchedAtLabel })}
           </p>
         )}
       </div>
 
       {/* ───────────── Footer actions ───────────── */}
-      <footer className="sticky bottom-0 z-10 mt-auto shrink-0 overflow-hidden rounded-b-3xl border-t border-teal-ink/10 bg-surface/95 px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:px-6 sm:pb-3.5">
+      <footer className="sticky bottom-0 z-10 relative mt-auto shrink-0 overflow-hidden rounded-b-3xl bg-surface/95 before:absolute before:inset-x-5 before:top-0 sm:before:inset-x-6 before:h-px before:bg-teal-ink/10 before:content-[''] px-5 pt-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:px-6 sm:pb-3.5">
         <div className="flex flex-wrap items-center gap-2">
           {status === 'pending' && (
             <>
@@ -362,14 +356,7 @@ export function ProgressServiceDetails({
                 <Check size={14} {...ICON_STROKE} aria-hidden="true" />
                 <span>{t('map.details.markCompleted')}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => onChangeStepStatus(node.id, 'not_started')}
-                className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-teal-ink/15 bg-background-soft px-4 py-2 text-xs font-semibold text-foreground/80 transition-colors duration-150 hover:border-teal-ink/30 hover:bg-surface hover:text-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:text-sm"
-              >
-                <RotateCcw size={14} {...ICON_STROKE} aria-hidden="true" />
-                <span>{t('map.details.removeFromInProgress')}</span>
-              </button>
+              {!isMobile && trainerButton}
             </>
           )}
 
@@ -383,44 +370,35 @@ export function ProgressServiceDetails({
                 <Play size={14} {...ICON_STROKE} aria-hidden="true" />
                 <span>{t('map.details.moveToInProgress')}</span>
               </button>
-              <button
-                type="button"
-                onClick={() => onChangeStepStatus(node.id, 'not_started')}
-                className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-teal-ink/15 bg-background-soft px-4 py-2 text-xs font-semibold text-foreground/80 transition-colors duration-150 hover:border-teal-ink/30 hover:bg-surface hover:text-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:text-sm"
-              >
-                <RotateCcw size={14} {...ICON_STROKE} aria-hidden="true" />
-                <span>{t('map.details.markNotCompleted')}</span>
-              </button>
+              {!isMobile && trainerButton}
             </>
           )}
 
-          <Link
-            to={`/map?service=${encodeURIComponent(node.id)}`}
-            aria-label={t('progress.actions.openOnMapAria', {
-              title: node.title,
-            })}
-            className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border border-teal-ink/15 bg-surface px-4 py-2 text-xs font-semibold text-teal-ink transition-colors duration-150 hover:border-teal-ink/30 hover:text-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:text-sm"
-          >
-            <span>{t('progress.actions.openOnMap')}</span>
-            <ArrowUpRight size={14} {...ICON_STROKE} aria-hidden="true" />
-          </Link>
         </div>
-          <div className="-mx-5 -mb-3.5 mt-3.5 flex items-center gap-3 border-t border-teal-ink/10 bg-background-soft/60 px-5 py-3 sm:-mx-6 sm:px-6">
-            <KompiAvatar size={36} />
-            <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold text-emerald-ink">
-                {t('trainer.cta.title')}
-              </p>
-              <p className="text-xs text-foreground/65">{t('trainer.cta.text')}</p>
+          {/* On desktop this button lives in the left panel; here only on mobile. */}
+          {isMobile && (
+            <div className="-mx-5 -mb-3.5 mt-3.5 flex items-center gap-3 border-t border-teal-ink/10 bg-background-soft/60 px-5 py-3 sm:-mx-6 sm:px-6">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-teal-ink/10 text-teal-ink">
+                <Sparkles size={19} {...ICON_STROKE} aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold leading-snug text-emerald-ink">
+                  {t('trainer.cta.title')}
+                </p>
+                <p className="mt-0.5 text-[13px] leading-snug text-foreground/70">
+                  {t('trainer.cta.text')}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenTrainer}
+                className="inline-flex min-h-10 w-[clamp(7.5rem,34%,12rem)] shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-teal-ink/20 bg-teal-ink px-4 py-2 text-sm font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+              >
+                {t('trainer.cta.button')}
+                <ArrowRight size={16} {...ICON_STROKE} aria-hidden="true" />
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={onOpenTrainer}
-              className="inline-flex min-h-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-teal-ink/20 bg-teal-ink px-4 py-1.5 text-xs font-semibold text-surface transition-colors duration-150 hover:bg-emerald-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink sm:text-sm"
-            >
-              {t('trainer.cta.button')}
-            </button>
-          </div>
+          )}
       </footer>
         </>
       )}

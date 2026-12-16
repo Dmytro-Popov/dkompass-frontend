@@ -40,7 +40,7 @@ export function KompiHelper({ isPanelOpen, placement, onOpen }: KompiHelperProps
       </span>
       <KompiAvatar
         size={96}
-        src={isPanelOpen ? "/kompi-ai-right.png" : "/kompi-ai-left.png"}
+        src={isPanelOpen ? "/kompi-ai-right.webp" : "/kompi-ai-left.webp"}
       />
     </button>
   );

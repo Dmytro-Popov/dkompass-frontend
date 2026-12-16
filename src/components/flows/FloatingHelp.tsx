@@ -50,7 +50,7 @@ export function FloatingHelp({ isHidden = false }: FloatingHelpProps) {
           type="button"
           onClick={open}
           aria-label={`${t('help.hint.title')} ${t('help.hint.action')}`}
-          className="group fixed bottom-4 right-4 z-40 flex cursor-pointer items-end gap-2 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+          className="group fixed bottom-6 right-10 z-40 flex cursor-pointer items-end gap-2 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
         >
           {/* The message shows when the mouse or the keyboard focus is on Kompi. */}
           <span className="mb-8 rounded-2xl rounded-br-sm border border-teal-ink/15 bg-surface px-3.5 py-2 text-left leading-snug opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none">
@@ -61,7 +61,7 @@ export function FloatingHelp({ isHidden = false }: FloatingHelpProps) {
               {t('help.hint.action')}
             </span>
           </span>
-          <KompiAvatar size={104} />
+          <KompiAvatar size={104} src="/kompi-ai-left.webp" />
         </button>
       )}
     </div>

@@ -3,7 +3,6 @@ import { AnimatePresence } from 'framer-motion';
 import {
   AlertTriangle,
   Check,
-  ChevronRight,
   Clock,
   Compass,
   GitBranch,
@@ -44,6 +43,7 @@ import { TranslationNotice } from '../components/TranslationNotice';
 import { ProgressServiceDetails } from '../components/progress/ProgressServiceDetails';
 import { TrainerChat } from '../components/trainer/TrainerChat';
 import {
+  isSubcategoryRedundant,
   ProgressSidebar,
   type ProgressStatusFilter,
   type TrackedServiceItem,
@@ -190,6 +190,33 @@ function pickDefaultCategoryId(
   return categories[0]?.id ?? null;
 }
 
+// The open card is kept for the tab session, so that coming back from another page
+// (for example from the service map) shows the same card.
+const CABINET_SELECTION_KEY = 'dkompass.cabinet.selection';
+
+interface SavedCabinetSelection {
+  categoryId: string | null;
+  subcategoryId: string | null;
+  nodeId: string | null;
+}
+
+function readSavedCabinetSelection(): SavedCabinetSelection {
+  const empty = { categoryId: null, subcategoryId: null, nodeId: null };
+  try {
+    const raw = sessionStorage.getItem(CABINET_SELECTION_KEY);
+    if (!raw) return empty;
+    const value = JSON.parse(raw) as Partial<SavedCabinetSelection>;
+    const text = (item: unknown) => (typeof item === 'string' ? item : null);
+    return {
+      categoryId: text(value.categoryId),
+      subcategoryId: text(value.subcategoryId),
+      nodeId: text(value.nodeId),
+    };
+  } catch {
+    return empty;
+  }
+}
+
 export function Dashboard() {
   const { t } = useTranslation();
   const { token, isAuthenticated, logout } = useAuth();
@@ -222,9 +249,31 @@ export function Dashboard() {
   const [progressReloadKey, setProgressReloadKey] = useState(0);
   const [progressSaveError, setProgressSaveError] = useState<string | null>(null);
 
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | null>(null);
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
+  const [savedSelection] = useState(readSavedCabinetSelection);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
+    savedSelection.categoryId,
+  );
+  const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string | null>(
+    savedSelection.subcategoryId,
+  );
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(
+    savedSelection.nodeId,
+  );
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(
+        CABINET_SELECTION_KEY,
+        JSON.stringify({
+          categoryId: selectedCategoryId,
+          subcategoryId: selectedSubcategoryId,
+          nodeId: selectedNodeId,
+        }),
+      );
+    } catch {
+      // Storage can be blocked; the cabinet then just forgets the card.
+    }
+  }, [selectedCategoryId, selectedSubcategoryId, selectedNodeId]);
   // Wide screens: the right panel shows the tree or the trainer chat.
   // The card the chat (trainer) was opened for. Another card shows the tree again.
   const [trainerPaneNodeId, setTrainerPaneNodeId] = useState<string | null>(
@@ -666,6 +715,10 @@ export function Dashboard() {
     return cached ? mergeServiceDetails(selectedNode, cached) : selectedNode;
   }, [selectedNode, detailsByMongoId, lang]);
 
+  // Opened from the left panel with no service selected: first choose the service.
+  const [isTrainerPickerOpen, setIsTrainerPickerOpen] = useState(false);
+  const showTrainerPicker = isTrainerPickerOpen && resolvedSelectedNode === null;
+
   const isTrainerPaneOpen =
     trainerPaneNodeId !== null && trainerPaneNodeId === selectedNodeId;
   const isMobileTrainerOpen =
@@ -720,6 +773,7 @@ export function Dashboard() {
   };
 
   const handleSelectCabinetItem = (item: TrackedServiceItem) => {
+    setIsTrainerPickerOpen(false);
     if (selectedNodeId === item.service.id) {
       setSelectedNodeId(null);
       return;
@@ -875,13 +929,13 @@ export function Dashboard() {
     });
 
   return (
-    <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-background-soft text-foreground">
+    <div className="relative isolate flex min-h-screen flex-col overflow-x-clip bg-background-soft text-foreground md:h-dvh md:min-h-0">
       {/* ───────────── Top bar (matching /map) ───────────── */}
       <SiteHeader active="dashboard" />
 
       <TranslationNotice notice={isAuthenticated ? graphNotice : null} lang={lang} />
 
-      <main className="flex-1">
+      <main className="flex min-h-0 flex-1 flex-col md:overflow-y-auto">
 
       {progressSaveError && (
         <div
@@ -1003,78 +1057,45 @@ export function Dashboard() {
       ) : (
         <>
           {/* ───────────── Desktop: always-open cabinet sidebar + expanding details + shifting tree ───────────── */}
-          <div className="hidden w-full md:flex md:items-start md:gap-6 md:px-6 md:py-5 lg:gap-8 lg:px-8">
+          <div className="hidden min-h-0 w-full flex-1 flex-col md:flex md:px-6 md:py-6 lg:px-8">
+           <div className="flex min-h-0 w-full flex-1 items-stretch gap-6 lg:gap-8">
             <ProgressSidebar
               items={allTrackedItems}
               selectedNodeId={selectedNodeId}
               onSelectItem={handleSelectCabinetItem}
               onChangeStepStatus={handleChangeStatus}
+              // Hidden for now: a general trainer (any appointment, no card) comes later.
+              // onOpenTrainer={
+              //   isTrainerPaneOpen || showTrainerPicker
+              //     ? undefined
+              //     : () =>
+              //         resolvedSelectedNode
+              //           ? handleOpenTrainer(resolvedSelectedNode.id)
+              //           : setIsTrainerPickerOpen(true)
+              // }
             />
 
-            <div className="flex min-w-0 flex-1 flex-col gap-5">
-              {/* ───────────── Breadcrumb header ───────────── */}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-5">
+              {/* ───────────── Page heading (no breadcrumb: this page is about the cards, not their place in the tree) ───────────── */}
               <div className="min-w-0 max-w-3xl">
-                <nav
-                  aria-label={t('progress.cabinet.title')}
-                  className="flex flex-wrap items-center gap-1.5 text-xs font-medium text-foreground/60"
-                >
-                  <span>{t('progress.cabinet.title')}</span>
-                  {selectedCategory && (
-                    <>
-                      <ChevronRight
-                        size={14}
-                        {...ICON_STROKE}
-                        aria-hidden="true"
-                        className="text-foreground/35"
-                      />
-                      <span>{selectedCategory.title}</span>
-                    </>
-                  )}
-                  {selectedSubcategory && (
-                    <>
-                      <ChevronRight
-                        size={14}
-                        {...ICON_STROKE}
-                        aria-hidden="true"
-                        className="text-foreground/35"
-                      />
-                      <span className="text-teal-ink">
-                        {selectedSubcategory.title}
-                      </span>
-                    </>
-                  )}
-                  {resolvedSelectedNode && (
-                    <>
-                      <ChevronRight
-                        size={14}
-                        {...ICON_STROKE}
-                        aria-hidden="true"
-                        className="text-foreground/35"
-                      />
-                      <span className="max-w-xs truncate font-semibold text-emerald-ink">
-                        {resolvedSelectedNode.title}
-                      </span>
-                    </>
-                  )}
-                </nav>
-
-                <h1 className="mt-1.5 text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance">
+                <h1 className="text-[clamp(1.5rem,2.1vw,2rem)] font-bold leading-tight tracking-tight text-emerald-ink text-balance">
                   {resolvedSelectedNode?.title ??
                     selectedSubcategory?.title ??
                     t('progress.hero.title')}
                 </h1>
-                <p className="mt-1.5 line-clamp-2 max-w-[66ch] text-sm font-normal leading-relaxed text-foreground/65">
-                  {resolvedSelectedNode
-                    ? t('progress.hero.description')
-                    : t('progress.cabinet.selectServiceHint')}
-                </p>
+                {/* The general page description is not shown for a card; without a card there is a hint. */}
+                {!resolvedSelectedNode && (
+                  <p className="mt-1.5 line-clamp-2 max-w-[66ch] text-sm font-normal leading-relaxed text-foreground/65">
+                    {t('progress.cabinet.selectServiceHint')}
+                  </p>
+                )}
               </div>
 
               {/* ───────────── Main area: optional middle details + resize handle + shifting tree ───────────── */}
               <div
                 ref={splitContainerRef}
                 style={{ '--details-split': `${splitPercent}%` } as CSSProperties}
-                className={`flex min-w-0 flex-1 flex-col gap-6 xl:flex-row xl:items-start xl:gap-0 ${
+                className={`flex min-w-0 flex-1 flex-col gap-6 xl:min-h-0 xl:flex-row xl:items-stretch xl:gap-0 ${
                   isResizingSplit || isResizingDetailsHeight ? 'select-none' : ''
                 }`}
               >
@@ -1084,20 +1105,22 @@ export function Dashboard() {
                     selectedSubcategory && (
                       <div
                         key="progress-middle-details"
-                        className="flex min-w-0 w-full flex-col xl:w-[calc(var(--details-split)-10px)] xl:shrink-0"
+                        className="flex min-w-0 w-full flex-col xl:min-h-0 xl:w-[calc(var(--details-split)-10px)] xl:shrink-0"
                       >
                         <div
                           ref={detailsCardBoxRef}
+                          // The height set by the handle is only for the stacked (tablet) layout;
+                          // on xl the card fills the free height.
                           style={
                             detailsHeightPx !== null
-                              ? { height: `${detailsHeightPx}px` }
+                              ? ({ '--details-h': `${detailsHeightPx}px` } as CSSProperties)
                               : undefined
                           }
-                          className={
+                          className={`min-w-0 w-full xl:h-auto xl:min-h-0 xl:flex-1 ${
                             detailsHeightPx !== null
-                              ? 'min-w-0 w-full'
-                              : 'h-[520px] min-w-0 w-full xl:h-[calc(100vh-14rem)] xl:min-h-[480px]'
-                          }
+                              ? 'h-[var(--details-h)]'
+                              : 'h-[520px]'
+                          }`}
                         >
                           <ProgressServiceDetails
                             node={resolvedSelectedNode}
@@ -1134,7 +1157,7 @@ export function Dashboard() {
                           onDoubleClick={() => setDetailsHeightPx(null)}
                           onKeyDown={handleDetailsHeightKeyDown}
                           style={{ touchAction: 'none' }}
-                          className="group hidden h-5 w-full shrink-0 cursor-row-resize items-center justify-center focus-visible:outline-none md:flex"
+                          className="group hidden h-5 w-full shrink-0 cursor-row-resize items-center justify-center focus-visible:outline-none md:flex xl:hidden"
                         >
                           <span
                             aria-hidden="true"
@@ -1168,7 +1191,7 @@ export function Dashboard() {
                       onDoubleClick={() => setSplitPercent(50)}
                       onKeyDown={handleSplitKeyDown}
                       style={{ touchAction: 'none' }}
-                      className="group hidden w-5 shrink-0 cursor-col-resize items-center justify-center focus-visible:outline-none xl:flex xl:h-[calc(100vh-14rem)] xl:min-h-[480px]"
+                      className="group hidden w-5 shrink-0 cursor-col-resize items-center justify-center focus-visible:outline-none xl:flex"
                     >
                       <span
                         aria-hidden="true"
@@ -1184,15 +1207,83 @@ export function Dashboard() {
                 <section
                   ref={trainerPaneRef}
                   aria-label={t('progress.tree.heading')}
-                  className="flex min-w-0 flex-1 flex-col scroll-mt-20 xl:sticky xl:top-20"
+                  className="flex min-w-0 flex-1 flex-col scroll-mt-20 xl:min-h-0"
                 >
-                  {selectedSubcategory && personalTreeLayout ? (
-                    <div className="relative flex h-[520px] flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] xl:h-[calc(100vh-14rem)] xl:min-h-[480px]">
+                  {showTrainerPicker ? (
+                    <div className="relative flex h-[520px] flex-col overflow-hidden rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] xl:h-auto xl:min-h-0 xl:flex-1">
+                      <div className="flex h-[72px] shrink-0 items-center justify-between gap-3 px-5">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-teal-ink/15 bg-background/35 text-teal-ink">
+                            <Sparkles size={19} {...ICON_STROKE} aria-hidden="true" />
+                          </span>
+                          <h2 className="truncate text-sm font-bold tracking-[-0.015em] text-emerald-ink">
+                            {t('progress.cabinet.pickerTitle')}
+                          </h2>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setIsTrainerPickerOpen(false)}
+                          aria-label={t('progress.cabinet.pickerClose')}
+                          title={t('progress.cabinet.pickerClose')}
+                          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-teal-ink/15 bg-background-soft text-teal-ink transition-colors hover:border-teal-ink/30 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                        >
+                          <X size={16} {...ICON_STROKE} aria-hidden="true" />
+                        </button>
+                      </div>
+                      <div className="mx-4 h-px shrink-0 bg-teal-ink/10" aria-hidden="true" />
+                      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 [scrollbar-width:thin]">
+                        {allTrackedItems.length === 0 ? (
+                          <div className="flex flex-col items-start gap-3">
+                            <p className="text-sm text-foreground/70">
+                              {t('progress.cabinet.pickerEmpty')}
+                            </p>
+                            <Link
+                              to="/map"
+                              className="inline-flex items-center gap-1.5 rounded-full border border-teal-ink/20 bg-teal-ink px-4 py-2 text-xs font-semibold text-surface transition-colors hover:bg-emerald-ink"
+                            >
+                              <Compass size={14} {...ICON_STROKE} aria-hidden="true" />
+                              <span>{t('progress.empty.openMap')}</span>
+                            </Link>
+                          </div>
+                        ) : (
+                          <ul className="flex flex-col gap-2">
+                            {allTrackedItems.map((item) => (
+                              <li key={item.service.id}>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    handleSelectCabinetItem(item);
+                                    handleOpenTrainer(item.service.id);
+                                  }}
+                                  className="flex w-full cursor-pointer flex-col rounded-2xl border border-teal-ink/15 bg-background-soft/60 px-4 py-3 text-left transition-colors duration-150 hover:border-teal-ink/40 hover:bg-teal-ink/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-ink"
+                                >
+                                  <span className="text-sm font-semibold leading-snug text-emerald-ink">
+                                    {item.service.title}
+                                  </span>
+                                  {!isSubcategoryRedundant(
+                                    item.service.title,
+                                    item.subcategory.title,
+                                  ) && (
+                                    <span className="mt-0.5 text-xs text-foreground/60">
+                                      {item.subcategory.title}
+                                    </span>
+                                  )}
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
+                  ) : selectedSubcategory && personalTreeLayout ? (
+                    <div className="relative flex h-[520px] flex-col overflow-hidden xl:h-auto xl:min-h-0 xl:flex-1 rounded-3xl border border-teal-ink/15 bg-surface shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] xl:h-[calc(100vh-14rem)] xl:min-h-[480px]">
                       {resolvedSelectedNode && (
+                        <>
                         <div
                           role="tablist"
                           aria-label={t('trainer.switch.label')}
-                          className="flex shrink-0 items-center gap-1 border-b border-teal-ink/10 px-3 py-2"
+                          // Same height as the header of the details card next to it, so the dividers line up.
+                          className="flex h-[72px] shrink-0 items-center gap-1 px-4"
                         >
                           <button
                             type="button"
@@ -1227,6 +1318,9 @@ export function Dashboard() {
                             {t('trainer.switch.trainer')}
                           </button>
                         </div>
+                        {/* Short divider that does not reach the edges, like in the other panels. */}
+                        <div className="mx-4 h-px shrink-0 bg-teal-ink/10" aria-hidden="true" />
+                        </>
                       )}
 
                       {isTrainerPaneOpen && resolvedSelectedNode ? (
@@ -1236,7 +1330,7 @@ export function Dashboard() {
                         />
                       ) : (
                         <>
-                      <div className="min-h-0 flex-1">
+                      <div className="relative min-h-0 flex-1">
                         <ProgressServiceTree
                           category={selectedSubcategory}
                           layout={personalTreeLayout}
@@ -1245,22 +1339,23 @@ export function Dashboard() {
                           selectedNodeId={selectedNodeId}
                           onSelectNode={handleSelectTreeNode}
                         />
+                        {/* Same hint pill as on the service map. */}
+                        <p className="pointer-events-none absolute bottom-3 left-3 z-20 flex items-center gap-2 rounded-full border border-teal-ink/10 bg-surface/90 px-3 py-1.5 text-xs font-medium text-foreground/60 backdrop-blur-sm">
+                          <MousePointerClick
+                            size={14}
+                            {...ICON_STROKE}
+                            aria-hidden="true"
+                            className="text-teal-ink/70"
+                          />
+                          {t('progress.tree.selectHint')}
+                        </p>
                       </div>
 
-                      <p className="mt-auto flex shrink-0 items-center gap-2 border-t border-teal-ink/10 px-4 py-3 text-xs font-medium text-foreground/55 lg:px-6">
-                        <MousePointerClick
-                          size={14}
-                          {...ICON_STROKE}
-                          aria-hidden="true"
-                          className="shrink-0 text-teal-ink/70"
-                        />
-                        <span>{t('progress.tree.selectHint')}</span>
-                      </p>
                         </>
                       )}
                     </div>
                   ) : (
-                    <div className="flex h-[520px] flex-col items-center justify-center rounded-3xl border border-teal-ink/15 bg-surface p-8 text-center shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] xl:h-[calc(100vh-14rem)] xl:min-h-[480px]">
+                    <div className="flex h-[520px] flex-col items-center justify-center xl:h-auto xl:min-h-0 xl:flex-1 rounded-3xl border border-teal-ink/15 bg-surface p-8 text-center shadow-[0_1px_2px_color-mix(in_srgb,var(--shadow-ink)_4%,transparent),0_12px_32px_-12px_color-mix(in_srgb,var(--shadow-ink)_8%,transparent)] xl:h-[calc(100vh-14rem)] xl:min-h-[480px]">
                       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-teal-ink/15 bg-background/25 text-teal-ink">
                         <GitBranch
                           size={ICON_SIZE.lg}
@@ -1289,6 +1384,7 @@ export function Dashboard() {
                   )}
                 </section>
               </div>
+           </div>
             </div>
           </div>
 

@@ -7,8 +7,8 @@ interface SiteLogoProps {
 export function SiteLogo({ className = 'w-[200px]' }: SiteLogoProps) {
   return (
     <>
-      <img src="/logo-light.png" alt="logo" className={`${className} dark:hidden`} />
-      <img src="/logo-dark.png" alt="logo" aria-hidden="true" className={`${className} hidden dark:block`} />
+      <img src="/logo-light.webp" alt="logo" className={`${className} dark:hidden`} />
+      <img src="/logo-dark.webp" alt="logo" aria-hidden="true" className={`${className} hidden dark:block`} />
     </>
   );
 }
